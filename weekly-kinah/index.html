@@ -207,11 +207,47 @@
     .d-reward{min-width:82px}
     .d-name{white-space:normal}
   }
+  /* ---------- export settlement image ---------- */
+  .export-btn{margin-left:auto; display:inline-flex; align-items:center; gap:8px;
+    background:linear-gradient(160deg,#f6cd63,#d9a832); color:#241a02; border:1px solid #f2c14e;
+    border-radius:12px; padding:10px 18px; min-height:48px; font-weight:900; font-size:15.5px;
+    cursor:pointer; box-shadow:0 6px 22px rgba(242,193,78,.22)}
+  .export-btn:hover{filter:brightness(1.06)}
+  .export-btn:disabled{opacity:.6; cursor:wait}
+  .export-btn svg{flex:none}
+  .export-overlay{position:fixed; inset:0; z-index:60; background:rgba(4,6,11,.82);
+    display:none; align-items:center; justify-content:center; padding:18px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),18px)}
+  .export-overlay.open{display:flex}
+  .export-dialog{background:var(--panel); border:1px solid var(--line); border-radius:18px;
+    width:min(640px,100%); max-height:100%; overflow:auto; padding:18px}
+  .export-dialog h2{margin:0 0 4px; font-size:18px; font-weight:900}
+  .export-dialog p{margin:0 0 14px; color:var(--muted); font-size:13.5px}
+  .export-preview{display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--line); background:var(--bg)}
+  .export-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+  .export-actions .btn{flex:1 1 140px; min-height:48px; font-size:15px}
+  .export-actions .btn.primary{background:linear-gradient(160deg,#f6cd63,#d9a832); border-color:#f2c14e; color:#241a02}
+  .export-msg{margin-top:10px; font-size:13.5px; color:var(--teal); font-weight:700; min-height:20px}
+
   @media(prefers-reduced-motion:reduce){ *{transition:none !important} }
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+
+<div class="export-overlay" id="exportOverlay" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+  <div class="export-dialog">
+    <h2 id="exportTitle">結算圖</h2>
+    <p>預覽如下，可下載 PNG，或用裝置的分享功能傳到 Discord 等地方。</p>
+    <img class="export-preview" id="exportPreview" alt="一週基納收益結算圖預覽">
+    <div class="export-actions">
+      <button class="btn primary" type="button" id="exportShare" hidden>分享結算圖</button>
+      <button class="btn" type="button" id="exportDownload">下載 PNG</button>
+      <button class="btn" type="button" id="exportClose">關閉</button>
+    </div>
+    <div class="export-msg" id="exportMsg" aria-live="polite"></div>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -473,7 +509,10 @@ function render(){
 
   /* ---- 總覽 ---- */
   h += '<div class="lead"><h1>一週基納收益</h1>'+
-       '<p>輸入各角色 K 數，勾選副本，奧德自動換算小本場數（台／韓服數值）</p></div>';
+       '<p>輸入各角色 K 數，勾選副本，奧德自動換算小本場數（台／韓服數值）</p>'+
+       '<button class="export-btn" type="button" id="exportBtn">'+
+       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>'+
+       '匯出結算圖</button></div>';
   h += '<section class="summary" aria-label="每週總收益">'+
     '<div class="sum-net"><div class="label">每週淨收益</div>'+
       '<div class="big num">'+fmt(T.net)+'<small>萬</small></div>'+
@@ -763,6 +802,8 @@ function clampNum(v,min,max,fallback){
 }
 
 function bind(){
+  var exportBtn=document.getElementById("exportBtn");
+  if(exportBtn) exportBtn.addEventListener("click",exportSettlement);
   app.querySelectorAll("[data-global]").forEach(function(el){
     el.addEventListener("change",function(){
       state[el.getAttribute("data-global")] = el.checked;
@@ -915,6 +956,296 @@ function renderKeepIo(){
   var nb=document.getElementById("ioBox");
   if(nb) nb.value=v;
 }
+
+/* ================= 結算圖匯出 ================= */
+var exportFile = null, exportUrl = null, exportName = "";
+
+function rr(ctx,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function truncText(ctx,text,maxW){
+  text=String(text);
+  if(ctx.measureText(text).width<=maxW) return text;
+  while(text.length>1 && ctx.measureText(text+"…").width>maxW) text=text.slice(0,-1);
+  return text+"…";
+}
+function cFont(weight,size,num){
+  return weight+" "+size+"px "+(num?'"Chakra Petch",':'')+
+    '"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif';
+}
+
+function drawSettlement(R,now){
+  var W=1200, PAD=64, INNER=W-PAD*2;
+  var n=R.rows.length, ROW_H=96, ROW_GAP=14;
+  var H=60+44+72+42+22+40+(n*ROW_H+(n-1)*ROW_GAP)+28+258+22+96+20+36+52;
+  var canvas=document.createElement("canvas");
+  canvas.width=W; canvas.height=H;
+  var ctx=canvas.getContext("2d");
+  var GOLD="#f2c14e", TEAL="#3fd6c5", TEXT="#eef1f8", MUTED="#9aa6bf", FAINT="#6b7690", LINE="#262f47";
+
+  /* 背景：深色底＋右上金光＋左下藍色漸層（與縮圖一致） */
+  ctx.fillStyle="#0b0e14"; ctx.fillRect(0,0,W,H);
+  var g=ctx.createRadialGradient(W-40,-60,0,W-40,-60,760);
+  g.addColorStop(0,"rgba(242,193,78,.20)"); g.addColorStop(1,"rgba(242,193,78,0)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  g=ctx.createRadialGradient(-80,H+40,0,-80,H+40,980);
+  g.addColorStop(0,"rgba(37,99,235,.42)"); g.addColorStop(.55,"rgba(37,99,235,.14)");
+  g.addColorStop(1,"rgba(37,99,235,0)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  g=ctx.createRadialGradient(0,H,0,0,H,560);
+  g.addColorStop(0,"rgba(63,214,197,.10)"); g.addColorStop(1,"rgba(63,214,197,0)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+  /* 右上裝飾金環 */
+  ctx.save();
+  ctx.strokeStyle="rgba(242,193,78,.28)"; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.arc(1092,86,104,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle="rgba(242,193,78,.16)";
+  ctx.beginPath(); ctx.arc(1092,86,82,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(972,168,52,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle="rgba(242,193,78,.55)";
+  [[918,72,11],[1018,238,8],[1128,224,7]].forEach(function(s){
+    var x=s[0],y=s[1],r=s[2];
+    ctx.beginPath();
+    ctx.moveTo(x,y-r); ctx.quadraticCurveTo(x,y,x+r,y);
+    ctx.quadraticCurveTo(x,y,x,y+r); ctx.quadraticCurveTo(x,y,x-r,y);
+    ctx.quadraticCurveTo(x,y,x,y-r); ctx.fill();
+  });
+  ctx.restore();
+
+  ctx.textBaseline="alphabetic";
+  var y=60;
+
+  /* 標題 */
+  ctx.textAlign="left"; ctx.fillStyle=TEAL; ctx.font=cFont(700,30,true);
+  try{ ctx.letterSpacing="5px"; }catch(e){}
+  ctx.fillText("AION2",PAD,y+28);
+  try{ ctx.letterSpacing="0px"; }catch(e){}
+  ctx.fillStyle=GOLD; ctx.fillRect(PAD+2,y+38,52,5);
+  y+=44;
+  ctx.fillStyle=TEXT; ctx.font=cFont(900,60,false);
+  ctx.fillText("一週基納收益",PAD,y+56);
+  y+=72;
+  var week=["日","一","二","三","四","五","六"][now.getDay()];
+  var dateStr=now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate()+"（週"+week+"）";
+  ctx.font=cFont(500,24,false); ctx.fillStyle=MUTED;
+  ctx.fillText("聖域 ＋ 耶拉庫斯 ＋ 奧德小本",PAD,y+26);
+  ctx.textAlign="right"; ctx.fillStyle=FAINT; ctx.font=cFont(500,22,false);
+  ctx.fillText("結算日期 "+dateStr,W-PAD,y+26);
+  ctx.textAlign="left";
+  y+=42;
+  ctx.strokeStyle=LINE; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(PAD,y+11); ctx.lineTo(W-PAD,y+11); ctx.stroke();
+  y+=22;
+
+  /* 角色明細 */
+  ctx.fillStyle=GOLD; ctx.font=cFont(900,25,false);
+  ctx.fillText("角色明細",PAD,y+24);
+  ctx.textAlign="right"; ctx.fillStyle=FAINT; ctx.font=cFont(500,21,false);
+  ctx.fillText("共 "+n+" 個角色"+(state.member?"・特級會員雙開":"・無會員"),W-PAD,y+24);
+  ctx.textAlign="left";
+  y+=40;
+
+  R.rows.forEach(function(r,i){
+    var c=r.c;
+    rr(ctx,PAD,y,INNER,ROW_H,18);
+    ctx.fillStyle="rgba(255,255,255,.035)"; ctx.fill();
+    ctx.strokeStyle=LINE; ctx.lineWidth=1; ctx.stroke();
+    /* 編號 */
+    rr(ctx,PAD+22,y+26,44,44,12);
+    ctx.fillStyle="#1a2033"; ctx.fill(); ctx.strokeStyle=LINE; ctx.stroke();
+    ctx.fillStyle=GOLD; ctx.font=cFont(700,22,true); ctx.textAlign="center";
+    ctx.fillText(String(i+1),PAD+44,y+56);
+    ctx.textAlign="left";
+    /* 名稱＋K */
+    var name=(c.name||"").trim()||("角色 "+(i+1));
+    var kStr=fmt(c.k)+"K";
+    ctx.font=cFont(700,24,true);
+    var kW=ctx.measureText("・"+kStr).width;
+    ctx.font=cFont(900,30,false); ctx.fillStyle=TEXT;
+    var nameTxt=truncText(ctx,name,INNER-110-320-kW);
+    ctx.fillText(nameTxt,PAD+86,y+42);
+    var nameW=ctx.measureText(nameTxt).width;
+    ctx.font=cFont(700,24,true); ctx.fillStyle=GOLD;
+    ctx.fillText("・"+kStr,PAD+86+nameW,y+42);
+    /* 明細小字 */
+    var sanctAmt=r.sanctEng+r.sanctNon;
+    var detail="聖域 "+fmtWan(sanctAmt)+
+      "　・　"+(c.yeraOn?("耶拉 "+r.yeraRuns+" 場 "+fmtWan(r.yeraAmt)):"耶拉 未打")+
+      "　・　"+(r.small?("小本 "+r.smallRuns+" 場 "+fmtWan(r.smallAmt)+"（"+r.small.name+"）"):"小本 未打");
+    ctx.font=cFont(500,20,false); ctx.fillStyle=MUTED;
+    ctx.fillText(truncText(ctx,detail,INNER-110-300),PAD+86,y+74);
+    /* 淨額 */
+    ctx.textAlign="right";
+    ctx.font=cFont(700,37,true); ctx.fillStyle=GOLD;
+    ctx.fillText(fmtWan(r.net),W-PAD-26,y+44);
+    ctx.font=cFont(500,20,false); ctx.fillStyle=FAINT;
+    ctx.fillText("= "+fmtYi(r.net),W-PAD-26,y+74);
+    ctx.textAlign="left";
+    y+=ROW_H+ROW_GAP;
+  });
+  y-=ROW_GAP;
+  y+=28;
+
+  /* 總計 */
+  var T=R.tot, PANEL_H=258;
+  var pg=ctx.createLinearGradient(PAD,y,W-PAD,y+PANEL_H);
+  pg.addColorStop(0,"rgba(28,35,56,.92)"); pg.addColorStop(.6,"rgba(18,23,38,.92)");
+  pg.addColorStop(1,"rgba(23,19,38,.92)");
+  rr(ctx,PAD,y,INNER,PANEL_H,20);
+  ctx.fillStyle=pg; ctx.fill();
+  ctx.strokeStyle="rgba(242,193,78,.45)"; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.fillStyle=MUTED; ctx.font=cFont(700,22,false);
+  ctx.fillText("一 週 淨 額",PAD+34,y+46);
+  ctx.font=cFont(700,78,true); ctx.fillStyle=GOLD;
+  var netTxt=fmt(T.net);
+  ctx.fillText(netTxt,PAD+32,y+126);
+  var netW=ctx.measureText(netTxt).width;
+  ctx.font=cFont(700,34,false); ctx.fillStyle=MUTED;
+  ctx.fillText("萬",PAD+44+netW,y+126);
+  ctx.font=cFont(700,28,false); ctx.fillStyle=TEXT;
+  ctx.fillText("= "+fmtYi(T.net),PAD+34,y+164);
+  ctx.strokeStyle=LINE; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(PAD+34,y+186); ctx.lineTo(W-PAD-34,y+186); ctx.stroke();
+  var cells=[
+    {label:"非刻印",val:T.non,color:"#ffd97a"},
+    {label:"刻印",val:T.eng,color:"#c9a86a"},
+    {label:"購買成本",val:-T.cost,color:"#ff8a7a"}
+  ];
+  var colW=(INNER-68)/3;
+  cells.forEach(function(cell,ci){
+    var cx=PAD+34+ci*colW;
+    ctx.fillStyle=cell.color;
+    rr(ctx,cx,y+204,11,11,3); ctx.fill();
+    ctx.font=cFont(700,21,false); ctx.fillStyle=MUTED;
+    ctx.fillText(cell.label,cx+19,y+215);
+    ctx.font=cFont(700,33,true); ctx.fillStyle=TEXT;
+    var v=(cell.val<0?"−":"")+fmtWan(Math.abs(cell.val));
+    ctx.fillText(truncText(ctx,v,colW-16),cx,y+248);
+  });
+  y+=PANEL_H+22;
+
+  /* 開關狀態 */
+  rr(ctx,PAD,y,INNER,96,18);
+  ctx.fillStyle="rgba(255,255,255,.03)"; ctx.fill();
+  ctx.strokeStyle=LINE; ctx.lineWidth=1; ctx.stroke();
+  var switches=[
+    {label:"特級會員",on:state.member},
+    {label:"聖域雙開",on:state.sanctDouble,note:(!state.member&&state.sanctDouble)?"未生效":""},
+    {label:"物質轉換",on:state.matter},
+    {label:"微風商人",on:state.breeze,note:(!state.member&&state.breeze)?"未生效":""}
+  ];
+  var sx=PAD+26;
+  ctx.font=cFont(700,21,false);
+  switches.forEach(function(sw){
+    var txt=sw.label+" "+(sw.on?"開":"關")+(sw.note?"（"+sw.note+"）":"");
+    var w=ctx.measureText(txt).width+52;
+    rr(ctx,sx,y+18,w,38,19);
+    ctx.fillStyle=sw.on?"rgba(242,193,78,.12)":"rgba(255,255,255,.04)"; ctx.fill();
+    ctx.strokeStyle=sw.on?"rgba(242,193,78,.5)":LINE; ctx.stroke();
+    ctx.fillStyle=sw.on?"#5ee0a0":FAINT;
+    ctx.beginPath(); ctx.arc(sx+22,y+37,6,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=sw.on?TEXT:MUTED;
+    ctx.fillText(txt,sx+36,y+44);
+    sx+=w+14;
+  });
+  ctx.font=cFont(500,21,false); ctx.fillStyle=MUTED;
+  var line2="伺服器共用：物質轉換 "+state.serverMatter+" 個　・　微風商人 "+state.serverBreeze+" 個"+
+    "　・　遠征累計 "+T.expRuns+" / 63 次　・　超越累計 "+T.transRuns+" / 15 次";
+  ctx.fillText(truncText(ctx,line2,INNER-52),PAD+26,y+82);
+  y+=96+20;
+
+  /* 頁尾 */
+  ctx.font=cFont(500,22,true); ctx.fillStyle=TEAL;
+  ctx.fillText("rin2ec.github.io/aion2/weekly-kinah",PAD,y+24);
+  ctx.textAlign="right"; ctx.font=cFont(500,20,false); ctx.fillStyle=FAINT;
+  ctx.fillText("數字以遊戲內顯示為準",W-PAD,y+24);
+  ctx.textAlign="left";
+  return canvas;
+}
+
+function canShareFile(file){
+  try{
+    return !!(navigator.share && navigator.canShare && navigator.canShare({files:[file]}));
+  }catch(e){ return false; }
+}
+function downloadExport(){
+  if(!exportUrl) return;
+  var a=document.createElement("a");
+  a.href=exportUrl; a.download=exportName;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function exportSettlement(){
+  var btn=document.getElementById("exportBtn");
+  var overlay=document.getElementById("exportOverlay");
+  var msg=document.getElementById("exportMsg");
+  if(btn){ btn.disabled=true; }
+  var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
+  ready.then(function(){
+    var now=new Date();
+    var canvas=drawSettlement(compute(),now);
+    return new Promise(function(resolve,reject){
+      canvas.toBlob(function(blob){
+        if(blob) resolve({blob:blob,now:now}); else reject(new Error("toBlob failed"));
+      },"image/png");
+    });
+  }).then(function(out){
+    var now=out.now;
+    var stamp=now.getFullYear()+
+      String(now.getMonth()+1).padStart(2,"0")+
+      String(now.getDate()).padStart(2,"0");
+    exportName="aion2-weekly-kinah-"+stamp+".png";
+    exportFile=new File([out.blob],exportName,{type:"image/png"});
+    if(exportUrl) URL.revokeObjectURL(exportUrl);
+    exportUrl=URL.createObjectURL(out.blob);
+    document.getElementById("exportPreview").src=exportUrl;
+    var shareBtn=document.getElementById("exportShare");
+    var shareable=canShareFile(exportFile);
+    shareBtn.hidden=!shareable;
+    msg.textContent=shareable?"":"已開始下載 PNG，也可以長按上方圖片保存。";
+    overlay.classList.add("open");
+    if(!shareable) downloadExport();
+  }).catch(function(){
+    msg.textContent="結算圖產生失敗，請再試一次。";
+    overlay.classList.add("open");
+  }).then(function(){
+    if(btn) btn.disabled=false;
+  });
+}
+
+(function bindExportDialog(){
+  var overlay=document.getElementById("exportOverlay");
+  var msg=document.getElementById("exportMsg");
+  function close(){ overlay.classList.remove("open"); }
+  document.getElementById("exportClose").addEventListener("click",close);
+  document.getElementById("exportDownload").addEventListener("click",function(){
+    downloadExport();
+    msg.textContent="已開始下載 "+exportName;
+  });
+  document.getElementById("exportShare").addEventListener("click",function(){
+    if(!exportFile || !canShareFile(exportFile)){
+      msg.textContent="這台裝置不支援檔案分享，請改用下載 PNG。";
+      return;
+    }
+    navigator.share({
+      files:[exportFile],
+      title:"AION2 一週基納收益",
+      text:"AION2 一週基納收益結算圖"
+    }).catch(function(err){
+      if(err && err.name!=="AbortError") msg.textContent="分享未完成，可改用下載 PNG。";
+    });
+  });
+  overlay.addEventListener("click",function(e){ if(e.target===overlay) close(); });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape" && overlay.classList.contains("open")) close();
+  });
+})();
 
 loadState();
 render();
