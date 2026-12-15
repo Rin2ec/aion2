@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>AION2 每週必做清單</title>
-<meta name="description" content="AION2 台服每週必做清單：副本次數、奧德與指令書、商店兌換、賽季共 16 項，逐項勾選，週三 05:00 自動重置。">
+<meta name="description" content="AION2 台服每週必做清單：副本次數、奧德與指令書、商店兌換、賽季共 17 項，逐項勾選，週三 05:00 自動重置。">
 <meta property="og:title" content="AION2 每週必做清單">
-<meta property="og:description" content="台服每週必做 16 項，逐項勾選、看完成進度，週三 05:00 自動重置。">
+<meta property="og:description" content="台服每週必做 17 項，逐項勾選、看完成進度，週三 05:00 自動重置。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rin2ec.github.io/aion2/weekly-checklist/">
 <meta property="og:image" content="https://rin2ec.github.io/aion2/weekly-checklist/og-image.png">
@@ -74,8 +74,11 @@
     margin-top:16px; background:var(--panel); border:1px solid var(--line);
     border-radius:var(--radius); padding:16px 18px 8px;
   }
-  section h2{margin:0 0 6px; font-size:18px; font-weight:900; display:flex; align-items:baseline; gap:10px}
+  section h2{margin:0 0 6px; font-size:18px; font-weight:900; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px}
   section h2 .cnt{margin-left:auto; color:var(--muted); font-size:13px; font-weight:700}
+  .sel-all{min-height:36px; padding:6px 14px; border-radius:99px; background:#1a2033;
+    border:1px solid var(--line); font-size:13px; font-weight:700; color:var(--text)}
+  .sel-all:active{background:#232b42}
   .s1 h2{color:var(--gold)} .s2 h2{color:var(--teal)}
   .s3 h2{color:var(--green)} .s4 h2{color:var(--pink)}
   ul{list-style:none; margin:0; padding:0}
@@ -113,10 +116,10 @@
 
   <div class="summary">
     <div class="sum-top">
-      <div class="sum-count num"><span id="doneCount">0</span><small> / 16 完成</small></div>
+      <div class="sum-count num"><span id="doneCount">0</span><small> / 17 完成</small></div>
       <div class="sum-reset">距離重置 <b class="num" id="countdown">—</b>（週三 05:00）</div>
     </div>
-    <div class="bar" role="progressbar" aria-label="完成進度" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" id="barWrap"><i id="barFill"></i></div>
+    <div class="bar" role="progressbar" aria-label="完成進度" aria-valuemin="0" aria-valuemax="17" aria-valuenow="0" id="barWrap"><i id="barFill"></i></div>
     <div class="controls">
       <button class="btn" id="onlyOpenBtn" aria-pressed="false">只看未完成</button>
       <button class="btn danger" id="resetBtn" aria-pressed="false">全部重置</button>
@@ -125,7 +128,7 @@
   </div>
 
   <section class="s1" data-section>
-    <h2>一、副本次數 <span class="cnt num" data-cnt></span></h2>
+    <h2>一、副本次數 <span class="cnt num" data-cnt></span><button type="button" class="sel-all" data-sel-all>全選</button></h2>
     <ul>
       <li><label><input type="checkbox" data-id="sanctuary"><span>聖域：盧德萊／侵蝕淨化所／穆斯佩爾聖杯／悲嘆雪原 — 尾王獎勵領滿</span></label></li>
       <li><label><input type="checkbox" data-id="yerakus"><span>新超越・耶拉庫斯遺跡：特殊獎勵 5 次／週（奧德 80／場）</span></label></li>
@@ -138,29 +141,30 @@
   </section>
 
   <section class="s2" data-section>
-    <h2>二、奧德與指令書 <span class="cnt num" data-cnt></span></h2>
+    <h2>二、奧德與指令書 <span class="cnt num" data-cnt></span><button type="button" class="sel-all" data-sel-all>全選</button></h2>
     <ul>
       <li><label><input type="checkbox" data-id="ode-convert"><span>物質轉換・奧德：各角色 4 個 + 伺服器 16 次／週</span></label></li>
       <li><label><input type="checkbox" data-id="ode-buy"><span>微風商人購買・奧德：各角色 4 個 + 伺服器 16 次／週</span></label></li>
       <li><label><input type="checkbox" data-id="directive"><span>指令書：新舊地圖 12 本 + 下中層深淵 20 本／週／伺服器</span></label></li>
-      <li><label><input type="checkbox" data-id="instant-ticket"><span>即時完成券：成長副本、噩夢各 14 張／週／伺服器</span></label></li>
+      <li><label><input type="checkbox" data-id="instant-ticket"><span>購買立即完成券：成長副本、噩夢、覺醒戰買滿（每週／伺服器）</span></label></li>
+      <li><label><input type="checkbox" data-id="entry-ticket"><span>購買入場挑戰券：未知縫隙、遠征／超越挑戰券買滿（每週／伺服器）</span></label></li>
     </ul>
     <div class="empty-note">這一區都完成了。</div>
   </section>
 
   <section class="s3" data-section>
-    <h2>三、商店／兌換 <span class="cnt num" data-cnt></span></h2>
+    <h2>三、商店／兌換 <span class="cnt num" data-cnt></span><button type="button" class="sel-all" data-sel-all>全選</button></h2>
     <ul>
-      <li><label><input type="checkbox" data-id="shop-nightmare"><span>噩夢商店：祈願之香、聖痕碎片、智慧石、主神結晶</span></label></li>
+      <li><label><input type="checkbox" data-id="shop-nightmare"><span>噩夢商店：祈願之香、上級魔石、上級靈石</span></label></li>
       <li><label><input type="checkbox" data-id="shop-tree"><span>樹谷商店：祈願之香、上級魔石、上級靈石</span></label></li>
-      <li><label><input type="checkbox" data-id="trial-token"><span>試煉代幣兌換：達人金提煉，每週換完</span></label></li>
+      <li><label><input type="checkbox" data-id="trial-token"><span>試煉代幣兌換：小號必換達人金提煉、燦爛的龍族精髓；主號自行選高階品項</span></label></li>
       <li><label><input type="checkbox" data-id="frontier"><span>邊陲之地兌換：每週限量品項，成長材料／石頭優先</span></label></li>
     </ul>
     <div class="empty-note">這一區都完成了。</div>
   </section>
 
   <section class="s4" data-section>
-    <h2>四、賽季 <span class="cnt num" data-cnt></span></h2>
+    <h2>四、賽季 <span class="cnt num" data-cnt></span><button type="button" class="sel-all" data-sel-all>全選</button></h2>
     <ul>
       <li><label><input type="checkbox" data-id="dimension"><span>次元進攻獎勵 7 次／週</span></label></li>
       <li><label><input type="checkbox" data-id="tree-minigame"><span>樹谷小遊戲 12 次／週</span></label></li>
@@ -216,6 +220,7 @@
       var d = sec.querySelectorAll("input[type=checkbox]:checked").length;
       sec.querySelector("[data-cnt]").textContent = d + " / " + list.length;
       sec.classList.toggle("all-done", d === list.length);
+      sec.querySelector("[data-sel-all]").textContent = (d === list.length) ? "取消全選" : "全選";
     });
     document.getElementById("doneCount").textContent = done;
     document.getElementById("barFill").style.width = (TOTAL ? done/TOTAL*100 : 0) + "%";
@@ -227,6 +232,18 @@
     b.addEventListener("change", function(){
       var id = b.getAttribute("data-id");
       if (b.checked) checked[id] = true; else delete checked[id];
+      save(); render();
+    });
+  });
+
+  document.querySelectorAll("[data-sel-all]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var list = btn.closest("section").querySelectorAll("input[type=checkbox][data-id]");
+      var allOn = Array.prototype.every.call(list, function(b){ return checked[b.getAttribute("data-id")]; });
+      list.forEach(function(b){
+        if (allOn) delete checked[b.getAttribute("data-id")];
+        else checked[b.getAttribute("data-id")] = true;
+      });
       save(); render();
     });
   });
