@@ -1304,18 +1304,19 @@ function drawSettlement(R,now){
     var nameW=ctx.measureText(nameTxt).width;
     ctx.font=cFont(700,24,true); ctx.fillStyle=GOLD;
     ctx.fillText("・"+kStr,leftX+nameW,y+42);
-    /* 明細小字：緊湊「｜」分隔、數字與單位不留空格；
+    /* 明細小字：中文與數字間、數字與單位間各一個半形空白提升可讀性，
+       分隔符「｜」前後不加空格維持緊湊；
        副本名先縮短、再省略，三段金額優先完整顯示，字級自動縮放絕不截斷 */
     var sanctAmt=r.sanctEng+r.sanctNon;
-    var wanC=function(v){ return fmt(v)+"萬"; };
+    var wanC=function(v){ return fmt(v)+" 萬"; };
     var SHORT_SMALL={crazyHard:"狂信困難",crazyNormal:"狂信普通",
-      noilan3:"諾伊蘭3階",noilan2:"諾伊蘭2階",noilan1:"諾伊蘭1階",
+      noilan3:"諾伊蘭 3 階",noilan2:"諾伊蘭 2 階",noilan1:"諾伊蘭 1 階",
       fallenHard:"墮落困難",fallenNormal:"墮落普通",
-      sunken4:"沉沒4階",sunken3:"沉沒3階",sunken2:"沉沒2階",sunken1:"沉沒1階",
+      sunken4:"沉沒 4 階",sunken3:"沉沒 3 階",sunken2:"沉沒 2 階",sunken1:"沉沒 1 階",
       qingxi:"青息之島",wu:"無之搖籃",fire:"火之神殿",unukuku:"烏努庫庫",drau:"德拉烏"};
-    var detailBase="聖域"+wanC(sanctAmt)+"｜"+
-      (c.yeraOn?("耶拉"+r.yeraRuns+"場"+wanC(r.yeraAmt)):"耶拉未打")+"｜"+
-      (r.small?("小本"+r.smallRuns+"場"+wanC(r.smallAmt)):"小本未打");
+    var detailBase="聖域 "+wanC(sanctAmt)+"｜"+
+      (c.yeraOn?("耶拉 "+r.yeraRuns+" 場 "+wanC(r.yeraAmt)):"耶拉未打")+"｜"+
+      (r.small?("小本 "+r.smallRuns+" 場 "+wanC(r.smallAmt)):"小本未打");
     var detailCands=r.small
       ? [detailBase+"（"+r.small.name+"）",
          detailBase+"（"+(SHORT_SMALL[r.small.id]||r.small.name)+"）",
@@ -1384,11 +1385,11 @@ function drawSettlement(R,now){
     ctx.fillText(txt,sx+36,y+44);
     sx+=w+14;
   });
-  /* 伺服器共用行：比照角色明細，緊湊「｜」分隔、數字與單位不留空格，
-     字級自動縮到放得下為止，完整顯示不截斷、不加省略號 */
-  var line2="伺服器共用：物質轉換"+state.serverMatter+"個｜微風商人"+state.serverBreeze+"個"+
-    "｜遠征累計"+T.expRuns+"/63次｜超越累計"+T.transRuns+"/15次"+
-    (T.converted>0?"｜門檻轉刻印"+fmtWan(T.converted):"");
+  /* 伺服器共用行：比照角色明細，中文與數字間、數字與單位間各一個半形空白，
+     分隔符「｜」前後不加空格；字級自動縮到放得下為止，完整顯示不截斷、不加省略號 */
+  var line2="伺服器共用：物質轉換 "+state.serverMatter+" 個｜微風商人 "+state.serverBreeze+" 個"+
+    "｜遠征累計 "+T.expRuns+"/63 次｜超越累計 "+T.transRuns+"/15 次"+
+    (T.converted>0?"｜門檻轉刻印 "+fmtWan(T.converted):"");
   ctx.font=cFont(500,21,false); ctx.fillStyle=MUTED;
   var line2W=ctx.measureText(line2).width;
   if(line2W>INNER-52){
