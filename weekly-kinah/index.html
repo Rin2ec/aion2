@@ -565,7 +565,8 @@ function render(){
   h += advHTML(advWasOpen, ioVal);
   h += '<footer><b>數據說明</b>：依台／韓服查證數值整理（國際服奧德 40／場不適用）。聖域為每角色每週各 1 次、免奧德；'+
     '「聖域雙開」與台服是否同步免奧德尚待遊戲內確認，可用上方開關切換試算。'+
-    '不含掉落物販售、交易所等額外收入。所有數值以遊戲內顯示為準，可在進階設定自行修改。</footer>';
+    '不含掉落物販售、交易所等額外收入，數值可在進階設定自行修改。<br>'+
+    '數據以遊戲內顯示為準　·　更新 2026-12-15　·　<b>凜</b></footer>';
 
   app.innerHTML = h;
   bind();
@@ -1162,7 +1163,7 @@ function drawSettlement(R,now){
 
   /* 頁尾 */
   ctx.font=cFont(500,22,true); ctx.fillStyle=TEAL;
-  ctx.fillText("rin2ec.github.io/aion2/weekly-kinah",PAD,y+24);
+  ctx.fillText("凜 · rin2ec.github.io/aion2/weekly-kinah",PAD,y+24);
   ctx.textAlign="right"; ctx.font=cFont(500,20,false); ctx.fillStyle=FAINT;
   ctx.fillText("數字以遊戲內顯示為準",W-PAD,y+24);
   ctx.textAlign="left";
