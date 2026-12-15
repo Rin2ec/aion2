@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>AION2 每週必做清單</title>
+<meta name="description" content="AION2 台服每週必做清單：副本次數、奧德與指令書、商店兌換、賽季共 16 項，逐項勾選，週三 05:00 自動重置。">
+<meta property="og:title" content="AION2 每週必做清單">
+<meta property="og:description" content="台服每週必做 16 項，逐項勾選、看完成進度，週三 05:00 自動重置。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rin2ec.github.io/aion2/weekly-checklist/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#151a28; --line:#262f47;
+    --text:#eef1f8; --muted:#9aa6bf; --faint:#6b7690;
+    --gold:#f2c14e; --teal:#3fd6c5; --green:#5ee0a0; --pink:#ff9ecb;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:
+      radial-gradient(900px 420px at 85% -80px, rgba(242,193,78,.10), transparent 60%),
+      radial-gradient(800px 500px at -10% 30%, rgba(63,214,197,.07), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    line-height:1.55;
+  }
+  .num{font-family:"Chakra Petch","Noto Sans TC",sans-serif; font-variant-numeric:tabular-nums}
+  .wrap{max-width:820px; margin:0 auto; padding:22px 16px 56px}
+  button{font:inherit; color:inherit; cursor:pointer}
+  :focus-visible{outline:2px solid var(--teal); outline-offset:2px}
+
+  .lead h1{font-size:clamp(24px,5vw,34px); font-weight:900; margin:0 0 4px; letter-spacing:.02em}
+  .lead p{margin:0; color:var(--muted); font-size:14px}
+
+  .summary{
+    margin-top:16px; background:linear-gradient(160deg,#1c2338,#121726 55%,#171326);
+    border:1px solid var(--line); border-radius:20px; padding:16px 18px;
+  }
+  .sum-top{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 16px}
+  .sum-count{font-size:30px; font-weight:700; color:var(--gold); line-height:1.1}
+  .sum-count small{font-size:15px; color:var(--muted); font-weight:600}
+  .sum-reset{color:var(--muted); font-size:13px}
+  .sum-reset b{color:var(--text); font-weight:700}
+  .bar{height:10px; border-radius:99px; background:#232b42; margin-top:12px; overflow:hidden}
+  .bar i{display:block; height:100%; width:0; border-radius:99px;
+    background:linear-gradient(90deg,var(--teal),var(--gold)); transition:width .35s ease}
+  .controls{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px}
+  .btn{
+    min-height:40px; padding:8px 16px; border-radius:99px;
+    background:#1a2033; border:1px solid var(--line); font-weight:700; font-size:14px;
+  }
+  .btn[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#06231f}
+  .btn.danger[aria-pressed="true"]{background:#ff8a7a; border-color:#ff8a7a; color:#3a0f08}
+  .done-banner{
+    display:none; margin-top:14px; padding:12px 16px; border-radius:14px;
+    background:rgba(94,224,160,.12); border:1px solid rgba(94,224,160,.45);
+    color:var(--green); font-weight:700;
+  }
+  .done-banner.show{display:block}
+
+  section{
+    margin-top:16px; background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--radius); padding:16px 18px 8px;
+  }
+  section h2{margin:0 0 6px; font-size:18px; font-weight:900; display:flex; align-items:baseline; gap:10px}
+  section h2 .cnt{margin-left:auto; color:var(--muted); font-size:13px; font-weight:700}
+  .s1 h2{color:var(--gold)} .s2 h2{color:var(--teal)}
+  .s3 h2{color:var(--green)} .s4 h2{color:var(--pink)}
+  ul{list-style:none; margin:0; padding:0}
+  li{border-top:1px solid rgba(38,47,71,.6)}
+  li:first-child{border-top:none}
+  label{
+    display:flex; gap:12px; align-items:flex-start; padding:12px 2px;
+    cursor:pointer; font-size:15.5px;
+  }
+  input[type=checkbox]{
+    appearance:none; flex:none; width:22px; height:22px; margin-top:1px;
+    border:2px solid #46536f; border-radius:6px; background:#10141f; cursor:pointer;
+    display:grid; place-content:center;
+  }
+  input[type=checkbox]:checked{background:var(--teal); border-color:var(--teal)}
+  input[type=checkbox]:checked::after{
+    content:""; width:12px; height:7px; margin-top:-3px;
+    border-left:3px solid #06231f; border-bottom:3px solid #06231f; transform:rotate(-45deg);
+  }
+  li.done label span{color:var(--faint); text-decoration:line-through}
+  body.only-open li.done{display:none}
+  body.only-open section.all-done{display:none}
+  .empty-note{display:none; color:var(--muted); padding:6px 2px 14px; font-size:14px}
+  body.only-open section.all-done .empty-note{display:block}
+
+  footer{margin-top:20px; color:var(--faint); font-size:13px; line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lead">
+    <h1>AION2 每週必做清單</h1>
+    <p>台服・每週三 05:00 重置・沒用完直接作廢</p>
+  </div>
+
+  <div class="summary">
+    <div class="sum-top">
+      <div class="sum-count num"><span id="doneCount">0</span><small> / 16 完成</small></div>
+      <div class="sum-reset">距離重置 <b class="num" id="countdown">—</b>（週三 05:00）</div>
+    </div>
+    <div class="bar" role="progressbar" aria-label="完成進度" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" id="barWrap"><i id="barFill"></i></div>
+    <div class="controls">
+      <button class="btn" id="onlyOpenBtn" aria-pressed="false">只看未完成</button>
+      <button class="btn danger" id="resetBtn" aria-pressed="false">全部重置</button>
+    </div>
+    <div class="done-banner" id="doneBanner">全部完成，這週清乾淨了 ✅</div>
+  </div>
+
+  <section class="s1" data-section>
+    <h2>一、副本次數 <span class="cnt num" data-cnt></span></h2>
+    <ul>
+      <li><label><input type="checkbox" data-id="sanctuary"><span>聖域：盧德萊／侵蝕淨化所／穆斯佩爾聖杯／悲嘆雪原 — 尾王獎勵領滿</span></label></li>
+      <li><label><input type="checkbox" data-id="yerakus"><span>新超越・耶拉庫斯遺跡：特殊獎勵 5 次／週（奧德 80／場）</span></label></li>
+      <li><label><input type="checkbox" data-id="growth"><span>成長副本（原每日副本）：14 次／週／伺服器共用</span></label></li>
+      <li><label><input type="checkbox" data-id="awakening"><span>覺醒戰：9 次／週／伺服器共用</span></label></li>
+      <li><label><input type="checkbox" data-id="nightmare"><span>噩夢：每天 +2、最多存 14，存滿前清掉</span></label></li>
+      <li><label><input type="checkbox" data-id="expedition-trial"><span>遠征試煉：每個難度獎勵 1 次／週</span></label></li>
+    </ul>
+    <div class="empty-note">這一區都完成了。</div>
+  </section>
+
+  <section class="s2" data-section>
+    <h2>二、奧德與指令書 <span class="cnt num" data-cnt></span></h2>
+    <ul>
+      <li><label><input type="checkbox" data-id="ode-convert"><span>物質轉換・奧德：各角色 4 個 + 伺服器 16 次／週</span></label></li>
+      <li><label><input type="checkbox" data-id="ode-buy"><span>微風商人購買・奧德：各角色 4 個 + 伺服器 16 次／週</span></label></li>
+      <li><label><input type="checkbox" data-id="directive"><span>指令書：新舊地圖 12 本 + 下中層深淵 20 本／週／伺服器</span></label></li>
+      <li><label><input type="checkbox" data-id="instant-ticket"><span>即時完成券：成長副本、噩夢各 14 張／週／伺服器</span></label></li>
+    </ul>
+    <div class="empty-note">這一區都完成了。</div>
+  </section>
+
+  <section class="s3" data-section>
+    <h2>三、商店／兌換 <span class="cnt num" data-cnt></span></h2>
+    <ul>
+      <li><label><input type="checkbox" data-id="shop-nightmare"><span>噩夢商店：祈願之香、聖痕碎片、智慧石、主神結晶</span></label></li>
+      <li><label><input type="checkbox" data-id="shop-tree"><span>樹谷商店：祈願之香、上級魔石、上級靈石</span></label></li>
+      <li><label><input type="checkbox" data-id="trial-token"><span>試煉代幣兌換：達人金提煉，每週換完</span></label></li>
+      <li><label><input type="checkbox" data-id="frontier"><span>邊陲之地兌換：每週限量品項，成長材料／石頭優先</span></label></li>
+    </ul>
+    <div class="empty-note">這一區都完成了。</div>
+  </section>
+
+  <section class="s4" data-section>
+    <h2>四、賽季 <span class="cnt num" data-cnt></span></h2>
+    <ul>
+      <li><label><input type="checkbox" data-id="dimension"><span>次元進攻獎勵 7 次／週</span></label></li>
+      <li><label><input type="checkbox" data-id="tree-minigame"><span>樹谷小遊戲 12 次／週</span></label></li>
+    </ul>
+    <div class="empty-note">這一區都完成了。</div>
+  </section>
+
+  <footer>
+    提醒：奧德每 3 小時 +15、別讓它滿出來 — 遠征 60／場、超越 60／場，先算奧德再排副本。次數以遊戲內顯示為準。<br>
+    勾選進度保存在自己的瀏覽器，週三 05:00（台北時間）自動清空。・凜
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "aion2-weekly-checklist-v1";
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("input[type=checkbox][data-id]"));
+  var TOTAL = boxes.length;
+
+  // 台北時間固定 UTC+8（無夏令時間）：以平移後的 UTC 欄位計算週三 05:00 週期
+  function cycleStart(nowMs){
+    var t = new Date(nowMs + 8*3600*1000);
+    var daysSinceWed = (t.getUTCDay() - 3 + 7) % 7;
+    var start = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() - daysSinceWed, 5, 0, 0);
+    if (start > t.getTime()) start -= 7*24*3600*1000;
+    return start - 8*3600*1000; // 換回真實時間戳
+  }
+
+  var week = cycleStart(Date.now());
+  var checked = {};
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && saved.week === week && Array.isArray(saved.checked)) {
+      saved.checked.forEach(function(id){ checked[id] = true; });
+    }
+  } catch(e){}
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify({week: week, checked: Object.keys(checked)})); } catch(e){}
+  }
+
+  function render(){
+    var done = 0;
+    boxes.forEach(function(b){
+      var on = !!checked[b.getAttribute("data-id")];
+      b.checked = on;
+      b.closest("li").classList.toggle("done", on);
+      if (on) done++;
+    });
+    document.querySelectorAll("[data-section]").forEach(function(sec){
+      var list = sec.querySelectorAll("input[type=checkbox]");
+      var d = sec.querySelectorAll("input[type=checkbox]:checked").length;
+      sec.querySelector("[data-cnt]").textContent = d + " / " + list.length;
+      sec.classList.toggle("all-done", d === list.length);
+    });
+    document.getElementById("doneCount").textContent = done;
+    document.getElementById("barFill").style.width = (TOTAL ? done/TOTAL*100 : 0) + "%";
+    document.getElementById("barWrap").setAttribute("aria-valuenow", done);
+    document.getElementById("doneBanner").classList.toggle("show", done === TOTAL);
+  }
+
+  boxes.forEach(function(b){
+    b.addEventListener("change", function(){
+      var id = b.getAttribute("data-id");
+      if (b.checked) checked[id] = true; else delete checked[id];
+      save(); render();
+    });
+  });
+
+  var onlyBtn = document.getElementById("onlyOpenBtn");
+  onlyBtn.addEventListener("click", function(){
+    var on = document.body.classList.toggle("only-open");
+    onlyBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+
+  var resetBtn = document.getElementById("resetBtn");
+  var armed = false, armTimer = null;
+  resetBtn.addEventListener("click", function(){
+    if (!armed) {
+      armed = true;
+      resetBtn.textContent = "確定全部清空？";
+      resetBtn.setAttribute("aria-pressed", "true");
+      armTimer = setTimeout(disarm, 4000);
+      return;
+    }
+    clearTimeout(armTimer); disarm();
+    checked = {}; save(); render();
+  });
+  function disarm(){
+    armed = false;
+    resetBtn.textContent = "全部重置";
+    resetBtn.setAttribute("aria-pressed", "false");
+  }
+
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function tick(){
+    var now = Date.now();
+    var cur = cycleStart(now);
+    if (cur !== week) { week = cur; checked = {}; save(); render(); }
+    var diff = Math.max(0, week + 7*24*3600*1000 - now);
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor(diff % 86400000 / 3600000);
+    var m = Math.floor(diff % 3600000 / 60000);
+    var s = Math.floor(diff % 60000 / 1000);
+    document.getElementById("countdown").textContent =
+      (d > 0 ? d + " 天 " : "") + pad(h) + ":" + pad(m) + ":" + pad(s);
+  }
+  render(); tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
