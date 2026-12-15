@@ -122,8 +122,8 @@
     cursor:pointer; color:var(--muted); font-size:13.5px; font-weight:700}
   .icon-btn:hover{color:var(--text); border-color:#3a4668}
   .icon-btn.danger:hover{color:var(--danger); border-color:rgba(255,138,122,.5)}
-  .k-slider{display:flex; align-items:center; gap:12px; margin-top:8px}
-  .k-slider input[type=range]{flex:1; accent-color:var(--gold); min-height:36px; margin:0}
+  .k-slider{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:8px}
+  .k-slider input[type=range]{flex:1 1 120px; min-width:0; accent-color:var(--gold); min-height:36px; margin:0}
   .k-chips{display:flex; gap:6px; flex-wrap:wrap}
   .k-chips button{background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:999px;
     padding:4px 12px; min-height:36px; cursor:pointer; font-size:13px; font-weight:700}
@@ -735,7 +735,7 @@ function charHTML(r,i,R){
     '<button class="icon-btn danger" type="button" data-del="'+c.id+'"'+(state.chars.length<=1?' disabled title="至少保留一個角色" style="opacity:.4;cursor:not-allowed"':"")+'>刪除</button>'+
   '</div>';
   h += '<div class="k-slider"><input type="range" data-kslider="'+c.id+'" min="0" max="1500" step="10" value="'+Math.min(c.k,1500)+'" aria-label="戰鬥力滑桿">'+
-    '<span class="k-chips">'+[500,800,1000,1200].map(function(v){
+    '<span class="k-chips">'+[500,700,800,1000,1200].map(function(v){
       return '<button type="button" data-kchip="'+c.id+':'+v+'">'+fmt(v)+'K</button>'; }).join("")+'</span></div>';
 
   /* 聖域 */
