@@ -347,7 +347,7 @@ function applyAuto(c){
 }
 
 var state = {
-  member:true, matter:true, breeze:true, sanctDouble:true,
+  member:true, matter:true, breeze:true,
   serverMatter:16, serverBreeze:16,
   settings:Object.assign({},DEFAULTS),
   chars:[]
@@ -365,8 +365,8 @@ function compute(){
   var S = state.settings;
   var member = state.member;
   var breezeEff = member && state.breeze;
-  var sanctMult = (member && state.sanctDouble) ? 2 : 1;
-  var runMult = member ? 2 : 1;               /* Cube 雙開：基納兩倍、奧德兩倍 */
+  var sanctMult = member ? 2 : 1;               /* 聖域獎勵雙倍併入特級會員 */
+  var runMult = member ? 2 : 1;               /* 奧德能量背包雙開：基納兩倍、奧德兩倍 */
   var weekly = member ? S.weeklyMember : S.weeklyNormal;
   var buyPerCharCount = (state.matter?S.buyPerChar:0) + (breezeEff?S.buyPerChar:0);
   var buyOdePerChar = buyPerCharCount * S.buyOde;
@@ -517,7 +517,7 @@ function render(){
     '<div class="sum-net"><div class="label">每週淨收益</div>'+
       '<div class="big num">'+fmt(T.net)+'<small>萬</small></div>'+
       '<div class="yi num">= '+fmtYi(T.net)+'</div>'+
-      '<div class="per">'+state.chars.length+' 個角色'+(state.member?"・特級會員雙開":"・無會員")+
+      '<div class="per">'+state.chars.length+' 個角色'+(state.member?"・特級會員":"・無會員")+
         (T.odeLeft>0?'・剩餘奧德 '+fmt(T.odeLeft):"")+'</div></div>'+
     '<div class="sum-cell"><div class="label"><span class="dot" style="background:var(--non)"></span>非刻印</div>'+
       '<div class="val num">'+fmtWan(T.non)+'</div><div class="sub num">'+fmtYi(T.non)+'</div></div>'+
@@ -542,10 +542,9 @@ function render(){
 
   /* ---- 全域開關 ---- */
   h += '<section class="panel"><h2>全域設定</h2>'+
-    '<p class="hint">會員雙開：奧德消耗與基納收益都兩倍。購買為每角色每週 '+fmt(S.buyPerChar)+' 個，每個回 '+fmt(S.buyOde)+' 奧德。</p>'+
+    '<p class="hint">特級會員：奧德能量背包雙開（奧德消耗與基納收益都兩倍）、聖域獎勵雙倍。購買為每角色每週 '+fmt(S.buyPerChar)+' 個，每個回 '+fmt(S.buyOde)+' 奧德。</p>'+
     '<div class="toggles">'+
-      toggleHTML("member","特級會員","每 3 小時 +15 奧德，一週 "+fmt(S.weeklyMember)+"；Cube 雙開",state.member,false)+
-      toggleHTML("sanctDouble","聖域雙開","會員時聖域基納也兩倍（待遊戲內確認）",state.sanctDouble,!state.member)+
+      toggleHTML("member","特級會員","每 3 小時 +15 奧德，一週 "+fmt(S.weeklyMember)+"；奧德能量背包雙開、聖域獎勵雙倍",state.member,false)+
       toggleHTML("matter","物質轉換","每角色 "+fmt(S.buyPerChar)+" 個 × "+fmt(S.matterCost)+" 萬",state.matter,false)+
       toggleHTML("breeze","微風商人","會員限定，每角色 "+fmt(S.buyPerChar)+" 個 × "+fmt(S.breezeCost)+" 萬",state.breeze,!state.member)+
     '</div>'+
@@ -564,7 +563,7 @@ function render(){
   /* ---- 進階設定 ---- */
   h += advHTML(advWasOpen, ioVal);
   h += '<footer><b>數據說明</b>：依台／韓服查證數值整理（國際服奧德 40／場不適用）。聖域為每角色每週各 1 次、免奧德；'+
-    '「聖域雙開」與台服是否同步免奧德尚待遊戲內確認，可用上方開關切換試算。'+
+    '台服聖域是否免奧德尚待遊戲內確認。'+
     '不含掉落物販售、交易所等額外收入，數值可在進階設定自行修改。<br>'+
     '數據以遊戲內顯示為準　·　更新 2026-12-15　·　<b>凜</b></footer>';
 
@@ -598,7 +597,7 @@ function charHTML(r,i,R){
 
   /* 聖域 */
   h += '<div class="sect"><div class="sect-title"><h3>聖域</h3><span>每週各 1 次・免奧德'+
-    (R.sanctMult===2?"・雙開 ×2":"")+'</span><span class="spacer"></span>'+
+    (R.sanctMult===2?"・獎勵雙倍 ×2":"")+'</span><span class="spacer"></span>'+
     '<button class="mini-btn" type="button" data-auto="'+c.id+'">依 K 重新自動勾選</button></div>';
   r.sanctList.forEach(function(sl){
     var s=sl.def, st=c.sanct[s.id];
@@ -716,7 +715,7 @@ function advHTML(open,ioVal){
     });
   });
   h += '</div>'+
-    '<div class="verify"><b>驗算範例</b>：1,200K 會員、聖域全困難雙開、耶拉 3 階 5 場雙開、只靠回復 840 奧德'+
+    '<div class="verify"><b>驗算範例</b>：1,200K 會員、聖域全困難獎勵雙倍、耶拉 3 階 5 場雙開、只靠回復 840 奧德'+
     ' ＝ 聖域 4,000 萬 ＋ 耶拉 5,800 萬 ＝ <b>9,800 萬</b>，剩 40 奧德不夠打小本。'+
     '再開物質轉換＋微風（成本 60 萬、多 320 奧德）多 3 場狂信困難雙開，淨額 <b>11,180 萬（1 億 1,180 萬）</b>。</div>'+
     '<div class="adv-actions">'+
@@ -739,7 +738,7 @@ var STORAGE_KEY = "aion2-weekly-kinah-settings-v1";
 function serializeState(){
   return {defaultsV2:true,
     member:state.member,matter:state.matter,breeze:state.breeze,
-    sanctDouble:state.sanctDouble,serverMatter:state.serverMatter,serverBreeze:state.serverBreeze,
+    serverMatter:state.serverMatter,serverBreeze:state.serverBreeze,
     settings:state.settings,chars:state.chars};
 }
 
@@ -749,7 +748,6 @@ function applyStateData(d){
     if(!d.chars[i] || typeof d.chars[i]!=="object") return false;
   }
   state.member=!!d.member; state.matter=!!d.matter; state.breeze=!!d.breeze;
-  state.sanctDouble=d.sanctDouble!==false;
   state.serverMatter=Math.round(clampNum(d.serverMatter,0,16,0));
   state.serverBreeze=Math.round(clampNum(d.serverBreeze,0,16,0));
   state.settings=Object.assign({},DEFAULTS);
@@ -788,7 +786,7 @@ function loadState(){
     /* 一次性遷移：舊存檔保留角色與 K 數，但套用新預設（全勾選＋伺服器 16/16）。
        之後存檔帶 defaultsV2 標記，使用者手動改的值正常保存、不再覆蓋。 */
     if(data && !data.defaultsV2){
-      state.member=true; state.sanctDouble=true;
+      state.member=true;
       state.matter=true; state.breeze=true;
       state.serverMatter=16; state.serverBreeze=16;
     }
@@ -922,7 +920,7 @@ function bind(){
   });
   var ex=document.getElementById("loadExample");
   if(ex) ex.addEventListener("click",function(){
-    state.member=true; state.sanctDouble=true; state.matter=true; state.breeze=true;
+    state.member=true; state.matter=true; state.breeze=true;
     state.serverMatter=0; state.serverBreeze=0;
     state.settings=Object.assign({},DEFAULTS);
     state.chars=[newChar("主角色",1200)];
@@ -1048,7 +1046,7 @@ function drawSettlement(R,now){
   ctx.fillStyle=GOLD; ctx.font=cFont(900,25,false);
   ctx.fillText("角色明細",PAD,y+24);
   ctx.textAlign="right"; ctx.fillStyle=FAINT; ctx.font=cFont(500,21,false);
-  ctx.fillText("共 "+n+" 個角色"+(state.member?"・特級會員雙開":"・無會員"),W-PAD,y+24);
+  ctx.fillText("共 "+n+" 個角色"+(state.member?"・特級會員":"・無會員"),W-PAD,y+24);
   ctx.textAlign="left";
   y+=40;
 
@@ -1137,7 +1135,6 @@ function drawSettlement(R,now){
   ctx.strokeStyle=LINE; ctx.lineWidth=1; ctx.stroke();
   var switches=[
     {label:"特級會員",on:state.member},
-    {label:"聖域雙開",on:state.sanctDouble,note:(!state.member&&state.sanctDouble)?"未生效":""},
     {label:"物質轉換",on:state.matter},
     {label:"微風商人",on:state.breeze,note:(!state.member&&state.breeze)?"未生效":""}
   ];
