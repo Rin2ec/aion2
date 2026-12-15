@@ -67,7 +67,7 @@
   .sum-cell .val-yi{font-size:clamp(18px,3vw,24px)}
   .sum-cell .sub{color:var(--faint); font-size:12.5px}
   .counts{grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px 10px; border-top:1px solid var(--line); padding-top:13px}
-  .count-chip{background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:999px; padding:5px 13px; font-size:13px; color:var(--muted)}
+  .count-chip{background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:999px; padding:5px 13px; font-size:13px; color:var(--muted); max-width:100%; overflow-wrap:anywhere}
   .count-chip b{color:var(--text)}
   .count-chip.over{border-color:rgba(255,138,122,.55); color:#ffc4ba}
   .warn{grid-column:1/-1; background:rgba(255,138,122,.10); border:1px solid rgba(255,138,122,.45);
@@ -1143,7 +1143,7 @@ function cFont(weight,size,num){
 function drawSettlement(R,now){
   var W=1200, PAD=64, INNER=W-PAD*2;
   var n=R.rows.length, ROW_H=96, ROW_GAP=14;
-  var H=60+44+72+42+22+14+258+30+40+(n*ROW_H+(n-1)*ROW_GAP)+28+96+20+36+52;
+  var H=60+44+72+42+22+14+230+30+40+(n*ROW_H+(n-1)*ROW_GAP)+28+96+20+36+52;
   var canvas=document.createElement("canvas");
   canvas.width=W; canvas.height=H;
   var ctx=canvas.getContext("2d");
@@ -1205,8 +1205,9 @@ function drawSettlement(R,now){
   y+=22;
 
   y+=14;
-  /* 一週淨額（B 版面：標題下方先放淨額，刻印／非刻印／成本併在同一區塊） */
-  var T=R.tot, PANEL_H=258;
+  /* 一週淨額（B 版面：標題下方先放淨額，刻印／非刻印／成本併在同一區塊；
+     結算圖達億只顯示億格式、不附等號萬總數，避免版面過擠） */
+  var T=R.tot, PANEL_H=230;
   var pg=ctx.createLinearGradient(PAD,y,W-PAD,y+PANEL_H);
   pg.addColorStop(0,"rgba(28,35,56,.92)"); pg.addColorStop(.6,"rgba(18,23,38,.92)");
   pg.addColorStop(1,"rgba(23,19,38,.92)");
@@ -1228,12 +1229,9 @@ function drawSettlement(R,now){
     var netW=ctx.measureText(netTxt).width;
     ctx.font=cFont(700,34,false); ctx.fillStyle=MUTED;
     ctx.fillText("萬",PAD+44+netW,y+126);
-  }else{
-    ctx.font=cFont(700,28,false); ctx.fillStyle=TEXT;
-    ctx.fillText("= "+fmtWan(T.net),PAD+34,y+164);
   }
   ctx.strokeStyle=LINE; ctx.lineWidth=1;
-  ctx.beginPath(); ctx.moveTo(PAD+34,y+186); ctx.lineTo(W-PAD-34,y+186); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(PAD+34,y+158); ctx.lineTo(W-PAD-34,y+158); ctx.stroke();
   var cells=[
     {label:"非刻印",val:T.non,color:"#ffd97a"},
     {label:"刻印",val:T.eng,color:"#c9a86a"},
@@ -1243,17 +1241,17 @@ function drawSettlement(R,now){
   cells.forEach(function(cell,ci){
     var cx=PAD+34+ci*colW;
     ctx.fillStyle=cell.color;
-    rr(ctx,cx,y+204,11,11,3); ctx.fill();
+    rr(ctx,cx,y+176,11,11,3); ctx.fill();
     ctx.font=cFont(700,21,false); ctx.fillStyle=MUTED;
-    ctx.fillText(cell.label,cx+19,y+215);
-    var v=(cell.val<0?"−":"")+fmtAmt(Math.abs(cell.val));
+    ctx.fillText(cell.label,cx+19,y+187);
+    var v=(cell.val<0?"−":"")+(isYi(cell.val)?fmtYi(Math.abs(cell.val)):fmtWan(Math.abs(cell.val)));
     var vSize=33;
     ctx.font=cFont(700,vSize,true);
     while(vSize>19 && ctx.measureText(v).width>colW-16){
       vSize-=2; ctx.font=cFont(700,vSize,true);
     }
     ctx.fillStyle=TEXT;
-    ctx.fillText(v,cx,y+248);
+    ctx.fillText(v,cx,y+220);
   });
   y+=PANEL_H+30;
 
@@ -1363,9 +1361,19 @@ function drawSettlement(R,now){
     {label:"活動贈送 "+fmt(state.eventOdeCount)+" 個／天",on:state.eventOde}
   ];
   var sx=PAD+26;
+  /* 開關列：先量總寬，超出面板就等比例縮字，保證四顆完整顯示不溢出 */
+  var swTxts=switches.map(function(sw){
+    return sw.label+" "+(sw.on?"開":"關")+(sw.note?"（"+sw.note+"）":"");
+  });
   ctx.font=cFont(700,21,false);
-  switches.forEach(function(sw){
-    var txt=sw.label+" "+(sw.on?"開":"關")+(sw.note?"（"+sw.note+"）":"");
+  var swTextW=swTxts.reduce(function(sum,txt){ return sum+ctx.measureText(txt).width; },0);
+  var swFixed=52*swTxts.length+14*(swTxts.length-1);
+  if(swTextW+swFixed>INNER-52){
+    /* 只縮文字部分（圓點與內距固定），縮到總寬剛好等於可用寬 */
+    ctx.font=cFont(700,21*(INNER-52-swFixed)/swTextW,false);
+  }
+  switches.forEach(function(sw,si){
+    var txt=swTxts[si];
     var w=ctx.measureText(txt).width+52;
     rr(ctx,sx,y+18,w,38,19);
     ctx.fillStyle=sw.on?"rgba(242,193,78,.12)":"rgba(255,255,255,.04)"; ctx.fill();
@@ -1376,11 +1384,17 @@ function drawSettlement(R,now){
     ctx.fillText(txt,sx+36,y+44);
     sx+=w+14;
   });
+  /* 伺服器共用行：比照角色明細，緊湊「｜」分隔、數字與單位不留空格，
+     字級自動縮到放得下為止，完整顯示不截斷、不加省略號 */
+  var line2="伺服器共用：物質轉換"+state.serverMatter+"個｜微風商人"+state.serverBreeze+"個"+
+    "｜遠征累計"+T.expRuns+"/63次｜超越累計"+T.transRuns+"/15次"+
+    (T.converted>0?"｜門檻轉刻印"+fmtWan(T.converted):"");
   ctx.font=cFont(500,21,false); ctx.fillStyle=MUTED;
-  var line2="伺服器共用：物質轉換 "+state.serverMatter+" 個　・　微風商人 "+state.serverBreeze+" 個"+
-    "　・　遠征累計 "+T.expRuns+" / 63 次　・　超越累計 "+T.transRuns+" / 15 次"+
-    (T.converted>0?"　・　門檻轉刻印 "+fmtWan(T.converted):"");
-  ctx.fillText(truncText(ctx,line2,INNER-52),PAD+26,y+82);
+  var line2W=ctx.measureText(line2).width;
+  if(line2W>INNER-52){
+    ctx.font=cFont(500,21*(INNER-52)/line2W,false);
+  }
+  ctx.fillText(line2,PAD+26,y+82);
   y+=96+20;
 
   /* 頁尾 */
