@@ -1417,15 +1417,15 @@ function drawSettlement(R,now){
   ctx.fillStyle="rgba(255,255,255,.03)"; ctx.fill();
   ctx.strokeStyle=LINE; ctx.lineWidth=1; ctx.stroke();
   var switches=[
-    {label:"特級會員",on:state.member},
-    {label:"物質轉換",on:state.matter},
-    {label:"微風商人",on:state.breeze,note:(!state.member&&state.breeze)?"未生效":""},
-    {label:"活動贈送 "+fmt(state.eventOdeCount)+" 個／天",on:state.eventOde}
+    {label:"特級會員",on:state.member,showState:true},
+    {label:"物質轉換",on:state.matter,showState:true},
+    {label:"微風商人",on:state.breeze,showState:true,note:(!state.member&&state.breeze)?"未生效":""},
+    {label:"活動贈送 "+fmt(state.eventOdeCount)+" 個／天",on:state.eventOde,showState:false}
   ];
   var sx=PAD+26;
   /* 開關列：先量總寬，超出面板就等比例縮字，保證四顆完整顯示不溢出 */
   var swTxts=switches.map(function(sw){
-    return sw.label+" "+(sw.on?"開":"關")+(sw.note?"（"+sw.note+"）":"");
+    return sw.label+(sw.showState?" "+(sw.on?"ON":"OFF"):"")+(sw.note?"（"+sw.note+"）":"");
   });
   ctx.font=cFont(700,21,false);
   var swTextW=swTxts.reduce(function(sum,txt){ return sum+ctx.measureText(txt).width; },0);
@@ -1459,9 +1459,16 @@ function drawSettlement(R,now){
   ctx.fillText(line2,PAD+26,y+82);
   y+=96+20;
 
-  /* 頁尾 */
-  ctx.font=cFont(500,22,true); ctx.fillStyle=TEAL;
-  ctx.fillText("凜 · rin2ec.github.io/aion2/weekly-kinah",PAD,y+24);
+  /* 頁尾：「凜」單獨微軟正黑體粗體、縮小至與英文同高，與連結同一條基線，整段亮藍加淡淡光暈 */
+  ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+  ctx.fillStyle="#78c3ff";
+  ctx.shadowColor="rgba(82,166,255,.6)"; ctx.shadowBlur=8;
+  ctx.font='700 18px "Microsoft JhengHei","Noto Sans TC",sans-serif';
+  ctx.fillText("凜",PAD,y+24);
+  var rinW=ctx.measureText("凜").width;
+  ctx.font=cFont(500,22,true);
+  ctx.fillText(" · rin2ec.github.io/aion2/weekly-kinah",PAD+rinW,y+24);
+  ctx.shadowBlur=0; ctx.shadowColor="transparent";
   ctx.textAlign="right"; ctx.font=cFont(500,20,false); ctx.fillStyle=FAINT;
   ctx.fillText("數字以遊戲內顯示為準",W-PAD,y+24);
   ctx.textAlign="left";
