@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>AION2 一週基納收益</title>
-<meta name="description" content="AION2 台服一週基納收益計算：輸入各角色戰鬥力 K 數，自動勾選聖域與耶拉庫斯，奧德能量換算小本場數，刻印與非刻印分列。">
-<meta property="og:title" content="AION2 一週基納收益">
-<meta property="og:description" content="輸入角色 K 數，算一週聖域＋超越＋奧德小本的基納收益。">
+<title>AION2 每週基納收益</title>
+<meta name="description" content="AION2 台服每週基納收益計算：輸入各角色戰鬥力 K 數，自動勾選聖域與超越，奧德能量換算小本場數，刻印與非刻印分列。">
+<meta property="og:title" content="AION2 每週基納收益">
+<meta property="og:description" content="輸入角色 K 數，算每週聖域＋超越＋奧德小本的基納收益。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rin2ec.github.io/aion2/weekly-kinah/">
 <meta property="og:image" content="https://rin2ec.github.io/aion2/weekly-kinah/og-image.png">
@@ -303,7 +303,7 @@
   <div class="export-dialog">
     <h2 id="exportTitle">結算圖</h2>
     <p>預覽如下，可下載 PNG，或用裝置的分享功能傳到 Discord 等地方。</p>
-    <img class="export-preview" id="exportPreview" alt="一週基納收益結算圖預覽">
+    <img class="export-preview" id="exportPreview" alt="每週基納收益結算圖預覽">
     <div class="export-actions">
       <button class="btn primary" type="button" id="exportShare" hidden>分享結算圖</button>
       <button class="btn" type="button" id="exportDownload">下載 PNG</button>
@@ -676,7 +676,7 @@ function render(){
   var h = "";
 
   /* ---- 總覽 ---- */
-  h += '<div class="lead"><h1>一週基納收益</h1>'+
+  h += '<div class="lead"><h1>每週基納收益</h1>'+
        '<p>輸入各角色 K 數，勾選副本，奧德自動換算小本場數（台／韓服數值）</p>'+
        '<button class="export-btn" type="button" id="exportBtn">'+
        '<svg class="export-doc" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">'+
@@ -750,7 +750,7 @@ function render(){
     '台服聖域是否免奧德尚待遊戲內確認。'+
     '活動贈送奧德為全伺服器每天信件領取、一週整池分配給 K 數最高的角色；'+'伺服器共用門檻（超越 15 次／遠征 63 次，雙開算 1 次）超過的非刻印，已照最佳分配轉為刻印實算，總額不變。'+
     '不含掉落物販售、交易所等額外收入，數值可在進階設定自行修改。<br>'+
-    '數據以遊戲內顯示為準　·　更新 2026-12-15　·　<b>凜</b></footer>';
+    '數據以遊戲內顯示為準　·　更新 2026-12-18　·　<b>凜</b></footer>';
 
   isRendering = true;
   app.innerHTML = h;
@@ -1251,7 +1251,7 @@ function drawSettlement(R,now){
   ctx.fillStyle=GOLD; ctx.fillRect(PAD+2,y+38,52,5);
   y+=44;
   ctx.fillStyle=TEXT; ctx.font=cFont(900,60,false);
-  ctx.fillText("一週基納收益",PAD,y+56);
+  ctx.fillText("每週基納收益",PAD,y+56);
   y+=72;
   var week=["日","一","二","三","四","五","六"][now.getDay()];
   var dateStr=now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate()+"（週"+week+"）";
@@ -1266,7 +1266,7 @@ function drawSettlement(R,now){
   y+=22;
 
   y+=14;
-  /* 一週淨額（B 版面：標題下方先放淨額，刻印／非刻印／成本併在同一區塊；
+  /* 每週淨額（B 版面：標題下方先放淨額，刻印／非刻印／成本併在同一區塊；
      結算圖達億只顯示億格式、不附等號萬總數，避免版面過擠） */
   var T=R.tot, PANEL_H=230;
   var pg=ctx.createLinearGradient(PAD,y,W-PAD,y+PANEL_H);
@@ -1533,8 +1533,8 @@ function exportSettlement(){
     }
     navigator.share({
       files:[exportFile],
-      title:"AION2 一週基納收益",
-      text:"AION2 一週基納收益結算圖"
+      title:"AION2 每週基納收益",
+      text:"AION2 每週基納收益結算圖"
     }).catch(function(err){
       if(err && err.name!=="AbortError") msg.textContent="分享未完成，可改用下載 PNG。";
     });
