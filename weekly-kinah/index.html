@@ -324,6 +324,8 @@ var DEFAULTS = {
   grail1:350, grail2:500, grail3:600,
   snow1:500, snow2:700, snow3:800,
   yera1:480, yera2:530, yera3:580,
+  frost1:530, frost2:580, frost3:630,
+  voidHard:270, voidNormal:240,
   crazyHard:240, crazyNormal:210,
   noilan1:200, noilan2:240, noilan3:280,
   fallenNormal:150, fallenHard:180,
@@ -350,8 +352,23 @@ var YERA_TIERS = [
   {req:1200,label:"3 階 1,200K", key:"yera3"}
 ];
 
+var FROST_TIERS = [
+  {req:950, label:"1 階 950K",   key:"frost1"},
+  {req:1150,label:"2 階 1,150K", key:"frost2"},
+  {req:1300,label:"3 階 1,300K", key:"frost3"}
+];
+
+/* 超越：耶拉庫斯與霜風峽谷共享最終首領消滅次數（每週共 yeraRuns 次），
+   奧德同為 odeYera／場、全非刻印。每角色只選其中一個副本打滿共享次數。 */
+var TRANS = {
+  yera: {id:"yera",  name:"耶拉庫斯遺跡", short:"耶拉", tiers:YERA_TIERS},
+  frost:{id:"frost", name:"霜風峽谷",     short:"霜風", tiers:FROST_TIERS}
+};
+
 /* 小本：cat trans=超越 / exp=遠征；type eng/non/half */
 var SMALL = [
+  {id:"voidHard",    name:"空虛雅爾卡尼斯・困難",   cat:"exp",   type:"non",  key:"voidHard",    req:1150},
+  {id:"voidNormal",  name:"空虛雅爾卡尼斯・普通",   cat:"exp",   type:"non",  key:"voidNormal",  req:950},
   {id:"crazyHard",   name:"狂信烏努庫庫峽谷・困難", cat:"exp",   type:"non",  key:"crazyHard",   req:1000},
   {id:"crazyNormal", name:"狂信烏努庫庫峽谷・普通", cat:"exp",   type:"non",  key:"crazyNormal", req:800},
   {id:"noilan3",     name:"諾伊蘭的隱藏遺產 3 階",  cat:"trans", type:"half", key:"noilan3",     req:600},
@@ -371,7 +388,8 @@ var SMALL = [
 ];
 function smallById(id){ for(var i=0;i<SMALL.length;i++) if(SMALL[i].id===id) return SMALL[i]; return null; }
 function autoSmallId(k){
-  if(k>=1000) return "crazyHard";
+  if(k>=1150) return "voidHard";
+  if(k>=950)  return "voidNormal";
   if(k>=800)  return "crazyNormal";
   if(k>=600)  return "noilan3";
   if(k>=500)  return "fallenHard";
@@ -388,11 +406,24 @@ function bestTier(tiers,k){
   return idx;
 }
 
+function autoTransChoice(k){
+  if(k>=1300) return {id:"frost",tier:2,on:true};   /* 霜風 3 階 630 */
+  if(k>=1150) return {id:"frost",tier:1,on:true};   /* 霜風 2 階 580 */
+  if(k>=1000) return {id:"yera", tier:1,on:true};   /* 耶拉 2 階 530（與霜風 1 階相等，預設耶拉） */
+  if(k>=950)  return {id:"frost",tier:0,on:true};   /* 霜風 1 階 530 */
+  if(k>=800)  return {id:"yera", tier:0,on:true};   /* 耶拉 1 階 480 */
+  return {id:"yera",tier:0,on:false};
+}
+function applyAutoTrans(c){
+  var a = autoTransChoice(c.k);
+  c.transId = a.id; c.yeraTier = a.tier; c.yeraOn = a.on;
+}
+
 /* ================= 狀態 ================= */
 var uidSeq = 1;
 function newChar(name,k){
   var c = {id:uidSeq++, name:name||"", k:k, sanct:{}, sanctManual:{},
-           yeraOn:false, yeraTier:0, yeraManual:false,
+           transId:"yera", yeraOn:false, yeraTier:0, yeraManual:false,
            smallId:"none", smallManual:false};
   applyAuto(c);
   return c;
@@ -403,10 +434,7 @@ function applyAuto(c){
     var t = bestTier(s.tiers,c.k);
     c.sanct[s.id] = {on:t>=0, tier:Math.max(t,0)};
   });
-  if(!c.yeraManual){
-    var yt = bestTier(YERA_TIERS,c.k);
-    c.yeraOn = yt>=0; c.yeraTier = Math.max(yt,0);
-  }
+  if(!c.yeraManual) applyAutoTrans(c);
   if(!c.smallManual) c.smallId = autoSmallId(c.k);
 }
 
@@ -452,13 +480,14 @@ function compute(){
       sanctEng+=sp.eng; sanctNon+=sp.non;
       sanctList.push({def:s, tier:tier, on:st.on, amt:amt});
     });
-    var yeraTier = YERA_TIERS[Math.min(c.yeraTier,YERA_TIERS.length-1)];
+    var transDef = TRANS[c.transId] || TRANS.yera;
+    var yeraTier = transDef.tiers[Math.min(c.yeraTier,transDef.tiers.length-1)];
     var yeraOdePer = S.odeYera*runMult;
     var small = smallById(c.smallId);
     var smallOdePer = small ? (small.cat==="trans"?S.odeTrans:S.odeExp)*runMult : 0;
     return {
       c:c, sanctList:sanctList, sanctEng:sanctEng, sanctNon:sanctNon,
-      yeraTier:yeraTier, yeraOdePer:yeraOdePer,
+      transDef:transDef, yeraTier:yeraTier, yeraOdePer:yeraOdePer,
       small:small, smallOdePer:smallOdePer,
       baseOde: weekly + buyOdePerChar, serverOde:0, eventOde:0
     };
@@ -747,10 +776,10 @@ function render(){
   /* ---- 進階設定 ---- */
   h += advHTML(advWasOpen, ioVal);
   h += '<footer><b>數據說明</b>：依台／韓服查證數值整理（國際服奧德 40／場不適用）。聖域為每角色每週各 1 次、免奧德；'+
-    '台服聖域是否免奧德尚待遊戲內確認。'+
+    '台服聖域是否免奧德尚待遊戲內確認；霜風峽谷與耶拉庫斯遺跡共享最終首領消滅次數。'+
     '活動贈送奧德為全伺服器每天信件領取、一週整池分配給 K 數最高的角色；'+'伺服器共用門檻（超越 15 次／遠征 63 次，雙開算 1 次）超過的非刻印，已照最佳分配轉為刻印實算，總額不變。'+
     '不含掉落物販售、交易所等額外收入，數值可在進階設定自行修改。<br>'+
-    '數據以遊戲內顯示為準　·　更新 2026-12-18　·　<b>凜</b></footer>';
+    '數據以遊戲內顯示為準　·　更新 2026-12-23　·　<b>凜</b></footer>';
 
   isRendering = true;
   app.innerHTML = h;
@@ -821,33 +850,37 @@ function charHTML(r,i,R){
 
   /* 耶拉 */
   var yMet = c.k>=r.yeraTier.req;
-  h += '<div class="sect"><div class="sect-title"><h3>超越・耶拉庫斯遺跡</h3><span>尾王每週 '+fmt(S.yeraRuns)+' 次・奧德 '+fmt(r.yeraOdePer)+'／場'+
-    (R.runMult===2?"（雙開）":"")+'</span></div>'+
+  h += '<div class="sect"><div class="sect-title"><h3>超越</h3><span>耶拉／霜風共享尾王每週 '+fmt(S.yeraRuns)+' 次・奧德 '+fmt(r.yeraOdePer)+'／場'+
+    (R.runMult===2?"（雙開）":"")+'</span><span class="spacer"></span>'+
+    '<span class="auto-badge'+(c.yeraManual?" manual":"")+'">'+(c.yeraManual?"手動選擇":"依 K 自動")+'</span></div>'+
     '<div class="dungeon'+(c.yeraOn?" on":"")+'">'+
       '<label class="chk"><input type="checkbox" data-yera="'+c.id+'"'+(c.yeraOn?" checked":"")+'>'+
-      '<span class="d-name">耶拉庫斯遺跡</span>'+
+      '<span class="d-name">'+r.transDef.name+'</span>'+
       '<span class="req num '+(yMet?"met":"unmet")+'">'+fmt(r.yeraTier.req)+'K</span></label>'+
-      '<select data-yera-tier="'+c.id+'" aria-label="耶拉庫斯階段">'+
-        YERA_TIERS.map(function(t,ti){
+      '<select data-trans="'+c.id+'" aria-label="超越副本">'+
+        '<option value="yera"'+(c.transId==="yera"?" selected":"")+'>耶拉庫斯遺跡</option>'+
+        '<option value="frost"'+(c.transId==="frost"?" selected":"")+'>霜風峽谷</option></select>'+
+      '<select data-yera-tier="'+c.id+'" aria-label="超越階段">'+
+        r.transDef.tiers.map(function(t,ti){
           return '<option value="'+ti+'"'+(ti===c.yeraTier?" selected":"")+'>'+t.label+'・'+fmt(S[t.key])+' 萬／場</option>';
         }).join("")+'</select>'+
       '<span class="d-reward"><span class="amt num'+(r.yeraAmt?"":" zero")+'">'+fmtWan(r.yeraAmt)+'</span><br>'+
       '<span class="kind"><span class="n">非刻印</span>・'+r.yeraRuns+' 場'+
       (r.yeraConverted>0?'・其中 '+fmtWan(r.yeraConverted)+' 轉刻印':'')+'</span></span></div>';
   if(c.yeraOn && r.yeraRuns<S.yeraRuns){
-    h += '<p class="ode-src">奧德不足，只夠打 '+r.yeraRuns+'／'+fmt(S.yeraRuns)+' 場耶拉。</p>';
+    h += '<p class="ode-src">奧德不足，只夠打 '+r.yeraRuns+'／'+fmt(S.yeraRuns)+' 場'+r.transDef.short+'。</p>';
   }
   h += '</div>';
 
   /* 奧德池 + 小本 */
   var pool = Math.max(r.pool,1);
   h += '<div class="sect"><div class="sect-title"><h3>奧德池 → 小本</h3><span>剩餘奧德自動換算場數</span></div>'+
-    '<div class="ode-bar" role="img" aria-label="奧德分配：耶拉 '+fmt(r.yeraOde)+'、小本 '+fmt(r.smallOde)+'、剩餘 '+fmt(r.odeLeft)+'">'+
+    '<div class="ode-bar" role="img" aria-label="奧德分配：'+r.transDef.short+' '+fmt(r.yeraOde)+'、小本 '+fmt(r.smallOde)+'、剩餘 '+fmt(r.odeLeft)+'">'+
       '<div class="ode-yera" style="width:'+(r.yeraOde/pool*100)+'%"></div>'+
       '<div class="ode-small" style="width:'+(r.smallOde/pool*100)+'%"></div>'+
       '<div class="ode-left" style="width:'+(r.odeLeft/pool*100)+'%"></div></div>'+
     '<div class="ode-legend">'+
-      '<span><span class="sw" style="background:var(--gold)"></span>耶拉 <b class="num">'+fmt(r.yeraOde)+'</b></span>'+
+      '<span><span class="sw" style="background:var(--gold)"></span>'+r.transDef.short+' <b class="num">'+fmt(r.yeraOde)+'</b></span>'+
       '<span><span class="sw" style="background:var(--teal)"></span>小本 <b class="num">'+fmt(r.smallOde)+'</b></span>'+
       '<span><span class="sw" style="background:#2c3656"></span>剩餘 <b class="num">'+fmt(r.odeLeft)+'</b></span>'+
       '<span>總奧德 <b class="num">'+fmt(r.pool)+'</b></span></div>'+
@@ -900,9 +933,11 @@ var ADV_GROUPS = [
   ["聖域（萬）",[["lud","盧德萊"],["purify","侵蝕淨化所"],
     ["grail1","聖杯・簡單"],["grail2","聖杯・普通"],["grail3","聖杯・困難"],
     ["snow1","雪原・簡單"],["snow2","雪原・普通"],["snow3","雪原・困難"]]],
-  ["耶拉庫斯遺跡",[["yera1","1 階（萬／場）"],["yera2","2 階（萬／場）"],["yera3","3 階（萬／場）"],
-    ["yeraRuns","每週次數"],["odeYera","奧德／場"]]],
-  ["小本（萬／場）",[["crazyHard","狂信・困難"],["crazyNormal","狂信・普通"],
+  ["超越・耶拉／霜風（共享次數）",[["yera1","耶拉 1 階（萬／場）"],["yera2","耶拉 2 階（萬／場）"],["yera3","耶拉 3 階（萬／場）"],
+    ["frost1","霜風 1 階（萬／場）"],["frost2","霜風 2 階（萬／場）"],["frost3","霜風 3 階（萬／場）"],
+    ["yeraRuns","每週共享次數"],["odeYera","尾王奧德／場"]]],
+  ["小本（萬／場）",[["voidHard","空虛雅爾卡尼斯・困難"],["voidNormal","空虛雅爾卡尼斯・普通"],
+    ["crazyHard","狂信・困難"],["crazyNormal","狂信・普通"],
     ["noilan3","諾伊蘭 3 階"],["noilan2","諾伊蘭 2 階"],["noilan1","諾伊蘭 1 階"],
     ["fallenHard","墮落守護者・困難"],["fallenNormal","墮落守護者・普通"],
     ["sunken4","沉沒生命 4 階"],["sunken3","沉沒生命 3 階"],["sunken2","沉沒生命 2 階"],["sunken1","沉沒生命 1 階"],
@@ -921,9 +956,9 @@ function advHTML(open,ioVal){
     });
   });
   h += '</div>'+
-    '<div class="verify"><b>驗算範例</b>：1,200K 會員、聖域全困難獎勵雙倍、耶拉 3 階 5 場雙開、只靠回復 840 奧德'+
-    ' ＝ 聖域 4,000 萬 ＋ 耶拉 5,800 萬 ＝ <b>9,800 萬</b>，剩 40 奧德不夠打小本。'+
-    '再開物質轉換＋微風（成本 60 萬、多 320 奧德）多 3 場狂信困難雙開，淨額 <b>1 億 1,180 萬 = 11,180 萬</b>。</div>'+
+    '<div class="verify"><b>驗算範例</b>：1,200K 會員、聖域全最高獎勵雙倍、霜風峽谷 2 階 5 場雙開、只靠回復 840 奧德'+
+    ' ＝ 聖域 4,000 萬 ＋ 霜風 5,800 萬 ＝ <b>9,800 萬</b>，剩 40 奧德不夠打小本。'+
+    '再開物質轉換＋微風（成本 60 萬、多 320 奧德）多 3 場空虛雅爾卡尼斯困難雙開，淨額 <b>1 億 1,360 萬 = 11,360 萬</b>。</div>'+
     '<div class="adv-actions">'+
       '<button class="btn" type="button" id="loadExample">載入驗算範例（購買全開）</button>'+
       '<button class="btn'+(resetArmed?" armed":"")+'" type="button" id="resetSettings">'+
@@ -979,9 +1014,14 @@ function applyStateData(d){
     var nc=newChar(String(c.name||""),clampNum(c.k,0,99999,0));
     if(c.sanct && typeof c.sanct==="object") nc.sanct=c.sanct;
     nc.sanctManual=(c.sanctManual && typeof c.sanctManual==="object")?c.sanctManual:{};
+    nc.transId=(c.transId==="frost")?"frost":"yera";
     nc.yeraOn=!!c.yeraOn; nc.yeraTier=clampNum(c.yeraTier,0,2,0); nc.yeraManual=!!c.yeraManual;
     nc.smallId=(c.smallId==="none"||smallById(c.smallId))?c.smallId:"none";
     nc.smallManual=!!c.smallManual;
+    /* 舊存檔相容：未手動調整的超越／小本依新副本規則重新自動選擇，
+       手動選擇的維持原樣；新金額欄位由 DEFAULTS 補齊，不清除既有設定 */
+    if(!nc.yeraManual) applyAutoTrans(nc);
+    if(!nc.smallManual) nc.smallId=autoSmallId(nc.k);
     SANCT.forEach(function(s){
       if(!nc.sanct[s.id] || typeof nc.sanct[s.id]!=="object") nc.sanct[s.id]={on:false,tier:0};
       nc.sanct[s.id].tier=Math.min(clampNum(nc.sanct[s.id].tier,0,s.tiers.length-1,0),s.tiers.length-1);
@@ -1088,6 +1128,13 @@ function bind(){
       c.yeraTier=+el.value; c.yeraOn=true; c.yeraManual=true; render();
     });
   });
+  app.querySelectorAll("[data-trans]").forEach(function(el){
+    el.addEventListener("change",function(){
+      var c=charById(+el.getAttribute("data-trans")); if(!c) return;
+      c.transId=(el.value==="frost")?"frost":"yera";
+      c.yeraOn=true; c.yeraManual=true; render();
+    });
+  });
   app.querySelectorAll("[data-small]").forEach(function(el){
     el.addEventListener("change",function(){
       var c=charById(+el.getAttribute("data-small")); if(!c) return;
@@ -1147,7 +1194,7 @@ function bind(){
     state.serverMatter=0; state.serverBreeze=0;
     state.settings=Object.assign({},DEFAULTS);
     state.chars=[newChar("主角色",1200)];
-    ioMsg="已載入驗算範例：淨額應為 1 億 1,180 萬 = 11,180 萬"; render();
+    ioMsg="已載入驗算範例：淨額應為 1 億 1,360 萬 = 11,360 萬"; render();
   });
   var exp=document.getElementById("exportSettingsBtn");
   if(exp) exp.addEventListener("click",function(){
@@ -1256,7 +1303,7 @@ function drawSettlement(R,now){
   var week=["日","一","二","三","四","五","六"][now.getDay()];
   var dateStr=now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate()+"（週"+week+"）";
   ctx.font=cFont(500,24,false); ctx.fillStyle=MUTED;
-  ctx.fillText("聖域 ＋ 耶拉庫斯 ＋ 奧德小本",PAD,y+26);
+  ctx.fillText("聖域 ＋ 超越 ＋ 奧德小本",PAD,y+26);
   ctx.textAlign="right"; ctx.fillStyle=FAINT; ctx.font=cFont(500,22,false);
   ctx.fillText("結算日期 "+dateStr,W-PAD,y+26);
   ctx.textAlign="left";
@@ -1370,13 +1417,13 @@ function drawSettlement(R,now){
        副本名先縮短、再省略，三段金額優先完整顯示，字級自動縮放絕不截斷 */
     var sanctAmt=r.sanctEng+r.sanctNon;
     var wanC=function(v){ return fmt(v)+" 萬"; };
-    var SHORT_SMALL={crazyHard:"狂信困難",crazyNormal:"狂信普通",
+    var SHORT_SMALL={voidHard:"空虛困難",voidNormal:"空虛普通",crazyHard:"狂信困難",crazyNormal:"狂信普通",
       noilan3:"諾伊蘭 3 階",noilan2:"諾伊蘭 2 階",noilan1:"諾伊蘭 1 階",
       fallenHard:"墮落困難",fallenNormal:"墮落普通",
       sunken4:"沉沒 4 階",sunken3:"沉沒 3 階",sunken2:"沉沒 2 階",sunken1:"沉沒 1 階",
       qingxi:"青息之島",wu:"無之搖籃",fire:"火之神殿",unukuku:"烏努庫庫",drau:"德拉烏"};
     var detailBase="聖域 "+wanC(sanctAmt)+"｜"+
-      (c.yeraOn?("耶拉 "+r.yeraRuns+" 場 "+wanC(r.yeraAmt)):"耶拉未打")+"｜"+
+      (c.yeraOn?(r.transDef.name+" "+r.yeraRuns+" 場 "+wanC(r.yeraAmt)):"超越未打")+"｜"+
       (r.small?("小本 "+r.smallRuns+" 場 "+wanC(r.smallAmt)):"小本未打");
     var detailCands=r.small
       ? [detailBase+"（"+r.small.name+"）",
