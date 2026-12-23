@@ -414,6 +414,10 @@
         .tier-sprite.hero{width:216px;height:216px}
       }
 
+      /* ---------- 期望值估算（獨立頁連結） ---------- */
+      .est-link{display:inline-flex;align-items:center;text-decoration:none;min-height:2.75rem}
+      .btn[disabled]{opacity:.45;pointer-events:none}
+
       /* ---------- rules ---------- */
       details.rules{margin-top:16px;background:linear-gradient(172deg,rgba(24,33,58,.85),var(--panel));border:1px solid var(--line);border-radius:var(--radius-lg);padding:8px 20px 16px;box-shadow:var(--shadow-soft)}
       details.rules summary{cursor:pointer;font-family:"Microsoft JhengHei","微軟正黑體",sans-serif;font-size:1.12rem;letter-spacing:.05em;color:var(--pale);padding:12px 0 8px;list-style-position:inside}
@@ -519,6 +523,7 @@
         <p class="subtitle">試煉聖杯、羊皮紙與指南針，查看加護、消耗和目標預算。</p>
       </div>
       <div class="sound-ctrl">
+        <a class="btn gold-btn est-link" href="https://rin2ec.github.io/aion2/simulator/estimator/" target="_blank" rel="noopener">期望值估算 ↗</a>
         <label class="vol-ctrl" for="volume-slider"><span class="vol-label">音量</span><input type="range" id="volume-slider" min="0" max="100" step="1" value="60" aria-label="音效音量" /><span class="vol-value" id="vol-value">60%</span></label>
         <button id="sound-toggle" class="sound-btn" type="button" aria-pressed="true"><span class="dot" aria-hidden="true"></span><span id="sound-label">音效：開</span></button>
       </div>
@@ -656,7 +661,7 @@
 
         <section class="panel">
           <h2>可獲加護</h2>
-          <p class="sub">以下為殷切祈願獲得回應後的條件概率。已持有的同名組別會先排除，再於剩餘項之間均勻抽選。</p>
+          <p class="sub">以下為殷切祈願獲得回應後的條件概率。完全相同的詞條（同名同數值）不會重複出現，同名不同數值可以重複取得、數值疊加顯示；權能與主神加護每件器物各最多 1 個。排除後再於剩餘項之間均勻抽選。</p>
           <ul class="clean cand" id="candidates"></ul>
         </section>
 
@@ -678,15 +683,15 @@
         <ul>
           <li>每件器物最多祈願 20 次，回應或沉默均計入次數。寵愛度初始為 0，最高為 10。三件器物各自保留進度，可隨時切換。指南針基礎屬性為暴擊與暴擊抵抗雙屬性，每次祈願兩者增加相同數值。</li>
           <li>謙遜祈願必定回應，每次消耗 1,000,000 基納與 1 個聖痕（指南針基納減半：謙遜 500,000、殷切 750,000–2,500,000，聖痕相同）。基礎屬性依祈願當下寵愛度增加；寵愛度 +1，但祈願時寵愛度已達 3 以上，祈願後改為回到 1。每次謙遜使下次殷切祈願概率 +15 個百分點，累計最多 +45。</li>
-          <li>殷切祈願回應率 ＝ 基礎率 ＋ 謙遜累積加成（≤45）＋ 祈願香 10（若使用）。回應時：基礎屬性增加、寵愛度 +1，並從祈願當下寵愛度的候選池抽 1 項加護（已持有同名組別排除後均勻抽選）。</li>
-          <li>殷切祈願沉默時：寵愛度歸零，依「沉默損失」概率失去最多 N 項已持有加護（均勻隨機抽選）。不論回應或沉默，殷切祈願後累積加成清空。</li>
+          <li>殷切祈願回應率 ＝ 基礎率 ＋ 謙遜累積加成（≤45）＋ 祈願香 10（若使用）。回應時：基礎屬性增加、寵愛度 +1，並從祈願當下寵愛度的候選池抽 1 項加護（完全相同的詞條不重複出現，同名不同數值可重複取得並疊加；權能與主神加護每件器物各最多 1 個，排除後均勻抽選）。</li>
+          <li>殷切祈願沉默時：寵愛度歸零，依「沉默損失」概率失去最多 N 項已持有加護（以取得的每一條為單位均勻隨機抽選，同名合併顯示的總值隨之減少；失去權能或主神加護後可再抽）。不論回應或沉默，殷切祈願後累積加成清空。</li>
           <li>次數滿 20 後會自動顯示結算視窗；停用祈願卡，按 F 或點「重開當前器物」重開當前器物。</li>
         </ul>
 
         <div id="relic-tables"></div>
 
         <h3 class="score-h">加護評分（PvE 輸出向）</h3>
-        <p class="score-note">只計已獲得的加護，基礎屬性不計分；分數依目前持有的加護即時重算，沉默失去加護時會跟著下降。未列出的詞條一律 0 分。</p>
+        <p class="score-note">只計已獲得的加護，基礎屬性不計分；分數依目前持有的加護即時重算，沉默失去加護時會跟著下降。未列出的詞條一律 0 分。同名不同數值的詞條逐條計分累計（例如完美 +1% 與 +2% 都持有為 1 + 2 = 3 分）。</p>
         <div class="table-scroll">
           <table>
             <caption>聖杯計分詞條</caption>
@@ -720,22 +725,22 @@
             </tbody>
           </table>
         </div>
-        <p class="score-note">羊皮紙其餘詞條 0 分：含額外攻擊力 +5、貫穿全部、前方／後方攻擊力全部、完美抵抗、精神力、精神力自然恢復、羊皮紙的權能・PVE／PVP 防禦力、吉凱爾的加護三條。</p>
+        <p class="score-note">羊皮紙其餘詞條 0 分：含額外攻擊力 +3、貫穿全部、前方／後方攻擊力全部、完美抵抗、精神力、精神力自然恢復、羊皮紙的權能・PVE／PVP 防禦力、吉凱爾的加護三條。</p>
         <div class="table-scroll">
           <table>
             <caption>指南針計分詞條</caption>
             <thead><tr><th>詞條</th><th>分數</th></tr></thead>
             <tbody>
-              <tr><td>BOSS 傷害增幅 +2%</td><td>15</td></tr>
-              <tr><td>BOSS 傷害增幅 +1%</td><td>5</td></tr>
+              <tr><td>首領傷害增幅 +2%</td><td>15</td></tr>
+              <tr><td>首領傷害增幅 +1%</td><td>5</td></tr>
               <tr><td>暴擊傷害增幅 +2%</td><td>5</td></tr>
               <tr><td>暴擊傷害增幅 +1%</td><td>2</td></tr>
-              <tr><td>死亡［特里尼爾］ +10</td><td>2</td></tr>
+              <tr><td>死亡［崔妮爾］ +10</td><td>2</td></tr>
               <tr><td>貫穿 +400</td><td>2</td></tr>
               <tr><td>暴擊攻擊力 +30</td><td>2</td></tr>
               <tr><td>最大攻擊力 +30</td><td>2</td></tr>
               <tr><td>再生貫穿 +4%</td><td>2</td></tr>
-              <tr><td>死亡［特里尼爾］ +5</td><td>1</td></tr>
+              <tr><td>死亡［崔妮爾］ +5</td><td>1</td></tr>
               <tr><td>貫穿 +200</td><td>1</td></tr>
               <tr><td>暴擊攻擊力 +15</td><td>1</td></tr>
               <tr><td>最大攻擊力 +15</td><td>1</td></tr>
@@ -743,7 +748,7 @@
             </tbody>
           </table>
         </div>
-        <p class="score-note">指南針其餘詞條 0 分：含再生貫穿 +0.5%、暴擊攻擊力 +5、貫穿 +50、最大攻擊力 +5、多段打擊抵抗、生命力、精神力、指南針的權能・PVE／PVP 防禦力、特里尼爾的加護三條。</p>
+        <p class="score-note">指南針其餘詞條 0 分：含再生貫穿 +0.5%、暴擊攻擊力 +5、貫穿 +50、最大攻擊力 +5、多段打擊抵抗、生命力、精神力、指南針的權能・PVE／PVP 防禦力、崔妮爾的加護三條。</p>
         <div class="table-scroll">
           <table>
             <caption>評級門檻</caption>
@@ -824,7 +829,14 @@
     var COMPASS_HUMBLE_GAIN = [3,3,4,4,5,5,6,6,7,7,8];
     var COMPASS_EARNEST_GAIN = [1,1,2,2,3,3,4,4,5,5,6];
 
-    function B(group, label){ return {group:group, label:label}; }
+    function B(group, label){
+      var m = / \+([0-9]+(?:\.[0-9]+)?)(%| 級)?$/.exec(label);
+      var kind = label.indexOf('權能') >= 0 ? 'power'
+               : label.indexOf('的加護・') >= 0 ? 'god' : 'normal';
+      return {group:group, label:label, kind:kind,
+              value:m ? parseFloat(m[1]) : 0,
+              unit:(m && m[2] === '%') ? '%' : ''};
+    }
     // ---- 聖杯加護池 ----
     var cupA = [B('封魂石額外傷害','封魂石額外傷害 +5'),B('額外防禦力','額外防禦力 +50'),B('前方防禦力','前方防禦力 +50'),B('後方防禦力','後方防禦力 +50'),B('生命力自然恢復','生命力自然恢復 +50'),B('生命力','生命力 +100')];
     var cupB = [B('正義［奈薩肯］','正義［奈薩肯］ +5'),B('傷害抗性','傷害抗性 +1%'),B('武器傷害抗性','武器傷害抗性 +1%'),B('封魂石額外傷害','封魂石額外傷害 +20'),B('完美','完美 +1%'),B('額外防禦力','額外防禦力 +200'),B('前方防禦力','前方防禦力 +200'),B('後方防禦力','後方防禦力 +200'),B('生命力自然恢復','生命力自然恢復 +150'),B('生命力','生命力 +300')];
@@ -834,7 +846,7 @@
     var cupGod = [B('奈薩肯的加護・額外攻擊力','奈薩肯的加護・額外攻擊力 +1 級'),B('奈薩肯的加護・武器傷害增幅','奈薩肯的加護・武器傷害增幅 +1 級'),B('奈薩肯的加護・完美','奈薩肯的加護・完美 +1 級')];
     var cupE = cupD.concat(cupGod);
     // ---- 羊皮紙加護池 ----
-    var scA = [B('貫穿','貫穿 +50'),B('額外攻擊力','額外攻擊力 +5'),B('前方攻擊力','前方攻擊力 +5'),B('後方攻擊力','後方攻擊力 +5'),B('精神力自然恢復','精神力自然恢復 +5'),B('精神力','精神力 +10')];
+    var scA = [B('貫穿','貫穿 +50'),B('額外攻擊力','額外攻擊力 +3'),B('前方攻擊力','前方攻擊力 +5'),B('後方攻擊力','後方攻擊力 +5'),B('精神力自然恢復','精神力自然恢復 +5'),B('精神力','精神力 +10')];
     var scB = [B('破壞［吉凱爾］','破壞［吉凱爾］ +5'),B('傷害增幅','傷害增幅 +1%'),B('武器傷害增幅','武器傷害增幅 +1%'),B('貫穿','貫穿 +200'),B('完美抵抗','完美抵抗 +1%'),B('額外攻擊力','額外攻擊力 +10'),B('前方攻擊力','前方攻擊力 +15'),B('後方攻擊力','後方攻擊力 +15'),B('精神力自然恢復','精神力自然恢復 +20'),B('精神力','精神力 +50')];
     var scPower = [B('羊皮紙的權能・PVE 防禦力','羊皮紙的權能・PVE 防禦力 +1 級'),B('羊皮紙的權能・PVP 防禦力','羊皮紙的權能・PVP 防禦力 +1 級')];
     var scC = scB.concat(scPower);
@@ -844,17 +856,63 @@
 
     // ---- 指南針加護池 ----
     var cpA = [B('再生貫穿','再生貫穿 +0.5%'),B('暴擊攻擊力','暴擊攻擊力 +5'),B('貫穿','貫穿 +50'),B('最大攻擊力','最大攻擊力 +5'),B('生命力','生命力 +100'),B('精神力','精神力 +10')];
-    var cpB = [B('死亡［特里尼爾］','死亡［特里尼爾］ +5'),B('BOSS 傷害增幅','BOSS 傷害增幅 +1%'),B('暴擊傷害增幅','暴擊傷害增幅 +1%'),B('多段打擊抵抗','多段打擊抵抗 +1%'),B('再生貫穿','再生貫穿 +2%'),B('暴擊攻擊力','暴擊攻擊力 +15'),B('貫穿','貫穿 +200'),B('最大攻擊力','最大攻擊力 +15'),B('生命力','生命力 +300'),B('精神力','精神力 +50')];
+    var cpB = [B('死亡［崔妮爾］','死亡［崔妮爾］ +5'),B('首領傷害增幅','首領傷害增幅 +1%'),B('暴擊傷害增幅','暴擊傷害增幅 +1%'),B('多段打擊抵抗','多段打擊抵抗 +1%'),B('再生貫穿','再生貫穿 +2%'),B('暴擊攻擊力','暴擊攻擊力 +15'),B('貫穿','貫穿 +200'),B('最大攻擊力','最大攻擊力 +15'),B('生命力','生命力 +300'),B('精神力','精神力 +50')];
     var cpPower = [B('指南針的權能・PVE 防禦力','指南針的權能・PVE 防禦力 +1 級'),B('指南針的權能・PVP 防禦力','指南針的權能・PVP 防禦力 +1 級')];
     var cpC = cpB.concat(cpPower);
-    var cpD = [B('死亡［特里尼爾］','死亡［特里尼爾］ +10'),B('BOSS 傷害增幅','BOSS 傷害增幅 +2%'),B('暴擊傷害增幅','暴擊傷害增幅 +2%'),B('多段打擊抵抗','多段打擊抵抗 +2%'),B('再生貫穿','再生貫穿 +4%'),B('暴擊攻擊力','暴擊攻擊力 +30'),B('貫穿','貫穿 +400'),B('最大攻擊力','最大攻擊力 +30'),B('生命力','生命力 +600'),B('精神力','精神力 +100')].concat(cpPower);
-    var cpGod = [B('特里尼爾的加護・額外防禦力','特里尼爾的加護・額外防禦力 +1 級'),B('特里尼爾的加護・暴擊傷害抗性','特里尼爾的加護・暴擊傷害抗性 +1 級'),B('特里尼爾的加護・多段打擊抵抗','特里尼爾的加護・多段打擊抵抗 +1 級')];
+    var cpD = [B('死亡［崔妮爾］','死亡［崔妮爾］ +10'),B('首領傷害增幅','首領傷害增幅 +2%'),B('暴擊傷害增幅','暴擊傷害增幅 +2%'),B('多段打擊抵抗','多段打擊抵抗 +2%'),B('再生貫穿','再生貫穿 +4%'),B('暴擊攻擊力','暴擊攻擊力 +30'),B('貫穿','貫穿 +400'),B('最大攻擊力','最大攻擊力 +30'),B('生命力','生命力 +600'),B('精神力','精神力 +100')].concat(cpPower);
+    var cpGod = [B('崔妮爾的加護・額外防禦力','崔妮爾的加護・額外防禦力 +1 級'),B('崔妮爾的加護・暴擊傷害抗性','崔妮爾的加護・暴擊傷害抗性 +1 級'),B('崔妮爾的加護・多段打擊抵抗','崔妮爾的加護・多段打擊抵抗 +1 級')];
     var cpE = cpD.concat(cpGod);
 
     var POOLS = { cup:[cupA,cupB,cupC,cupD,cupE], scroll:[scA,scB,scC,scD,scE], compass:[cpA,cpB,cpC,cpD,cpE] };
     var TIER_LABEL = ['寵愛 0–2','寵愛 3–4','寵愛 5','寵愛 6','寵愛 7–10'];
     function tierOf(favor){ return favor<=2?0 : favor<=4?1 : favor===5?2 : favor===6?3 : 4; }
     function poolFor(relic, favor){ return POOLS[relic][tierOf(favor)]; }
+
+    /* 加護抽取規則：完全相同的詞條（同名同數值）不重複出現，同名不同數值
+       可重複取得、數值疊加；權能與主神加護每件器物各最多 1 個，已持有任一
+       時同類其餘不再出現（沉默失去後可再抽）。 */
+    function heldBlessingInfo(blessings){
+      var held = {labels:{}, power:false, god:false};
+      blessings.forEach(function(b){
+        held.labels[b.label] = true;
+        if(b.kind === 'power') held.power = true;
+        if(b.kind === 'god') held.god = true;
+      });
+      return held;
+    }
+    function blessingExclusion(b, held){
+      if(held.labels[b.label]) return '已持有 · 排除';
+      if(b.kind === 'power' && held.power) return '已有權能 · 排除';
+      if(b.kind === 'god' && held.god) return '已有主神加護 · 排除';
+      return null;
+    }
+    function availableBlessings(relic, favor, blessings){
+      var held = heldBlessingInfo(blessings);
+      return poolFor(relic, favor).filter(function(b){ return !blessingExclusion(b, held); });
+    }
+    /* 加護顯示比照遊戲：同名詞條合併一行顯示累計總值（如最大攻擊力 +15 與
+       +30 合併為 +45）；權能／主神加護各只有 1 個，照原詞條顯示。
+       持有清單本身仍逐條保存（沉默逐條失去、評分逐條累計、歷史逐次顯示）。 */
+    function fmtBlessingValue(v){ return String(Math.round(v * 10) / 10); }
+    function mergedBlessings(blessings){
+      var order = [], byKey = {};
+      blessings.forEach(function(b){
+        var key = b.kind === 'normal' ? 'n:' + b.group : 's:' + b.label;
+        var m = byKey[key];
+        if(!m){
+          m = {kind:b.kind, group:b.group, label:b.label, unit:b.unit, total:0, entries:[]};
+          byKey[key] = m; order.push(m);
+        }
+        m.total += b.value;
+        m.entries.push(b);
+      });
+      order.forEach(function(m){
+        m.display = m.kind === 'normal'
+          ? m.group + ' +' + fmtBlessingValue(m.total) + m.unit
+          : m.label;
+      });
+      return order;
+    }
 
     /* ================= 加護評分（PvE 輸出向，只計已獲得加護） ================= */
     var SCORE_TABLE = {
@@ -879,16 +937,16 @@
         '額外攻擊力 +10': 1
       },
       compass: {
-        'BOSS 傷害增幅 +2%': 15,
-        'BOSS 傷害增幅 +1%': 5,
+        '首領傷害增幅 +2%': 15,
+        '首領傷害增幅 +1%': 5,
         '暴擊傷害增幅 +2%': 5,
         '暴擊傷害增幅 +1%': 2,
-        '死亡［特里尼爾］ +10': 2,
+        '死亡［崔妮爾］ +10': 2,
         '貫穿 +400': 2,
         '暴擊攻擊力 +30': 2,
         '最大攻擊力 +30': 2,
         '再生貫穿 +4%': 2,
-        '死亡［特里尼爾］ +5': 1,
+        '死亡［崔妮爾］ +5': 1,
         '貫穿 +200': 1,
         '暴擊攻擊力 +15': 1,
         '最大攻擊力 +15': 1,
@@ -1058,7 +1116,6 @@
       var r = TABLE[s.favor].rate + s.bonus + (els.incense.checked ? 10 : 0);
       return Math.min(100, r);
     }
-    function heldGroups(s){ var m={}; s.blessings.forEach(function(b){ m[b.group]=true; }); return m; }
 
     function render(){
       var R = RELICS[current], s = state[current], row = TABLE[s.favor];
@@ -1121,15 +1178,17 @@
       els.cardEarnest.setAttribute('aria-disabled', full);
       els.fullNote.hidden = !full;
       $('summary-btn').hidden = !full;
-      // 加護清單（晶片呈現：權能／加護類金框，一般銀框；新獲得的亮一下）
-      $('blessing-count').textContent = '已獲加護 ' + s.blessings.length + ' 項';
+      // 加護清單（同名合併顯示累計總值；晶片呈現：權能／主神加護金框，一般銀框；新獲得的亮一下）
+      var merged = mergedBlessings(s.blessings);
+      $('blessing-count').textContent = '已獲加護 ' + merged.length + ' 項';
       var bl = $('blessings'); bl.innerHTML = '';
-      s.blessings.forEach(function(b){
+      merged.forEach(function(m){
         var chip = document.createElement('span');
-        var isGold = b.label.indexOf('權能') >= 0 || b.label.indexOf('加護') >= 0;
-        chip.className = 'chip' + (isGold ? ' gold' : '') + (flashBlessing && b === flashBlessing ? ' chip-new' : '');
-        chip.textContent = b.label;
-        var pts = blessingScore(current, b.label);
+        chip.className = 'chip' + (m.kind !== 'normal' ? ' gold' : '') +
+          (flashBlessing && m.entries.indexOf(flashBlessing) >= 0 ? ' chip-new' : '');
+        chip.textContent = m.display;
+        var pts = 0;
+        m.entries.forEach(function(b){ pts += blessingScore(current, b.label); });
         if(pts > 0){
           var badge = document.createElement('span');
           badge.className = 'pts';
@@ -1146,23 +1205,23 @@
         lb.querySelector('strong').textContent = s.lastBlessing.label;
       } else lb.innerHTML = '';
       // 候選池
-      var pool = poolFor(current, s.favor), held = heldGroups(s);
-      var remaining = pool.filter(function(b){ return !held[b.group]; });
+      var pool = poolFor(current, s.favor), held = heldBlessingInfo(s.blessings);
+      var remaining = pool.filter(function(b){ return !blessingExclusion(b, held); });
       var prob = remaining.length ? (100/remaining.length) : 0;
       var cl = $('candidates'); cl.innerHTML = '';
       pool.forEach(function(b){
         var li = document.createElement('li');
-        var isHeld = !!held[b.group];
-        if(isHeld) li.className = 'held';
+        var excl = blessingExclusion(b, held);
+        if(excl) li.className = 'held';
         var name = document.createElement('span'); name.textContent = b.label;
         li.appendChild(name);
-        if(isHeld){ var t = document.createElement('span'); t.className='held-tag'; t.textContent='已持有 · 排除'; li.appendChild(t); }
+        if(excl){ var t = document.createElement('span'); t.className='held-tag'; t.textContent=excl; li.appendChild(t); }
         else { var p = document.createElement('span'); p.className='prob'; p.textContent = prob.toFixed(2).replace(/\.?0+$/,'') + '%'; li.appendChild(p); }
         cl.appendChild(li);
       });
       if(!remaining.length){
         var li2 = document.createElement('li');
-        li2.innerHTML = '<span style="color:var(--danger)">候選池已全數持有，回應時不會再獲得新加護。</span>';
+        li2.innerHTML = '<span style="color:var(--danger)">候選池已無可抽詞條，回應時不會再獲得新加護。</span>';
         cl.appendChild(li2);
       }
       // 記錄
@@ -1261,8 +1320,7 @@
       if(responded){
         s.base += gain;
         s.favor = Math.min(MAX_FAVOR, favorBefore + 1);
-        var pool = poolFor(current, favorBefore), held = heldGroups(s);
-        var remaining = pool.filter(function(b){ return !held[b.group]; });
+        var remaining = availableBlessings(current, favorBefore, s.blessings);
         var gained = null;
         if(remaining.length){
           gained = remaining[Math.floor(Math.random() * remaining.length)];
@@ -1274,14 +1332,14 @@
         s.track.push('success');
         s.history.push({
           main: '第 ' + s.attempts + ' 次 · 殷切祈願 · 回應（回應率 ' + rate + '%）',
-          sub: gainText(current, gain) + '（累計 ' + baseText(current, s) + '）' + (gained ? ' · 獲得加護 <span class="up">' + gained.label + '</span>' : ' · 候選池已空，未獲得新加護') + ' · 寵愛度 <span class="up">' + favorBefore + ' → ' + s.favor + '</span>'
+          sub: gainText(current, gain) + '（累計 ' + baseText(current, s) + '）' + (gained ? ' · 獲得加護 <span class="up">' + gained.label + '</span>' : ' · 候選池已無可抽詞條，未獲得新加護') + ' · 寵愛度 <span class="up">' + favorBefore + ' → ' + s.favor + '</span>'
         });
         SFX.earnest();
         flashFx('green', els.cardEarnest);
         setOutcome('success',
           '第 ' + s.attempts + ' 次 · 殷切回應 · 寵愛度 ' + s.favor,
           '主神殷切回應！<b>' + gainText(current, gain) + '</b>（累計 ' + baseText(current, s) + '）。' +
-          (gained ? '獲得加護：<b>' + gained.label + '</b>' + (blessingScore(current, gained.label) > 0 ? '（評分 +' + blessingScore(current, gained.label) + ' 分）' : '（評分 0 分）') + '。' : '候選池已全數持有，本次未獲得新加護。') +
+          (gained ? '獲得加護：<b>' + gained.label + '</b>' + (blessingScore(current, gained.label) > 0 ? '（評分 +' + blessingScore(current, gained.label) + ' 分）' : '（評分 0 分）') + '。' : '候選池已無可抽詞條，本次未獲得新加護。') +
           '累積加成已清空。' + scoreLine(current, s));
       } else {
         s.favor = 0;
@@ -1374,7 +1432,8 @@
       var k = modalRelic, R = RELICS[k], s = state[k];
       var FONT = '"Microsoft JhengHei","微軟正黑體",sans-serif';
       var W = 560, PADX = 26, CW = W - PADX * 2, SCALE = 2;
-      var rows = s.blessings.length;
+      var mergedRows = mergedBlessings(s.blessings);
+      var rows = mergedRows.length;
       // 版面高度（與下方繪製游標共用同一組常數）
       var TOP = 26, ART = 248, TITLE = 44, SUB = 24, GRADEH = 112, SECH = 69,
           BASEH = 44, BASEMB = 10, ROWH = 34, NOROW = 30, COSTMAIN = 38, COSTDET = 30, BOT = 22;
@@ -1451,10 +1510,11 @@
       y += BASEH + BASEMB;
       if(rows){
         cx.font = '400 15px ' + FONT;
-        s.blessings.forEach(function(b, i){
+        mergedRows.forEach(function(m, i){
           cx.textAlign = 'left'; cx.fillStyle = '#e6e1d3';
-          cx.fillText(b.label, PADX + 2, y + ROWH / 2);
-          var bPts = blessingScore(k, b.label);
+          cx.fillText(m.display, PADX + 2, y + ROWH / 2);
+          var bPts = 0;
+          m.entries.forEach(function(b){ bPts += blessingScore(k, b.label); });
           cx.textAlign = 'right';
           cx.font = '700 15px ' + FONT;
           if(bPts > 0){ cx.fillStyle = '#f3d27a'; cx.fillText('+' + bPts + ' 分', W - PADX - 2, y + ROWH / 2); }
