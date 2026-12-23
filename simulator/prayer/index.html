@@ -416,6 +416,12 @@
 
       /* ---------- 期望值估算（獨立頁連結） ---------- */
       .est-link{display:inline-flex;align-items:center;text-decoration:none;min-height:2.75rem}
+      .est-note{
+        margin:18px 0 0;padding:12px 16px;border:1px solid rgba(138,109,47,.55);border-radius:var(--radius-md);
+        background:linear-gradient(120deg,rgba(217,171,60,.12),rgba(255,255,255,.02) 72%);
+        color:var(--muted);font-size:.9rem;line-height:1.7;box-shadow:var(--shadow-soft);
+      }
+      .est-note b{color:var(--gold-bright);font-weight:700}
       .btn[disabled]{opacity:.45;pointer-events:none}
 
       /* ---------- rules ---------- */
@@ -530,6 +536,8 @@
     </div>
 
     <div class="wrap">
+      <p class="est-note">想知道拚一組想要的加護，期望要花幾億？點上方<b>『期望值估算 ↗』</b>，勾選想要的詞條即可估算，打法與用香策略會自動比較最便宜的方案。</p>
+
       <!-- 器物切換 -->
       <div class="relics" role="group" aria-label="選擇器物">
         <button type="button" class="relic active" id="relic-cup" data-relic="cup">

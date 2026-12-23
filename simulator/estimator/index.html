@@ -153,12 +153,32 @@
   .card .total .unit{ color:var(--muted); font-weight:700; margin-left:4px; }
   .card .total-label{ color:var(--faint); font-size:12.5px; }
   .card .diff{ color:var(--muted); font-size:13px; margin-top:4px; }
+  .card .err{ color:var(--faint); font-size:12.5px; margin-top:3px; font-variant-numeric:tabular-nums; }
   .rows{ margin-top:12px; border-top:1px solid var(--line-soft); }
   .rows div{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid rgba(201,162,39,.08); font-size:14px; }
   .rows dt{ color:var(--muted); }
   .rows dd{ margin:0; font-weight:700; font-variant-numeric:tabular-nums; text-align:right; }
   .card .luck{ margin-top:11px; font-size:13.5px; color:#cfd8ec; background:rgba(7,13,26,.55); border-radius:10px; padding:9px 11px; }
   .card .luck b{ color:var(--gold-bright); font-variant-numeric:tabular-nums; }
+  .compare{ margin-top:20px; }
+  .compare h3{ font-size:16px; margin:0 0 6px; font-weight:900; letter-spacing:.04em; }
+  .compare .note{ color:var(--muted); font-size:13px; margin:0 0 10px; }
+  .compare-table{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  .compare-table th, .compare-table td{
+    padding:10px 8px; border-bottom:1px solid var(--line-soft);
+    text-align:right; vertical-align:top; font-size:14.5px;
+  }
+  .compare-table th{ color:var(--muted); font-size:13px; font-weight:700; white-space:nowrap; }
+  .compare-table th:first-child, .compare-table td:first-child{ text-align:left; }
+  .compare-table td.num{ white-space:nowrap; font-weight:700; }
+  .compare-table td.cost{ color:#fff; font-weight:900; white-space:nowrap; }
+  .compare-table tr.best td{ background:rgba(201,162,39,.10); }
+  .compare-table tr.best td.cost{ color:var(--gold-bright); }
+  .compare-table tr.dead td{ color:var(--faint); }
+  .compare-table .mname{ font-weight:900; color:var(--text); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .compare-table tr.dead .mname{ color:var(--muted); }
+  .compare-table .mdesc{ display:block; color:var(--faint); font-size:12.5px; margin-top:2px; }
+  .compare-table .impossible{ color:var(--red); font-weight:900; white-space:nowrap; }
   .rules{ color:var(--muted); font-size:14px; }
   .rules h2{ color:var(--text); }
   .rules ul{ margin:0; padding-left:20px; }
@@ -170,6 +190,20 @@
     .cards{ grid-template-columns:1fr; }
     .item-btn .name{ font-size:18px; }
     .card .total .num{ font-size:30px; }
+    .compare-table, .compare-table tbody, .compare-table tr, .compare-table td{ display:block; width:100%; }
+    .compare-table thead{ display:none; }
+    .compare-table tr{
+      border:1px solid var(--line-soft); border-radius:12px; padding:10px 12px; margin-bottom:8px;
+      background:rgba(7,13,26,.45);
+    }
+    .compare-table tr.best{ border-color:var(--gold); }
+    .compare-table td{
+      display:flex; justify-content:space-between; align-items:baseline; gap:14px;
+      padding:5px 0; border-bottom:none; text-align:right;
+    }
+    .compare-table td::before{ content:attr(data-label); color:var(--muted); font-size:13px; font-weight:700; text-align:left; }
+    .compare-table td:first-child{ display:block; padding-bottom:7px; }
+    .compare-table td:first-child::before{ content:none; }
   }
   @media (prefers-reduced-motion: reduce){
     .bar i{ transition:none; }
@@ -183,7 +217,7 @@
   </div>
 
   <h1>主神祈願<span class="gold">期望值估算</span></h1>
-  <p class="lede">勾選想要的加護詞條，估算在同一個器物 20 次內全部集齊，期望要燒多少基納。</p>
+  <p class="lede">勾選想要的加護效果，估算在同一個器物 20 次內同組累計達門檻（高階版可替代低階版），期望要燒多少基納。</p>
 
   <section class="panel" aria-labelledby="h-item">
     <h2 id="h-item"><span class="step">1</span>選器物</h2>
@@ -203,7 +237,7 @@
       <span class="picked" id="picked">尚未勾選詞條</span>
       <button class="clear-btn" id="clear" type="button" disabled>清除勾選</button>
     </div>
-    <div class="playstyle" id="playstyle">勾選後會依詞條自動決定打法。</div>
+    <div class="playstyle" id="playstyle">勾選後會依累計門檻自動決定打法。</div>
     <div class="run-row">
       <button class="run-btn" id="run" type="button" disabled>開始估算</button>
       <button class="cancel-btn" id="cancel" type="button" hidden>取消</button>
@@ -219,15 +253,17 @@
     <p class="stale" id="stale">勾選或單價已變更，下面是上一次的結果，請重新估算。</p>
     <p class="for-what" id="forwhat"></p>
     <div class="cards" id="cards"></div>
+    <div class="compare" id="compare"></div>
   </section>
 
   <section class="panel rules" aria-labelledby="h-rules">
     <h2 id="h-rules">估算方式</h2>
     <ul>
-      <li><b>成功定義：</b>勾選的詞條全部在同一個器物的 20 次祈願內同時持有；沒集齊就換新器物重刷，直到成功。同一條相同數值的加護不會重複出現，但同組不同數值可以同時持有、數值疊加（例如首領傷害增幅 +1% 與 +2% 都勾＝累計 +3%，最大攻擊力 +15 再 +30＝+45）。權能每器物只能有 1 個（PVE／PVP 二選一）、主神加護每器物也只能有 1 個，勾選時會擋下不可能同時持有的組合。</li>
-      <li><b>打法自動決定：</b>一般詞條（寵愛 3–4 池抽得到）用 3 謙遜疊滿 +45 加成 → 1 殷切循環；權能（寵愛 5）、2 倍詞條（寵愛 6）、主神加護（寵愛 7）等特殊詞條，3 謙遜開局後連續殷切爬寵愛。低階詞條的窗口被爬過時先謙遜把寵愛降回來重抽；抽到非目標的權能／主神加護擋住目標、或剩餘次數不足以爬到門檻時，提早換新器物省錢；目標出齊後剩餘次數全謙遜收尾保護。</li>
-      <li><b>祈願香三種策略一起比：</b>全用香、不用香、智慧用香（寵愛 5 以上必用；目標詞條已在當前寵愛池內時用；剩餘次數 ≤5 且未出齊時用；爬寵愛初期不用）。期望總花費最低的標示為最便宜，並附中位數與 90% 分位（運氣差時大約要準備的量）。</li>
-      <li><b>蒙地卡羅模擬：</b>每種策略各跑 30,000 次成功集齊，回應率、寵愛重置都算進去；沉默掉加護以取得的每一條為單位隨機失去，權能／主神加護失去後可再抽。勾到很稀有的組合會跑比較久，可以隨時取消。</li>
+      <li><b>成功定義（高階版可替代低階版）：</b>勾選是「至少有這些效果」。同組詞條把勾選的數值加總成累計門檻，持有的同組詞條數值累計達門檻就算達標：只勾完美 +1%＝完美累計 ≥ +1%，抽到完美 +2% 直接達標；同時勾完美 +1% 與 +2%＝累計 ≥ +3%，要湊滿 +3% 才算。所有組都達門檻、且勾選的權能／主神加護有持有，才算成功，必須在同一個器物的 20 次祈願內同時成立；沒達標就換新器物重刷。同一條相同數值的加護不會重複出現，但同組不同數值可以同時持有、數值疊加（例如最大攻擊力 +15 再 +30＝+45）；沉默失去加護時累計同步扣減。權能與主神加護維持精確判定：權能每器物只能有 1 個（PVE／PVP 二選一）、主神加護每器物也只能有 1 個，勾選時會擋下不可能同時持有的組合，抽到非目標的權能／主神加護擋住目標時該輪提早重開。</li>
+      <li><b>打法自動決定：</b>依累計門檻判斷打法：門檻在寵愛 3–4 池湊得滿的（例如完美 ≥ +1%）是一般詞條打法，3 謙遜疊滿 +45 加成 → 1 殷切循環；門檻要爬到寵愛 6 抽 2 倍版才湊得滿的（例如完美 ≥ +3%）、權能（寵愛 5）、主神加護（寵愛 7），3 謙遜開局後連續殷切爬寵愛。爬寵愛必經高階版池子時（拚主神加護、2 倍門檻等）抽到高階版同樣計入累計，不會因為低階版窗口被爬過就降寵愛；若高階版要專程爬到更高寵愛才抽得到（例如拚權能時完美 +2% 在寵愛 6），寵愛 6 以上回應率低、沉默掉 2–3 個加護，實測比謙遜循環回寵愛 3–5 重抽更貴，打法會選擇循環重爬，剩餘次數不足循環時才直接在高寵愛拚高階版。沒有替代、必須回低階池補時（例如完美 ≥ +3% 補 +1%）同樣謙遜降回來。抽到非目標的權能／主神加護擋住目標、或剩餘次數不足以湊滿門檻時，提早換新器物省錢；全部達標後剩餘次數全謙遜收尾保護。</li>
+      <li><b>祈願香三種策略一起比：</b>全用香、不用香、智慧用香（寵愛 5 以上必用；瞄準詞條或可替代的高階版已在當前寵愛池內時用；剩餘次數 ≤5 且未達標時用；爬寵愛初期不用）。期望總花費最低的標示為最便宜，並附中位數與 90% 分位（運氣差時大約要準備的量）。</li>
+      <li><b>打法比較：</b>結果下方另列 9 種打法，全部以智慧用香模擬、期望總花費含祈願香折算，依期望由低到高排序，最便宜標「推薦」並顯示與最貴打法相比省幾 %。固定循環打法不看目標窗口、照表操課，但全部達標後全謙遜收尾保護、抽到非目標權能／主神加護擋住目標時提早重開，與現行打法一致；止損打法在第 4／6／8 次祈願後檢查，祝福少於 2 項立即重開。某打法在勾選目標下不可能達標時（例如 3 謙 1 殷的殷切都在寵愛 3，永遠抽不到權能）直接顯示「無法達標」、不跑模擬。3 謙 1 殷在 20 次內恰好殷切 5 次，與「殷切最多 5 次」版完全相同，兩列共用同一份模擬結果；現行自動打法沿用上方智慧用香卡片的結果。</li>
+      <li><b>蒙地卡羅模擬（只模擬單輪）：</b>一輪最多 20 次、含提早重開判定；量出單輪成功率 p 與單輪平均花費後，期望總花費＝單輪平均花費 ÷ p、期望重開次數＝(1-p)/p，基納／聖痕／祈願香的期望同理。中位數與 90% 分位以幾何分布推算所需輪數，再結合成功輪與失敗輪的花費平均與變異估計。樣本數自適應：跑到成功輪約 2,000 輪為止（最少 2 萬輪、最多 40 萬輪），結果附估計誤差範圍（約 95% 信賴區間）。回應率、寵愛重置都算進去；沉默掉加護以取得的每一條為單位隨機失去，權能／主神加護失去後可再抽。估算中可隨時取消。</li>
     </ul>
   </section>
 </main>
@@ -263,12 +299,18 @@ var ITEMS = {
     G:["崔妮爾的加護・額外防禦力 +1 級","崔妮爾的加護・暴擊傷害抗性 +1 級","崔妮爾的加護・多段打擊抵抗 +1 級"] }
 };
 var SEGMENTS = [
-  { key:"A", favor:"寵愛 0–2", note:"低階版，寵愛爬過就抽不到", lo:0, hi:2 },
-  { key:"B", favor:"寵愛 3–4", note:"寵愛 5 也抽得到；與 2 倍版可同時持有疊加", lo:3, hi:5 },
+  { key:"A", favor:"寵愛 0–2", note:"低階版，寵愛爬過就抽不到；勾此版抽到更高版也算達標", lo:0, hi:2 },
+  { key:"B", favor:"寵愛 3–4", note:"寵愛 5 也抽得到；勾此版抽到 2 倍版也算達標，與 2 倍版可同時持有疊加", lo:3, hi:5 },
   { key:"P", favor:"寵愛 5 起・權能", note:"寵愛 5 進池；每器物只能有 1 個（PVE／PVP 二選一）", lo:5, hi:10 },
-  { key:"D", favor:"寵愛 6 起・2 倍詞條", note:"寵愛 6 進池；與寵愛 3–4 版可同時持有疊加", lo:6, hi:10 },
+  { key:"D", favor:"寵愛 6 起・2 倍詞條", note:"寵愛 6 進池；可替代同組低階版，與寵愛 3–4 版可同時持有疊加", lo:6, hi:10 },
   { key:"G", favor:"寵愛 7 起・主神加護", note:"寵愛 7 進池；每器物只能有 1 個", lo:7, hi:10 }
 ];
+
+// 從詞條名稱解析數值與單位（+5、+1%、+0.5%）；權能／主神加護（+1 級）不解析，維持精確判定
+function parseValue(name){
+  var m = name.match(/\+([0-9]+(?:\.[0-9]+)?)(%?)$/);
+  return m ? { value:parseFloat(m[1]), unit:m[2] } : { value:0, unit:"" };
+}
 
 function buildItem(key){
   var item = ITEMS[key], entries = [], groupIds = {}, ngroups = 0, bySeg = {};
@@ -277,11 +319,15 @@ function buildItem(key){
       var name = Array.isArray(raw) ? raw[0] : raw;
       var groupName = Array.isArray(raw) ? raw[1] : raw;
       if (!(groupName in groupIds)) groupIds[groupName] = ngroups++;
+      var pv = parseValue(name);
       entries.push({ name:name, groupName:groupName, group:groupIds[groupName],
-                     lo:seg.lo, hi:seg.hi, seg:seg.key });
+                     lo:seg.lo, hi:seg.hi, seg:seg.key, value:pv.value, unit:pv.unit });
       return entries.length - 1;
     });
   });
+  var groupEntries = [];
+  for (var g = 0; g < ngroups; g++) groupEntries.push([]);
+  entries.forEach(function(e, i){ groupEntries[e.group].push(i); });
   var pools = [];
   for (var f = 0; f <= 10; f++){
     pools.push(f <= 2 ? bySeg.A : f <= 4 ? bySeg.B :
@@ -289,20 +335,84 @@ function buildItem(key){
                f === 6 ? bySeg.D.concat(bySeg.P) :
                          bySeg.D.concat(bySeg.P, bySeg.G));
   }
-  return { item:item, entries:entries, pools:pools, ngroups:ngroups, bySeg:bySeg };
+  return { item:item, entries:entries, pools:pools, ngroups:ngroups, bySeg:bySeg,
+           groupEntries:groupEntries };
 }
 var BUILT = {};
 Object.keys(ITEMS).forEach(function(k){ BUILT[k] = buildItem(k); });
 
 /* ---------- 模擬引擎 ---------- */
-var TARGET_RUNS = 30000;
+var MIN_ROUNDS = 20000;      // 每種策略最少模擬輪數
+var MAX_ROUNDS = 400000;     // 每種策略最多模擬輪數
+var TARGET_SUCCESSES = 2000; // 成功輪樣本目標（決定精度）
 var STRATEGIES = [
   { key:"all",   label:"全用香" },
   { key:"smart", label:"智慧用香" },
   { key:"none",  label:"不用香" }
 ];
 
-function makeCtx(built, targets, strategy, price){
+// 打法比較：全部以智慧用香模擬，成功樣本目標較少以控制總耗時
+var COMPARE_MIN_ROUNDS = 20000;
+var COMPARE_MAX_ROUNDS = 250000;
+var COMPARE_TARGET_SUCCESSES = 1000;
+var METHODS = [
+  { key:"auto",   label:"現行自動打法",
+    desc:"依詞條決定：一般詞條 3 謙遜 1 殷切循環、特殊詞條連續殷切爬寵愛" },
+  { key:"cycle3", label:"3 謙遜 + 1 殷切", cycle:3,
+    desc:"20 次內固定循環，不看目標窗口" },
+  { key:"cycle2", label:"2 謙遜 + 1 殷切", cycle:2,
+    desc:"20 次內固定循環，不看目標窗口" },
+  { key:"cycle1", label:"1 謙遜 + 1 殷切", cycle:1,
+    desc:"20 次內固定循環，不看目標窗口" },
+  { key:"always", label:"一直殷切", always:true,
+    desc:"每一次都殷切，成功往上爬、沉默歸零重爬" },
+  { key:"cap5",   label:"3 謙遜 + 1 殷切（殷切最多 5 次）", cycle:3, earnestCap:5,
+    desc:"殷切滿 5 次後全謙遜補滿 20 次（20 次內恰好 5 次，與 3 謙 1 殷相同）" },
+  { key:"stop8",  label:"3 謙遜 + 1 殷切（第 8 次止損）", cycle:3, checkStep:8,
+    desc:"第 8 次祈願後祝福少於 2 項立即重開" },
+  { key:"stop6",  label:"2 謙遜 + 1 殷切（第 6 次止損）", cycle:2, checkStep:6,
+    desc:"第 6 次祈願後祝福少於 2 項立即重開" },
+  { key:"stop4",  label:"3 謙遜 + 1 殷切（第 4 次止損）", cycle:3, checkStep:4,
+    desc:"第 4 次祈願後祝福少於 2 項立即重開" }
+];
+var METHODS_BY_KEY = {};
+METHODS.forEach(function(m){ METHODS_BY_KEY[m.key] = m; });
+
+// 固定打法每一步的動作：1 = 殷切，0 = 謙遜（used = 已用次數，0 起算）
+function methodAction(method, used, earnestCount){
+  if (method.always) return 1;
+  if (method.earnestCap && earnestCount >= method.earnestCap) return 0;
+  return (used % (method.cycle + 1) === method.cycle) ? 1 : 0;
+}
+
+// 勾選 → 目標：同組詞條數值加總成累計門檻（高階版可替代低階版）；
+// 權能／主神加護維持精確判定，獨立列出
+function computeGoals(built, targets){
+  var groups = [], byGroup = {}, specials = [];
+  targets.slice().sort(function(a, b){ return a - b; }).forEach(function(t){
+    var e = built.entries[t];
+    if (e.seg === "P" || e.seg === "G"){ specials.push(t); return; }
+    if (!(e.group in byGroup)){
+      byGroup[e.group] = { group:e.group, groupName:e.groupName, unit:e.unit,
+                           threshold:0, entries:[] };
+      groups.push(byGroup[e.group]);
+    }
+    byGroup[e.group].threshold += e.value;
+    byGroup[e.group].entries.push(t);
+  });
+  return { groups:groups, specials:specials };
+}
+function fmtVal(v){ return parseFloat(v.toFixed(2)).toString(); }
+function goalLabels(built, targets){
+  var goals = computeGoals(built, targets);
+  var labels = goals.groups.map(function(g){
+    return g.groupName + " ≥ +" + fmtVal(g.threshold) + g.unit;
+  });
+  goals.specials.forEach(function(t){ labels.push(built.entries[t].name); });
+  return labels;
+}
+
+function makeCtx(built, targets, strategy, price, methodKey){
   var n = built.entries.length;
   // excl: 0 = 一般詞條（只排除完全相同的同名同數值），1 = 權能，2 = 主神加護（各每器物只能有 1 個）
   var lo = new Int8Array(n), hi = new Int8Array(n), excl = new Int8Array(n);
@@ -310,72 +420,377 @@ function makeCtx(built, targets, strategy, price){
     lo[i] = e.lo; hi[i] = e.hi;
     excl[i] = e.seg === "P" ? 1 : e.seg === "G" ? 2 : 0;
   });
-  var isTarget = new Uint8Array(n), targetP = -1, targetG = -1;
-  targets.forEach(function(t){
-    isTarget[t] = 1;
+  var goals = computeGoals(built, targets);
+  var targetP = -1, targetG = -1;
+  goals.specials.forEach(function(t){
     if (excl[t] === 1) targetP = t;
     if (excl[t] === 2) targetG = t;
   });
+  // 每組目標依「同組持有狀態」（mask）預算：是否達門檻、還差多少、
+  // 哪些未持有詞條的組合能補滿（covering subsets），以及偏好打法瞄準的組合（plan：
+  // 先選需要爬到的寵愛段最低的，其次抽取次數少、窗口早的；例如完美 ≥ +1% 瞄準
+  // 寵愛 3–4 版、完美 ≥ +3% 瞄準 +1% 與 +2% 兩條、生命力 ≥ +400 瞄準 +100 與 +300
+  // 而不是直接爬寵愛 6 拚 +600，但爬寵愛途中抽到高階版一樣計入累計達標）
+  var entryGoal = new Int8Array(n).fill(-1), entryBit = new Int8Array(n);
+  var goalPlans = goals.groups.map(function(g, gi){
+    var members = built.groupEntries[g.group]; // 同組全部詞條（低階／一般／2 倍版）
+    members.forEach(function(idx, bit){
+      entryGoal[idx] = gi;
+      entryBit[idx] = 1 << bit;
+    });
+    var plans = [];
+    for (var mask = 0; mask < (1 << members.length); mask++){
+      var heldSum = 0, candidates = [];
+      members.forEach(function(idx, bit){
+        if (mask & (1 << bit)) heldSum += built.entries[idx].value;
+        else candidates.push(idx);
+      });
+      var deficit = g.threshold - heldSum;
+      if (deficit <= 1e-9){
+        plans.push({ satisfied:true, planEntries:[], planMaxLo:0, minDraws:0,
+                     subsets:[], singleCoverAlt:[] });
+        continue;
+      }
+      var subsets = [];
+      for (var sub = 1; sub < (1 << candidates.length); sub++){
+        var sum = 0, maxLo = 0, sumLo = 0, list = [];
+        candidates.forEach(function(idx, bit){
+          if (sub & (1 << bit)){
+            sum += built.entries[idx].value;
+            if (built.entries[idx].lo > maxLo) maxLo = built.entries[idx].lo;
+            sumLo += built.entries[idx].lo;
+            list.push(idx);
+          }
+        });
+        if (sum >= deficit - 1e-9){
+          subsets.push({ entries:list, size:list.length, maxLo:maxLo, sumLo:sumLo });
+        }
+      }
+      var plan = subsets.slice().sort(function(a, b){
+        return (a.maxLo - b.maxLo) || (a.size - b.size) || (a.sumLo - b.sumLo);
+      })[0];
+      var minDraws = Math.min.apply(null, subsets.map(function(s){ return s.size; }));
+      // 單抽就能補滿缺口、但不在瞄準組合內的替代詞條（例如完美 ≥ +1% 時的 +2% 版）
+      var singleCoverAlt = candidates.filter(function(idx){
+        return built.entries[idx].value >= deficit - 1e-9 &&
+               plan.entries.indexOf(idx) < 0;
+      });
+      plans.push({ satisfied:false, planEntries:plan.entries, planMaxLo:plan.maxLo,
+                   minDraws:minDraws, subsets:subsets, singleCoverAlt:singleCoverAlt });
+    }
+    return plans;
+  });
   return {
     mult: built.item.mult, pools: built.pools, lo:lo, hi:hi, excl:excl,
-    targets: targets.slice(), isTarget:isTarget, targetP:targetP, targetG:targetG,
+    targetP:targetP, targetG:targetG,
+    goalCount: goals.groups.length, goalPlans:goalPlans,
+    entryGoal:entryGoal, entryBit:entryBit,
+    goalMask: new Int8Array(goals.groups.length),
     strategy:strategy, price:price,
+    method: METHODS_BY_KEY[methodKey || "auto"],
+    entries: built.entries, goals: goals, groupEntries: built.groupEntries,
     heldEntry: new Uint8Array(n),
     heldList: new Int16Array(n), avail: new Int16Array(16),
-    remLo: new Int8Array(targets.length), remHi: new Int8Array(targets.length)
+    // 每一步重算的「還缺什麼」（decide 與提早重開共用，避免重複配置）
+    remLo: new Int8Array(n), remHi: new Int8Array(n),
+    remPlans: new Array(goals.groups.length),
+    singleCoverAlt: new Int16Array(n),
+    needHasA:false, needSpecial:false, needRequiredPeak:0,
+    needRemPlanCount:0, needSingleCoverAltCount:0, needCompletingAlt:false,
+    needUnsatGoals:0
   };
 }
 
-// 依目前狀態決定下一步：1 = 殷切，0 = 謙遜
-function decide(ctx, f, bonus, remCount, hasA, special){
-  var i;
-  for (i = 0; i < remCount; i++){
-    if (ctx.remHi[i] < f) return 0; // 窗口被爬過：謙遜把寵愛降回來
+// 固定打法在勾選目標下是否可能達標：不可能就直接顯示「無法達標」、不跑模擬。
+// 先用殷切時能到的寵愛段與最少抽取次數快速排除，再以有利結果（回應／抽到想要的／
+// 不掉或掉非目標）做可達性搜尋，含止損檢查與沉默強制掉加護。
+function methodFeasible(ctx){
+  var method = ctx.method;
+  if (!method || method.key === "auto") return true;
+  var i, j;
+  // 最少抽取次數 vs 20 次內殷切次數
+  var maxEarnest = 0, ec = 0;
+  for (i = 0; i < 20; i++){
+    if (methodAction(method, i, ec) === 1){ maxEarnest++; ec++; }
   }
-  if (hasA && f <= 2) return (f === 2 && bonus >= 30) ? 1 : 0;
-  if (!special) return (f === 3 && bonus === 45) ? 1 : 0;
-  return (f > 3 || (f === 3 && bonus === 45)) ? 1 : 0;
+  var minDraws = (ctx.targetP >= 0 ? 1 : 0) + (ctx.targetG >= 0 ? 1 : 0);
+  for (i = 0; i < ctx.goalCount; i++) minDraws += ctx.goalPlans[i][0].minDraws;
+  if (minDraws > maxEarnest) return false;
+  // 殷切時能到的寵愛段（回應往上爬、沉默歸零，兩種結果都算）
+  var reachableF = {}, frontier = [{ used:0, f:0, ec:0 }], seenState = {};
+  while (frontier.length){
+    var st = frontier.pop();
+    if (st.used >= 20) continue;
+    var key = st.used + "|" + st.f + "|" + Math.min(st.ec, 5);
+    if (seenState[key]) continue;
+    seenState[key] = true;
+    if (methodAction(method, st.used, st.ec) === 0){
+      frontier.push({ used:st.used + 1, f: st.f >= 3 ? 1 : st.f + 1, ec:st.ec });
+    } else {
+      reachableF[st.f] = true;
+      frontier.push({ used:st.used + 1, f: Math.min(10, st.f + 1), ec:st.ec + 1 });
+      frontier.push({ used:st.used + 1, f:0, ec:st.ec + 1 });
+    }
+  }
+  function windowReachable(idx){
+    for (var f = ctx.lo[idx]; f <= ctx.hi[idx]; f++){
+      if (reachableF[f]) return true;
+    }
+    return false;
+  }
+  if (ctx.targetP >= 0 && !windowReachable(ctx.targetP)) return false;
+  if (ctx.targetG >= 0 && !windowReachable(ctx.targetG)) return false;
+  for (i = 0; i < ctx.goals.groups.length; i++){
+    var g = ctx.goals.groups[i];
+    var members = ctx.groupEntries[g.group].filter(windowReachable);
+    var canSum = false;
+    for (var sub = 1; sub < (1 << members.length) && !canSum; sub++){
+      var sum = 0;
+      members.forEach(function(idx, bit){
+        if (sub & (1 << bit)) sum += ctx.entries[idx].value;
+      });
+      if (sum >= g.threshold - 1e-9) canSum = true;
+    }
+    if (!canSum) return false;
+  }
+  // 可達性搜尋：只追蹤目標相關詞條與非目標祝福數（止損檢查用，上限 3）
+  var relevant = [], isRelevant = {};
+  ctx.goals.groups.forEach(function(g){
+    ctx.groupEntries[g.group].forEach(function(idx){
+      isRelevant[idx] = true; relevant.push(idx);
+    });
+  });
+  if (ctx.targetP >= 0){ isRelevant[ctx.targetP] = true; relevant.push(ctx.targetP); }
+  if (ctx.targetG >= 0){ isRelevant[ctx.targetG] = true; relevant.push(ctx.targetG); }
+  function satisfied(held){
+    for (var gi = 0; gi < ctx.goals.groups.length; gi++){
+      var grp = ctx.goals.groups[gi], s = 0;
+      ctx.groupEntries[grp.group].forEach(function(idx){
+        if (held[idx]) s += ctx.entries[idx].value;
+      });
+      if (s < grp.threshold - 1e-9) return false;
+    }
+    if (ctx.targetP >= 0 && !held[ctx.targetP]) return false;
+    if (ctx.targetG >= 0 && !held[ctx.targetG]) return false;
+    return true;
+  }
+  var visited = {};
+  function dfs(used, f, bonus, earnestCount, filler, held){
+    if (satisfied(held)) return true;
+    if (used >= 20) return false;
+    var heldKey = relevant.filter(function(idx){ return held[idx]; }).join(",");
+    var vkey = used + "|" + f + "|" + bonus + "|" + Math.min(earnestCount, 5) +
+               "|" + filler + "|" + heldKey;
+    if (visited[vkey]) return false;
+    visited[vkey] = true;
+    var heldTotal = filler + heldKey.split(",").filter(Boolean).length;
+    var action = methodAction(method, used, earnestCount);
+    var checkFails = function(total){
+      return method.checkStep && used + 1 === method.checkStep && total < 2;
+    };
+    if (action === 0){
+      if (checkFails(heldTotal)) return false;
+      return dfs(used + 1, f >= 3 ? 1 : f + 1, Math.min(45, bonus + 15),
+                 earnestCount, filler, held);
+    }
+    // 殷切回應：抽到目標相關詞條，或非目標祝福（擋目標的權能／主神加護不抽）
+    var pool = ctx.pools[f], options = [], canFiller = false;
+    for (var pi = 0; pi < pool.length; pi++){
+      var idx = pool[pi];
+      if (isRelevant[idx]){ if (!held[idx]) options.push(idx); }
+      else if (!((ctx.excl[idx] === 1 && ctx.targetP >= 0) ||
+                 (ctx.excl[idx] === 2 && ctx.targetG >= 0))){
+        canFiller = true;
+      }
+    }
+    options.sort(function(a, b){
+      return (ctx.hi[a] - ctx.hi[b]) || (ctx.lo[b] - ctx.lo[a]);
+    });
+    for (var oj = 0; oj < options.length; oj++){
+      var next = Object.assign({}, held);
+      next[options[oj]] = true;
+      if (satisfied(next)) return true;
+      if (checkFails(heldTotal + 1)) continue;
+      if (dfs(used + 1, Math.min(10, f + 1), 0, earnestCount + 1, filler, next)){
+        return true;
+      }
+    }
+    if (canFiller){
+      if (!checkFails(heldTotal + 1) &&
+          dfs(used + 1, Math.min(10, f + 1), 0, earnestCount + 1,
+              Math.min(3, filler + 1), held)){
+        return true;
+      }
+    } else if (options.length === 0){
+      if (!checkFails(heldTotal) &&
+          dfs(used + 1, Math.min(10, f + 1), 0, earnestCount + 1, filler, held)){
+        return true;
+      }
+    }
+    // 殷切沉默：掉加護機率未滿時可不掉；必掉時枚舉失去的組合
+    if (F_LOSSN[f] === 0 || heldTotal === 0 || F_LOSSP[f] < 100){
+      if (!checkFails(heldTotal) &&
+          dfs(used + 1, 0, 0, earnestCount + 1, filler, held)){
+        return true;
+      }
+    } else {
+      var heldList = relevant.filter(function(idx){ return held[idx]; });
+      var loseN = Math.min(F_LOSSN[f], heldTotal);
+      for (var loseFiller = Math.max(0, loseN - heldList.length);
+           loseFiller <= Math.min(filler, loseN); loseFiller++){
+        var loseRel = loseN - loseFiller;
+        var combos = [];
+        (function pick(start, chosen){
+          if (chosen.length === loseRel){ combos.push(chosen.slice()); return; }
+          for (var k = start; k < heldList.length; k++){
+            chosen.push(heldList[k]); pick(k + 1, chosen); chosen.pop();
+          }
+        })(0, []);
+        for (var c = 0; c < combos.length; c++){
+          var after = Object.assign({}, held);
+          combos[c].forEach(function(idx){ delete after[idx]; });
+          if (checkFails(heldTotal - loseN)) continue;
+          if (dfs(used + 1, 0, 0, earnestCount + 1, filler - loseFiller, after)){
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+  return dfs(0, 0, 0, 0, 0, {});
+}
+
+// 依目前狀態決定下一步：1 = 殷切，0 = 謙遜
+function decide(ctx, f, bonus, stepsLeft){
+  var i, j, k;
+  // 瞄準組合有詞條的窗口被爬過時：同組若有高階版能替代補滿、且爬寵愛本來就
+  // 必經高階版的池子（拚主神加護、2 倍門檻等，替代組合需要爬到的寵愛段不超過
+  // 本來要爬的段），不要降寵愛，繼續爬、抽到高階版一樣達標。
+  // 若高階版要專程爬到更高寵愛才抽得到（例如拚權能時完美 +2% 在寵愛 6），
+  // 寵愛 6 以上回應率低、沉默掉 2–3 個加護，實測比謙遜循環回低階池重抽更貴，
+  // 打法選擇循環重爬；沒有替代（例如完美 ≥ +3% 必須回寵愛 3–5 補 +1%）也一樣。
+  // 剩餘次數不足以循環時不降寵愛，直接在目前池子拚替代高階版（見下方最後機會）。
+  for (i = 0; i < ctx.needRemPlanCount; i++){
+    var plan = ctx.remPlans[i], passed = false;
+    for (j = 0; j < plan.planEntries.length; j++){
+      if (ctx.hi[plan.planEntries[j]] < f){ passed = true; break; }
+    }
+    if (!passed) continue;
+    var canAvoid = false;
+    for (j = 0; j < plan.subsets.length && !canAvoid; j++){
+      var s = plan.subsets[j], allOpen = true;
+      for (k = 0; k < s.entries.length; k++){
+        if (ctx.hi[s.entries[k]] < f){ allOpen = false; break; }
+      }
+      if (allOpen && s.maxLo <= ctx.needRequiredPeak) canAvoid = true;
+    }
+    if (!canAvoid && stepsLeft >= 4) return 0;
+  }
+  var earnest;
+  if (ctx.needHasA && f <= 2) earnest = (f === 2 && bonus >= 30);
+  else if (!ctx.needSpecial) earnest = (f === 3 && bonus === 45);
+  else earnest = (f > 3 || (f === 3 && bonus === 45));
+  if (earnest) return 1;
+  // 最後機會：剩餘次數不足以謙遜循環回瞄準池，但替代的高階版就在目前池內、
+  // 單抽就能達標時，直接殷切拚這一抽（例如只差完美 ≥ +1%、人在寵愛 6）
+  if (stepsLeft < 4 && (ctx.needCompletingAlt || ctx.needSpecial ||
+      ctx.needSingleCoverAltCount >= ctx.needUnsatGoals)){
+    for (i = 0; i < ctx.needSingleCoverAltCount; i++){
+      var idx = ctx.singleCoverAlt[i];
+      if (ctx.lo[idx] <= f && f <= ctx.hi[idx]) return 1;
+    }
+  }
+  return 0;
 }
 
 // 跑一個器物（最多 20 次）；成功回傳 true，累計寫入 cur
 function runArtifact(ctx, cur){
-  var f = 0, bonus = 0, used = 0, heldCount = 0, targetHeld = 0;
+  var f = 0, bonus = 0, used = 0, heldCount = 0, earnestCount = 0;
   var heldP = -1, heldG = -1; // 目前持有的權能／主神加護（各至多 1 個，-1 = 無）
-  var i, t;
+  var unsatGoals = ctx.goalCount; // 尚未達累計門檻的組數
+  var specialsLeft = (ctx.targetP >= 0 ? 1 : 0) + (ctx.targetG >= 0 ? 1 : 0);
+  var i, gi;
   ctx.heldEntry.fill(0);
+  ctx.goalMask.fill(0);
   while (used < 20){
     // 目標權能／主神加護被另一條擋住：該輪不可能成功，提早重開
     if (ctx.targetP >= 0 && heldP >= 0 && heldP !== ctx.targetP) return false;
     if (ctx.targetG >= 0 && heldG >= 0 && heldG !== ctx.targetG) return false;
-    // 尚未取得的目標
-    var remCount = 0, hasA = false, special = false, maxLo = 0;
-    for (i = 0; i < ctx.targets.length; i++){
-      t = ctx.targets[i];
-      if (!ctx.heldEntry[t]){
-        ctx.remLo[remCount] = ctx.lo[t];
-        ctx.remHi[remCount] = ctx.hi[t];
+    // 還缺什麼：各未達標組瞄準組合的詞條 + 未取得的權能／主神加護
+    var remCount = 0, hasA = false, special = false, requiredPeak = 0;
+    var minDraws = specialsLeft, remPlanCount = 0, altCount = 0;
+    for (gi = 0; gi < ctx.goalCount; gi++){
+      var plan = ctx.goalPlans[gi][ctx.goalMask[gi]];
+      if (plan.satisfied) continue;
+      ctx.remPlans[remPlanCount++] = plan;
+      if (plan.planMaxLo > requiredPeak) requiredPeak = plan.planMaxLo;
+      minDraws += plan.minDraws;
+      for (i = 0; i < plan.planEntries.length; i++){
+        var e = plan.planEntries[i];
+        ctx.remLo[remCount] = ctx.lo[e];
+        ctx.remHi[remCount] = ctx.hi[e];
         remCount++;
-        if (ctx.lo[t] === 0) hasA = true;
-        if (ctx.lo[t] >= 5) special = true;
-        if (ctx.lo[t] > maxLo) maxLo = ctx.lo[t];
+        if (ctx.lo[e] === 0) hasA = true;
+        if (ctx.lo[e] >= 5) special = true;
       }
+      for (i = 0; i < plan.singleCoverAlt.length; i++){
+        ctx.singleCoverAlt[altCount++] = plan.singleCoverAlt[i];
+      }
+    }
+    if (ctx.targetP >= 0 && heldP !== ctx.targetP){
+      ctx.remLo[remCount] = ctx.lo[ctx.targetP];
+      ctx.remHi[remCount] = ctx.hi[ctx.targetP];
+      remCount++; special = true;
+      if (ctx.lo[ctx.targetP] > requiredPeak) requiredPeak = ctx.lo[ctx.targetP];
+    }
+    if (ctx.targetG >= 0 && heldG !== ctx.targetG){
+      ctx.remLo[remCount] = ctx.lo[ctx.targetG];
+      ctx.remHi[remCount] = ctx.hi[ctx.targetG];
+      remCount++; special = true;
+      if (ctx.lo[ctx.targetG] > requiredPeak) requiredPeak = ctx.lo[ctx.targetG];
     }
     if (remCount === 0) break;
+    ctx.needHasA = hasA;
+    ctx.needSpecial = special;
+    ctx.needRequiredPeak = requiredPeak;
+    ctx.needRemPlanCount = remPlanCount;
+    ctx.needSingleCoverAltCount = altCount;
+    // 只剩一組未達標且無權能／主神加護時，替代高階版單抽即可完成
+    ctx.needCompletingAlt = (unsatGoals === 1 && specialsLeft === 0);
+    ctx.needUnsatGoals = unsatGoals;
     var stepsLeft = 20 - used;
-    var action = decide(ctx, f, bonus, remCount, hasA, special);
-    // 提早重開判斷：樂觀估計最少還需要幾步
-    var setup = 0, f1 = f;
-    if (action === 0){
-      var ff = f, bb = bonus, guard = 0;
-      while (guard++ < 12 && decide(ctx, ff, bb, remCount, hasA, special) === 0){
-        setup++;
-        bb = Math.min(45, bb + 15);
-        ff = ff >= 3 ? 1 : ff + 1;
+    var action;
+    if (ctx.method.key === "auto"){
+      action = decide(ctx, f, bonus, stepsLeft);
+      // 提早重開判斷：樂觀估計最少還需要幾步（瞄準組合與替代組合取較省的）
+      var setup = 0, f1 = f;
+      if (action === 0){
+        var ff = f, bb = bonus, guard = 0;
+        while (guard++ < 12 && decide(ctx, ff, bb, stepsLeft - setup) === 0){
+          setup++;
+          bb = Math.min(45, bb + 15);
+          ff = ff >= 3 ? 1 : ff + 1;
+        }
+        f1 = ff;
       }
-      f1 = ff;
+      var minEarnest = Math.max(minDraws,
+        requiredPeak >= f1 ? requiredPeak - f1 + 1 : 0);
+      for (i = 0; i < remPlanCount; i++){
+        var subsets = ctx.remPlans[i].subsets, best = Infinity;
+        for (var j = 0; j < subsets.length; j++){
+          var need = Math.max(subsets[j].size,
+            subsets[j].maxLo >= f1 ? subsets[j].maxLo - f1 + 1 : 0);
+          if (need < best) best = need;
+        }
+        if (best > minEarnest) minEarnest = best;
+      }
+      if (stepsLeft < setup + minEarnest) return false;
+    } else {
+      // 固定循環照表操課，不看目標窗口、不做次數不足的提早重開；
+      // 達標收尾與被非目標權能／主神加護擋住提早重開與現行一致
+      action = methodAction(ctx.method, used, earnestCount);
     }
-    var minEarnest = Math.max(remCount, maxLo >= f1 ? maxLo - f1 + 1 : 0);
-    if (stepsLeft < setup + minEarnest) return false;
 
     if (action === 0){ // 謙遜
       cur.kinah += 100 * ctx.mult;
@@ -384,6 +799,7 @@ function runArtifact(ctx, cur){
       bonus = Math.min(45, bonus + 15);
       f = f >= 3 ? 1 : f + 1;
     } else { // 殷切
+      earnestCount++;
       var useInc = false;
       if (ctx.strategy === "all") useInc = true;
       else if (ctx.strategy === "smart"){
@@ -391,6 +807,13 @@ function runArtifact(ctx, cur){
         else {
           for (i = 0; i < remCount; i++){
             if (ctx.remLo[i] <= f && f <= ctx.remHi[i]){ useInc = true; break; }
+          }
+          if (!useInc){
+            // 替代的高階版在目前池內、單抽能補滿缺口時也用香
+            for (i = 0; i < altCount; i++){
+              var alt = ctx.singleCoverAlt[i];
+              if (ctx.lo[alt] <= f && f <= ctx.hi[alt]){ useInc = true; break; }
+            }
           }
         }
       }
@@ -416,14 +839,20 @@ function runArtifact(ctx, cur){
           ctx.heldList[heldCount++] = pick;
           if (ctx.excl[pick] === 1) heldP = pick;
           if (ctx.excl[pick] === 2) heldG = pick;
-          if (ctx.isTarget[pick]) targetHeld++;
+          if (pick === ctx.targetP || pick === ctx.targetG) specialsLeft--;
+          gi = ctx.entryGoal[pick];
+          if (gi >= 0){
+            var wasSat = ctx.goalPlans[gi][ctx.goalMask[gi]].satisfied;
+            ctx.goalMask[gi] |= ctx.entryBit[pick]; // 同組累計增加
+            if (!wasSat && ctx.goalPlans[gi][ctx.goalMask[gi]].satisfied) unsatGoals--;
+          }
           // 抽到非目標的權能／主神加護擋住目標：該輪直接重開
           if (ctx.targetP >= 0 && heldP >= 0 && heldP !== ctx.targetP) return false;
           if (ctx.targetG >= 0 && heldG >= 0 && heldG !== ctx.targetG) return false;
         }
         f = f < 10 ? f + 1 : 10;
-        if (targetHeld === ctx.targets.length){
-          var tail = 20 - used; // 出齊後全謙遜收尾
+        if (unsatGoals === 0 && specialsLeft === 0){
+          var tail = 20 - used; // 全部達標後全謙遜收尾
           cur.kinah += tail * 100 * ctx.mult;
           cur.stig += tail;
           return true;
@@ -438,45 +867,129 @@ function runArtifact(ctx, cur){
             ctx.heldEntry[lost] = 0;
             if (lost === heldP) heldP = -1; // 權能失去後可再抽
             if (lost === heldG) heldG = -1; // 主神加護失去後可再抽
-            if (ctx.isTarget[lost]) targetHeld--;
+            if (lost === ctx.targetP || lost === ctx.targetG) specialsLeft++;
+            gi = ctx.entryGoal[lost];
+            if (gi >= 0){
+              var wasSat2 = ctx.goalPlans[gi][ctx.goalMask[gi]].satisfied;
+              ctx.goalMask[gi] &= ~ctx.entryBit[lost]; // 同組累計同步扣減
+              if (wasSat2 && !ctx.goalPlans[gi][ctx.goalMask[gi]].satisfied) unsatGoals++;
+            }
           }
         }
         f = 0;
       }
     }
+    // 止損打法：第 N 次祈願後祝福少於 2 項立即重開（該次已達標會在上面先成功收尾）
+    if (ctx.method.checkStep && used === ctx.method.checkStep && heldCount < 2){
+      return false;
+    }
   }
-  return targetHeld === ctx.targets.length;
+  return unsatGoals === 0 && specialsLeft === 0;
 }
 
-function makeRunState(ctx){
-  return { ctx:ctx, done:0, totals:new Float64Array(TARGET_RUNS),
-           sumKinah:0, sumStig:0, sumInc:0, sumRestarts:0,
-           cur:null, curRestarts:0 };
+function makeRunState(ctx, opts){
+  opts = opts || {};
+  return { ctx:ctx, n:0, succ:0, finished:false, progressMax:0,
+           minRounds: opts.minRounds || MIN_ROUNDS,
+           maxRounds: opts.maxRounds || MAX_ROUNDS,
+           targetSuccesses: opts.targetSuccesses || TARGET_SUCCESSES,
+           sumKinah:0, sumStig:0, sumInc:0,
+           sumTotal:0, sumTotalSq:0,
+           sumSuccTotal:0, sumSuccTotalSq:0,
+           sumFailTotal:0, sumFailTotalSq:0,
+           cur:{ kinah:0, stig:0, inc:0 } };
 }
-// 在 deadline 前盡量跑；可中途停在器物邊界，下次續跑
+// 只模擬單輪：在 deadline 前盡量跑，達標（成功輪夠多／輪數上限）就標 finished
 function runChunk(state, deadline){
-  while (state.done < TARGET_RUNS){
-    if (!state.cur){
-      state.cur = { kinah:0, stig:0, inc:0 };
-      state.curRestarts = 0;
+  var ctx = state.ctx, cur = state.cur;
+  while (!state.finished){
+    cur.kinah = 0; cur.stig = 0; cur.inc = 0;
+    var ok = runArtifact(ctx, cur);
+    var total = cur.kinah + cur.inc * ctx.price;
+    state.n++;
+    state.sumKinah += cur.kinah;
+    state.sumStig += cur.stig;
+    state.sumInc += cur.inc;
+    state.sumTotal += total;
+    state.sumTotalSq += total * total;
+    if (ok){
+      state.succ++;
+      state.sumSuccTotal += total;
+      state.sumSuccTotalSq += total * total;
+    } else {
+      state.sumFailTotal += total;
+      state.sumFailTotalSq += total * total;
     }
-    var artifacts = 0;
-    while (true){
-      if (runArtifact(state.ctx, state.cur)){
-        state.totals[state.done] = state.cur.kinah + state.cur.inc * state.ctx.price;
-        state.sumKinah += state.cur.kinah;
-        state.sumStig += state.cur.stig;
-        state.sumInc += state.cur.inc;
-        state.sumRestarts += state.curRestarts;
-        state.done++;
-        state.cur = null;
-        break;
-      }
-      state.curRestarts++;
-      if ((++artifacts & 511) === 0 && performance.now() > deadline) return;
+    if (state.n >= state.maxRounds ||
+        (state.n >= state.minRounds && state.succ >= state.targetSuccesses)){
+      state.finished = true;
+    } else if ((state.n & 1023) === 0 && performance.now() > deadline){
+      return;
     }
-    if ((state.done & 63) === 0 && performance.now() > deadline) return;
   }
+}
+
+function normCdf(x){
+  // Abramowitz–Stegun 近似
+  var sgn = x < 0 ? -1 : 1, ax = Math.abs(x) / Math.SQRT2;
+  var t = 1 / (1 + 0.3275911 * ax);
+  var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+  return 0.5 * (1 + sgn * y);
+}
+
+// 總花費分位數：輪數 K 服從成功率 p 的幾何分布；
+// 給定 K 時總花費近似常態（(K-1) 個失敗輪 + 1 個成功輪的平均與變異），混合求分位
+function totalQuantile(p, muFail, sdFail, muSucc, sdSucc, q){
+  var M = 1500, means = new Float64Array(M), sds = new Float64Array(M), i, k;
+  var log1mp = Math.log(1 - p);
+  for (i = 0; i < M; i++){
+    var u = (i + 0.5) / M;
+    k = p >= 1 ? 1 : Math.max(1, Math.ceil(Math.log(1 - u) / log1mp));
+    means[i] = (k - 1) * muFail + muSucc;
+    sds[i] = Math.sqrt((k - 1) * sdFail * sdFail + sdSucc * sdSucc);
+  }
+  function cdf(t){
+    var sum = 0;
+    for (var j = 0; j < M; j++){
+      sum += sds[j] > 0 ? normCdf((t - means[j]) / sds[j]) : (t >= means[j] ? 1 : 0);
+    }
+    return sum / M;
+  }
+  var lo = 0, hi = Math.max(means[M - 1], muSucc) + 6 * Math.max(sds[M - 1], sdSucc, 1);
+  while (cdf(hi) < q) hi *= 2;
+  for (i = 0; i < 60; i++){
+    var mid = (lo + hi) / 2;
+    if (cdf(mid) < q) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+// 由單輪統計推算期望值與誤差；成功輪為 0 時回傳 null
+function summarize(state){
+  var n = state.n, succ = state.succ;
+  if (succ === 0) return null;
+  var p = succ / n;
+  var meanTotal = (state.sumTotal / n) / p;
+  // delta method：估計量 R = 平均花費 / p，影響函數 (X - R*I)/p
+  var varIF = (state.sumTotalSq - 2 * meanTotal * state.sumSuccTotal +
+               meanTotal * meanTotal * succ) / n;
+  var relSE = Math.sqrt(Math.max(varIF, 0) / n) / p / meanTotal;
+  var fail = n - succ;
+  var muSucc = state.sumSuccTotal / succ;
+  var sdSucc = Math.sqrt(Math.max(state.sumSuccTotalSq / succ - muSucc * muSucc, 0));
+  var muFail = fail > 0 ? state.sumFailTotal / fail : 0;
+  var sdFail = fail > 0
+    ? Math.sqrt(Math.max(state.sumFailTotalSq / fail - muFail * muFail, 0)) : 0;
+  return {
+    rounds:n, succ:succ, p:p, meanTotal:meanTotal,
+    errPct: 1.96 * relSE * 100,
+    meanKinah:(state.sumKinah / n) / p,
+    meanStig:(state.sumStig / n) / p,
+    meanInc:(state.sumInc / n) / p,
+    meanRestarts:(1 - p) / p,
+    median: totalQuantile(p, muFail, sdFail, muSucc, sdSucc, 0.5),
+    p90: totalQuantile(p, muFail, sdFail, muSucc, sdSucc, 0.9)
+  };
 }
 
 /* ---------- 介面 ---------- */
@@ -489,7 +1002,8 @@ var itemsEl = $("items"), checklistEl = $("checklist"), msgEl = $("msg"),
     pickedEl = $("picked"), playstyleEl = $("playstyle"), priceEl = $("price"),
     runBtn = $("run"), cancelBtn = $("cancel"), clearBtn = $("clear"),
     progressEl = $("progress"), barEl = $("bar"), barWrap = $("barwrap"), statusEl = $("status"),
-    resultsEl = $("results"), cardsEl = $("cards"), forwhatEl = $("forwhat"), staleEl = $("stale");
+    resultsEl = $("results"), cardsEl = $("cards"), forwhatEl = $("forwhat"), staleEl = $("stale"),
+    compareEl = $("compare");
 
 function esc(s){
   return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -565,24 +1079,34 @@ function priceValue(){
 }
 
 function playstyleText(){
-  if (selected.size === 0) return "勾選後會依詞條自動決定打法。";
-  var built = BUILT[currentItem], maxLo = 0, hasA = false, hasB = false;
-  selected.forEach(function(s){
-    var e = built.entries[s];
-    if (e.lo > maxLo) maxLo = e.lo;
-    if (e.lo === 0) hasA = true;
-    if (e.lo === 3) hasB = true;
+  if (selected.size === 0) return "勾選後會依累計門檻自動決定打法。";
+  var built = BUILT[currentItem];
+  var goals = computeGoals(built, Array.from(selected));
+  var maxLo = 0, hasA = false, hasB = false;
+  // 以各組瞄準組合（門檻湊得滿、需要爬到的寵愛段最低的組合）判斷打法
+  var ctx = makeCtx(built, Array.from(selected), "smart", 0);
+  for (var gi = 0; gi < ctx.goalCount; gi++){
+    var plan = ctx.goalPlans[gi][0];
+    if (plan.planMaxLo > maxLo) maxLo = plan.planMaxLo;
+    plan.planEntries.forEach(function(e){
+      if (built.entries[e].lo === 0) hasA = true;
+      if (built.entries[e].lo === 3) hasB = true;
+    });
+  }
+  goals.specials.forEach(function(t){
+    if (built.entries[t].lo > maxLo) maxLo = built.entries[t].lo;
   });
   var main;
   if (maxLo >= 7) main = "3 謙遜開局後連續殷切爬寵愛，爬到 <b>寵愛 7</b> 抽主神加護";
-  else if (maxLo === 6) main = "3 謙遜開局後連續殷切爬寵愛，爬到 <b>寵愛 6</b> 抽 2 倍詞條";
+  else if (maxLo === 6) main = "3 謙遜開局後連續殷切爬寵愛，爬到 <b>寵愛 6</b> 抽 2 倍詞條湊滿累計門檻";
   else if (maxLo === 5) main = "3 謙遜開局後連續殷切爬寵愛，爬到 <b>寵愛 5</b> 抽權能";
   else if (hasA && hasB) main = "先抽寵愛 0–2 的低階詞條，再 <b>3 謙遜 1 殷切</b>循環抽其餘詞條";
   else if (hasA) main = "<b>2 謙遜</b>疊加成後殷切，抽寵愛 2 的池子";
   else main = "<b>3 謙遜 1 殷切</b>循環（謙遜疊滿 +45 加成再殷切）";
   if (maxLo >= 5 && hasA) main = "先抽寵愛 0–2 的低階詞條，再" + main;
-  else if (maxLo >= 6 && hasB) main += "，沿途在寵愛 3–5 抽一般詞條（與 2 倍版疊加）";
-  return "打法：" + main + "；沉默就重爬，抽到非目標權能／主神加護或次數不足時提早換新器物，全部出齊後謙遜收尾保護。";
+  else if (maxLo >= 6 && hasB) main += "，沿途在寵愛 3–5 先抽低階版（與 2 倍版累計湊滿門檻）";
+  else if (maxLo === 5 && hasB) main += "，沿途在寵愛 3–5 抽一般詞條（爬過窗口抽到 2 倍版也算達標）";
+  return "打法：" + main + "；同組累計達門檻即可，高階版可替代低階版。沉默就重爬，抽到非目標權能／主神加護或次數不足時提早換新器物，全部達標後謙遜收尾保護。";
 }
 
 function updateSummary(){
@@ -590,8 +1114,8 @@ function updateSummary(){
   if (selected.size === 0){
     pickedEl.textContent = "尚未勾選詞條";
   } else {
-    var names = Array.from(selected).map(function(s){ return built.entries[s].name; });
-    pickedEl.innerHTML = "已選 <b>" + selected.size + " 條</b>：" + esc(names.join("、"));
+    var labels = goalLabels(built, Array.from(selected));
+    pickedEl.innerHTML = "目標（同組累計達門檻）：<b>" + esc(labels.join("、")) + "</b>";
   }
   playstyleEl.innerHTML = playstyleText();
   clearBtn.disabled = running || selected.size === 0;
@@ -621,6 +1145,20 @@ function fmtNum(x){
   if (x >= 100) return x.toFixed(0);
   return x.toFixed(1);
 }
+function fmtRate(p){
+  var v = p * 100;
+  if (v >= 1) return v.toFixed(2) + "%";
+  if (v >= 0.01) return v.toFixed(3) + "%";
+  return v.toFixed(4) + "%";
+}
+function fmtErr(x){
+  return x >= 10 ? x.toFixed(0) : x.toFixed(1);
+}
+function fmtItems(x){
+  if (x >= 1000) return Math.round(x).toLocaleString("en-US");
+  if (x >= 10) return x.toFixed(1);
+  return x.toFixed(2);
+}
 
 function setRunning(on){
   running = on;
@@ -637,7 +1175,7 @@ runBtn.addEventListener("click", function(){
   var built = BUILT[currentItem];
   var targets = Array.from(selected);
   var itemLabel = built.item.label;
-  var targetNames = targets.map(function(t){ return built.entries[t].name; });
+  var targetNames = goalLabels(built, targets);
   cancelFlag = false;
   setRunning(true);
   staleEl.classList.remove("on");
@@ -646,7 +1184,24 @@ runBtn.addEventListener("click", function(){
   var states = STRATEGIES.map(function(s){
     return { strat:s, state:makeRunState(makeCtx(built, targets, s.key, price)) };
   });
-  var order = [1, 0, 2]; // 先跑智慧用香，再全用香、不用香
+  // 打法比較：現行自動打法沿用智慧用香結果、「殷切最多 5 次」與 3 謙 1 殷相同共用結果，
+  // 不可能達標的打法不模擬，其餘以智慧用香、較少成功樣本模擬
+  var compare = METHODS.map(function(method){
+    if (method.key === "auto") return { method:method, kind:"auto" };
+    if (method.key === "cap5") return { method:method, kind:"reuse", reuseKey:"cycle3" };
+    var ctx = makeCtx(built, targets, "smart", price, method.key);
+    if (!methodFeasible(ctx)) return { method:method, kind:"infeasible" };
+    return { method:method, kind:"sim",
+             state:makeRunState(ctx, { minRounds:COMPARE_MIN_ROUNDS,
+                                       maxRounds:COMPARE_MAX_ROUNDS,
+                                       targetSuccesses:COMPARE_TARGET_SUCCESSES }) };
+  });
+  var tasks = [1, 0, 2].map(function(i){ // 先跑智慧用香，再全用香、不用香
+    return { label:states[i].strat.label, state:states[i].state };
+  }).concat(compare.filter(function(c){ return c.kind === "sim"; })
+                    .map(function(c){
+                      return { label:"打法比較・" + c.method.label, state:c.state };
+                    }));
   var orderPos = 0;
 
   function tick(){
@@ -656,20 +1211,33 @@ runBtn.addEventListener("click", function(){
       msgEl.textContent = "已取消估算。";
       return;
     }
-    var current = states[order[orderPos]];
+    var current = tasks[orderPos];
     runChunk(current.state, performance.now() + 24);
-    var doneTotal = states.reduce(function(a, s){ return a + s.state.done; }, 0);
-    var pct = Math.round(doneTotal / (TARGET_RUNS * 3) * 100);
+    var frac = tasks.reduce(function(a, s){
+      var st = s.state, f;
+      if (st.finished) f = 1;
+      else {
+        var est = st.succ > 0
+          ? Math.min(st.maxRounds, Math.max(st.minRounds, Math.ceil(st.targetSuccesses * st.n / st.succ)))
+          : st.maxRounds;
+        f = Math.min(0.99, st.n / est);
+      }
+      if (f > st.progressMax) st.progressMax = f;
+      return a + st.progressMax;
+    }, 0) / tasks.length;
+    var pct = Math.round(frac * 100);
     barEl.style.width = pct + "%";
     barWrap.setAttribute("aria-valuenow", pct);
     var secs = ((performance.now() - startedAt) / 1000).toFixed(0);
-    statusEl.textContent = current.strat.label + "：" +
-      current.state.done.toLocaleString("en-US") + " / " + TARGET_RUNS.toLocaleString("en-US") +
-      " 次成功集齊（整體 " + pct + "%，已跑 " + secs + " 秒）";
-    if (current.state.done >= TARGET_RUNS){
+    var cs = current.state;
+    statusEl.textContent = current.label + "：已模擬 " +
+      cs.n.toLocaleString("en-US") + " 輪（成功 " + cs.succ.toLocaleString("en-US") +
+      " 輪，單輪成功率約 " + fmtRate(cs.n > 0 ? cs.succ / cs.n : 0) +
+      "）（整體 " + pct + "%，已跑 " + secs + " 秒）";
+    if (current.state.finished){
       orderPos++;
-      if (orderPos >= order.length){
-        finish(states, itemLabel, targetNames, price);
+      if (orderPos >= tasks.length){
+        finish(states, compare, itemLabel, targetNames, price);
         return;
       }
     }
@@ -680,28 +1248,31 @@ runBtn.addEventListener("click", function(){
 
 cancelBtn.addEventListener("click", function(){ cancelFlag = true; });
 
-function finish(states, itemLabel, targetNames, price){
+function finish(states, compare, itemLabel, targetNames, price){
   setRunning(false);
   hasResults = true;
   var results = states.map(function(s){
-    var st = s.state;
-    var sorted = Array.from(st.totals).sort(function(a, b){ return a - b; });
-    var meanTotal = sorted.reduce(function(a, b){ return a + b; }, 0) / TARGET_RUNS;
-    return {
-      label: s.strat.label, meanTotal: meanTotal,
-      meanKinah: st.sumKinah / TARGET_RUNS,
-      meanStig: st.sumStig / TARGET_RUNS,
-      meanInc: st.sumInc / TARGET_RUNS,
-      meanRestarts: st.sumRestarts / TARGET_RUNS,
-      median: sorted[TARGET_RUNS >> 1],
-      p90: sorted[Math.floor(TARGET_RUNS * 0.9)]
-    };
+    var r = summarize(s.state);
+    if (r) r.label = s.strat.label;
+    return r || { label:s.strat.label, rounds:s.state.n, meanTotal:null };
   });
-  var best = results.reduce(function(a, r){ return r.meanTotal < a.meanTotal ? r : a; }, results[0]);
+  var valid = results.filter(function(r){ return r.meanTotal !== null; });
+  var best = valid.length
+    ? valid.reduce(function(a, r){ return r.meanTotal < a.meanTotal ? r : a; }, valid[0])
+    : null;
   forwhatEl.innerHTML = "<b>" + esc(itemLabel) + "</b>・" + esc(targetNames.join("、")) +
-    "（祈願香單價 " + price.toLocaleString("en-US") + " 萬基納，每種策略 " +
-    TARGET_RUNS.toLocaleString("en-US") + " 次模擬）";
+    "（祈願香單價 " + price.toLocaleString("en-US") +
+    " 萬基納；每種策略模擬單輪至成功約 " + TARGET_SUCCESSES.toLocaleString("en-US") +
+    " 輪，最少 " + MIN_ROUNDS.toLocaleString("en-US") + " 輪、最多 " +
+    MAX_ROUNDS.toLocaleString("en-US") + " 輪）";
   cardsEl.innerHTML = results.map(function(r){
+    if (r.meanTotal === null){
+      return '<article class="card">' +
+        '<div class="strat">' + r.label + '</div>' +
+        '<div class="total"><span class="num">—</span></div>' +
+        '<div class="total-label">模擬 ' + r.rounds.toLocaleString("en-US") +
+        ' 輪內未成功達標，單輪成功率太低，估不出期望值</div></article>';
+    }
     var isBest = r === best;
     var extra = isBest
       ? '<div class="luck">中位數 <b>' + fmtYi(r.median) + ' 億</b>・90% 分位 <b>' + fmtYi(r.p90) +
@@ -710,7 +1281,9 @@ function finish(states, itemLabel, targetNames, price){
     return '<article class="card' + (isBest ? " best" : "") + '">' +
       '<div class="strat">' + r.label + (isBest ? '<span class="badge">最便宜</span>' : "") + '</div>' +
       '<div class="total"><span class="num">' + fmtYi(r.meanTotal) + '</span><span class="unit">億</span></div>' +
-      '<div class="total-label">期望總花費（含祈願香折算）</div>' + extra +
+      '<div class="total-label">期望總花費（含祈願香折算）</div>' +
+      '<div class="err">估計誤差約 ±' + fmtErr(r.errPct) + '%・單輪成功率 ' + fmtRate(r.p) +
+        '・模擬 ' + r.rounds.toLocaleString("en-US") + ' 輪</div>' + extra +
       '<dl class="rows">' +
         '<div><dt>期望基納</dt><dd>' + fmtYi(r.meanKinah) + ' 億</dd></div>' +
         '<div><dt>期望聖痕</dt><dd>' + fmtNum(r.meanStig) + '</dd></div>' +
@@ -718,6 +1291,89 @@ function finish(states, itemLabel, targetNames, price){
         '<div><dt>期望重開</dt><dd>' + fmtNum(r.meanRestarts) + ' 次</dd></div>' +
       '</dl></article>';
   }).join("");
+
+  // 打法比較表
+  var rowByKey = {};
+  compare.forEach(function(c){
+    var row = { method:c.method, summary:null, infeasible:false, rounds:0 };
+    if (c.kind === "auto"){
+      row.rounds = results[1].rounds;
+      if (results[1].meanTotal !== null) row.summary = results[1];
+    } else if (c.kind === "infeasible"){
+      row.infeasible = true;
+    } else if (c.kind === "sim"){
+      row.rounds = c.state.n;
+      row.summary = summarize(c.state);
+    }
+    rowByKey[c.method.key] = row;
+  });
+  compare.forEach(function(c){
+    if (c.kind === "reuse"){
+      var src = rowByKey[c.reuseKey];
+      rowByKey[c.method.key].summary = src.summary;
+      rowByKey[c.method.key].infeasible = src.infeasible;
+      rowByKey[c.method.key].rounds = src.rounds;
+    }
+  });
+  var rows = METHODS.map(function(m){ return rowByKey[m.key]; });
+  var validRows = rows.filter(function(r){ return r.summary; });
+  var cheapest = validRows.length
+    ? validRows.reduce(function(a, r){
+        return r.summary.meanTotal < a.summary.meanTotal ? r : a;
+      }, validRows[0])
+    : null;
+  var priciest = validRows.length
+    ? validRows.reduce(function(a, r){
+        return r.summary.meanTotal > a.summary.meanTotal ? r : a;
+      }, validRows[0])
+    : null;
+  var sortedRows = rows.slice().sort(function(a, b){
+    var av = a.summary ? a.summary.meanTotal : Infinity;
+    var bv = b.summary ? b.summary.meanTotal : Infinity;
+    return av - bv;
+  });
+  compareEl.innerHTML =
+    '<h3>打法比較</h3>' +
+    '<p class="note">全部以智慧用香模擬，期望總花費含祈願香折算（單價同上）；固定循環不看目標窗口照表操課，' +
+    '全部達標後謙遜收尾、被非目標權能／主神加護擋住提早重開。比較打法模擬至成功約 ' +
+    COMPARE_TARGET_SUCCESSES.toLocaleString("en-US") + ' 輪（最少 ' +
+    COMPARE_MIN_ROUNDS.toLocaleString("en-US") + ' 輪、最多 ' +
+    COMPARE_MAX_ROUNDS.toLocaleString("en-US") +
+    ' 輪），現行自動打法沿用上方智慧用香結果。依期望總花費由低到高排序。</p>' +
+    '<table class="compare-table"><thead><tr>' +
+    '<th scope="col">打法</th><th scope="col">單件達標率</th><th scope="col">平均器物件數</th>' +
+    '<th scope="col">期望總花費</th><th scope="col">比最貴省</th></tr></thead><tbody>' +
+    sortedRows.map(function(r){
+      var isBest = r === cheapest;
+      var cells;
+      if (r.infeasible){
+        cells = '<td class="num" data-label="單件達標率">0%</td>' +
+          '<td class="num" data-label="平均器物件數">—</td>' +
+          '<td class="cost" data-label="期望總花費"><span class="impossible">無法達標</span></td>' +
+          '<td class="num" data-label="比最貴省">—</td>';
+      } else if (!r.summary){
+        cells = '<td class="num" data-label="單件達標率">0%</td>' +
+          '<td class="num" data-label="平均器物件數">—</td>' +
+          '<td class="cost" data-label="期望總花費"><span class="impossible">樣本內未達標</span></td>' +
+          '<td class="num" data-label="比最貴省">—</td>';
+      } else {
+        var savePct = priciest && priciest.summary.meanTotal > 0
+          ? (priciest.summary.meanTotal - r.summary.meanTotal) /
+            priciest.summary.meanTotal * 100
+          : 0;
+        cells = '<td class="num" data-label="單件達標率">' + fmtRate(r.summary.p) + '</td>' +
+          '<td class="num" data-label="平均器物件數">' + fmtItems(1 / r.summary.p) + ' 件</td>' +
+          '<td class="cost" data-label="期望總花費"><span>' + fmtYi(r.summary.meanTotal) + ' 億' +
+          '<span class="mdesc">誤差約 ±' + fmtErr(r.summary.errPct) + '%</span></span></td>' +
+          '<td class="num" data-label="比最貴省">' + savePct.toFixed(1) + '%</td>';
+      }
+      return '<tr class="' + (isBest ? "best" : (r.summary ? "" : "dead")) + '">' +
+        '<td><span class="mname">' + esc(r.method.label) +
+        (isBest ? '<span class="badge">推薦</span>' : "") + '</span>' +
+        '<span class="mdesc">' + esc(r.method.desc) + '</span></td>' + cells + '</tr>';
+    }).join("") +
+    '</tbody></table>';
+
   resultsEl.classList.add("on");
   resultsEl.scrollIntoView({ behavior:"smooth", block:"start" });
 }
