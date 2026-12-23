@@ -118,30 +118,15 @@
   }
   .chip:has(input:disabled){ opacity:.55; cursor:default; }
   .chip .chip-name{ flex:1 1 auto; min-width:0; overflow-wrap:break-word; }
-  /* 加分核心詞條（未勾選）：只用左側金條提示，無整圈金框、無金底 */
-  .chip.core{
-    border-left:4px solid var(--gold);
-    padding-left:9px;
-  }
-  .chip.core .chip-name{ color:#f3e3ae; }
-  /* 核心且已勾選：整圈亮金框＋金底＋打勾，左金條保留 */
-  .chip.core:has(input:checked){
-    border:2px solid var(--gold-bright);
-    border-left:5px solid var(--gold-bright);
-    background:linear-gradient(180deg, rgba(201,162,39,.36), rgba(201,162,39,.16));
-    box-shadow:inset 0 0 0 1px rgba(240,212,122,.55), 0 2px 10px rgba(201,162,39,.22);
-    color:#fff; font-weight:700; padding:9px 31px 9px 8px;
-  }
-  .chip.core:has(input:checked) .chip-name{ color:#fff; }
+  /* 加分核心詞條（未勾選）：名稱黃字、一般框，不加邊條或底色 */
+  .chip.core .chip-name{ color:var(--gold-bright); font-weight:700; }
+  /* 核心且已勾選：整圈亮金框＋金底＋打勾，名稱維持亮黃字 */
+  .chip.core:has(input:checked) .chip-name{ color:#ffe27a; }
   .core-legend{
     display:flex; align-items:center; gap:8px; flex-wrap:wrap;
     color:var(--muted); font-size:13.5px; line-height:1.6; margin:0 0 14px;
   }
-  .core-legend .legend-box{
-    flex:0 0 auto; width:24px; height:16px; border-radius:5px;
-    border:1px solid var(--line-soft); border-left:4px solid var(--gold);
-    background:rgba(7,13,26,.55);
-  }
+  .core-legend .legend-core{ color:var(--gold-bright); font-weight:700; }
   .core-legend b{ color:var(--gold-bright); }
   .msg{ min-height:24px; color:var(--red); font-size:14px; line-height:1.6; font-weight:700; margin-top:10px; }
   .summary{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between; }
@@ -153,6 +138,33 @@
     font-size:14px; font-weight:700;
   }
   .clear-btn:disabled{ opacity:.45; cursor:default; }
+  /* 已選目標：每個目標可切換必備／擇一 */
+  .selected-roles{ margin-top:12px; }
+  .selected-roles:empty{ margin-top:0; }
+  .selected-roles .roles-hint{ color:var(--muted); font-size:13.5px; line-height:1.6; margin:0 0 8px; }
+  .role-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .role-chip{
+    display:inline-flex; align-items:center; gap:8px; min-height:44px;
+    padding:5px 6px 5px 12px; border-radius:999px;
+    border:1px solid var(--line-soft); background:rgba(7,13,26,.55);
+    font-size:14.5px; line-height:1.45;
+  }
+  .role-chip.req{ border-color:rgba(217,182,74,.65); background:rgba(201,162,39,.10); }
+  .role-chip.alt{ border-color:rgba(77,163,255,.55); background:rgba(77,163,255,.08); }
+  .role-chip .role-name{ font-weight:700; color:var(--text); overflow-wrap:break-word; }
+  .role-btn{
+    appearance:none; cursor:pointer; min-height:34px; padding:5px 13px; border-radius:999px;
+    font-size:13.5px; font-weight:900; letter-spacing:.06em; white-space:nowrap;
+  }
+  .role-chip.req .role-btn{
+    color:#231a02; border:1px solid #e6c65c;
+    background:linear-gradient(180deg,#f0d47a,#c9a227);
+  }
+  .role-chip.alt .role-btn{
+    color:#bcd9ff; border:1px solid rgba(77,163,255,.7);
+    background:rgba(77,163,255,.16);
+  }
+  .role-btn:disabled{ opacity:.45; cursor:default; }
   .playstyle{
     margin-top:12px; padding:12px 14px; border-radius:12px; font-size:15px; line-height:1.65; color:#cfd8ec;
     background:rgba(7,13,26,.6); border:1px dashed var(--line-soft);
@@ -248,26 +260,47 @@
     font-size:14px; font-weight:700; letter-spacing:.03em;
   }
   .again-btn:disabled{ opacity:.45; cursor:default; }
-  .replay-method, .mode-toggle{
+  .replay-method{
     display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; padding:5px;
     border:1px solid var(--line-soft); border-radius:999px; background:rgba(7,13,26,.6);
     width:fit-content; max-width:100%;
   }
-  .replay-method button, .mode-toggle button{
+  .replay-method button{
     appearance:none; cursor:pointer; min-height:40px; padding:8px 16px; border-radius:999px;
     border:1px solid transparent; background:transparent; color:var(--muted);
     font-size:14px; font-weight:700; letter-spacing:.02em;
   }
-  .replay-method button[aria-pressed="true"], .mode-toggle button[aria-pressed="true"]{
+  .replay-method button[aria-pressed="true"]{
     color:#231a02; border-color:#e6c65c;
     background:linear-gradient(180deg,#f0d47a,#c9a227);
   }
-  .replay-method button:disabled, .mode-toggle button:disabled{ opacity:.45; cursor:default; }
-  .mode-toggle{ margin:0 0 8px; }
+  .replay-method button:disabled{ opacity:.45; cursor:default; }
+  /* 必備／擇一快速設定：左右並排 segmented control，同一個膠囊外框、兩半等寬 */
+  .mode-toggle{
+    display:grid; grid-template-columns:1fr 1fr;
+    width:min(100%, 520px); margin:0 0 8px; padding:0; overflow:hidden;
+    border:1px solid var(--line); border-radius:999px; background:rgba(7,13,26,.6);
+  }
+  .mode-toggle button{
+    appearance:none; cursor:pointer; min-width:0; min-height:48px; padding:10px 8px;
+    border:0; border-radius:0; background:transparent; color:var(--muted);
+    font-size:15px; font-weight:700; letter-spacing:.02em; white-space:nowrap;
+  }
+  .mode-toggle button + button{ border-left:1px solid var(--line-soft); }
+  .mode-toggle button:hover{ color:var(--text); }
+  .mode-toggle button:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:-2px; }
+  .mode-toggle button[aria-pressed="true"]{
+    color:#231a02; font-weight:900;
+    background:linear-gradient(180deg,#f0d47a,#c9a227);
+  }
+  .mode-toggle button[aria-pressed="true"]:hover{ color:#231a02; }
+  .mode-toggle button:disabled{ opacity:.45; cursor:default; }
   .mode-hint{ color:var(--muted); font-size:13.5px; line-height:1.65; margin:0 0 14px; }
   @media (max-width:640px){
-    .replay-method, .mode-toggle{ width:100%; border-radius:14px; }
-    .replay-method button, .mode-toggle button{ flex:1 1 0; padding:8px 6px; }
+    .replay-method{ width:100%; border-radius:14px; }
+    .replay-method button{ flex:1 1 0; padding:8px 6px; }
+    .mode-toggle{ width:100%; }
+    .mode-toggle button{ padding:10px 4px; font-size:14.5px; }
   }
   .replay .for-what{ color:var(--muted); font-size:14.5px; line-height:1.65; margin:12px 0 6px; }
   .replay .for-what b{ color:var(--text); }
@@ -359,7 +392,7 @@
   </div>
 
   <h1>主神祈願<span class="gold">期望值估算</span></h1>
-  <p class="lede">勾選想要的加護效果，可選全部集齊（AND）或任一達成（OR），估算在同一個器物 20 次內同組累計達門檻（高階版可替代低階版），期望要燒多少基納。</p>
+  <p class="lede">勾選想要的加護效果，每個目標可標「必備」或「擇一」：必備全達成、且擇一至少達成一個才算成功（全必備＝全部集齊 AND、全擇一＝任一達成 OR，也可混搭，例如最大攻擊力必備＋暴傷／首領擇一）。估算在同一個器物 20 次內同組累計達門檻（高階版可替代低階版），期望要燒多少基納。</p>
 
   <section class="panel" aria-labelledby="h-item">
     <h2 id="h-item"><span class="step">1</span>選器物</h2>
@@ -373,19 +406,20 @@
 
   <section class="panel" aria-labelledby="h-pick">
     <h2 id="h-pick"><span class="step">2</span>勾選想要的加護（可多選）</h2>
-    <div class="mode-toggle" role="group" aria-label="目標模式">
-      <button type="button" id="mode-and" aria-pressed="true">全部集齊（AND）</button>
-      <button type="button" id="mode-or" aria-pressed="false">任一達成（OR）</button>
+    <div class="mode-toggle" role="group" aria-label="必備擇一快速設定">
+      <button type="button" id="mode-and" aria-pressed="true">全部必備 AND</button>
+      <button type="button" id="mode-or" aria-pressed="false">全部擇一 OR</button>
     </div>
     <p class="mode-hint" id="mode-hint"></p>
-    <p class="core-legend"><span class="legend-box" aria-hidden="true"></span><span><b>左側金條</b>＝加分核心詞條；整圈亮金框＋✓＝已勾選</span></p>
+    <p class="core-legend"><span class="legend-core">核心詞條</span><span><b>黃字</b>＝加分核心詞條；整圈亮金框＋✓＝已勾選</span></p>
     <div id="checklist"></div>
     <p class="msg" id="msg" aria-live="polite"></p>
     <div class="summary">
       <span class="picked" id="picked">尚未勾選詞條</span>
       <button class="clear-btn" id="clear" type="button" disabled>清除勾選</button>
     </div>
-    <div class="playstyle" id="playstyle">勾選後會依累計門檻自動決定點法。</div>
+    <div class="selected-roles" id="selected-roles"></div>
+    <div class="playstyle" id="playstyle">勾選後會依必備／擇一與累計門檻自動決定點法。</div>
     <div class="run-row">
       <button class="run-btn" id="run" type="button" disabled>開始估算</button>
       <button class="replay-btn" id="replay-btn" type="button" disabled>看一輪模擬過程</button>
@@ -399,7 +433,7 @@
 
   <section class="panel results" id="results" aria-labelledby="h-results">
     <h2 id="h-results">估算結果</h2>
-    <p class="stale" id="stale">勾選、目標模式或單價已變更，下面是上一次的結果，請重新估算。</p>
+    <p class="stale" id="stale">勾選、必備／擇一設定或單價已變更，下面是上一次的結果，請重新估算。</p>
     <p class="for-what" id="forwhat"></p>
     <div class="cards" id="cards"></div>
     <div class="compare" id="compare"></div>
@@ -414,7 +448,7 @@
       <button type="button" id="replay-method-real" aria-pressed="true">實機點法</button>
       <button type="button" id="replay-method-auto" aria-pressed="false">期望值最低（現行自動）</button>
     </div>
-    <p class="stale" id="replay-stale">勾選、目標模式或單價已變更，下面是上一輪的過程，請按「看一輪模擬過程」重新跑一輪。</p>
+    <p class="stale" id="replay-stale">勾選、必備／擇一設定或單價已變更，下面是上一輪的過程，請按「看一輪模擬過程」重新跑一輪。</p>
     <p class="for-what" id="replay-forwhat"></p>
     <p class="replay-outcome" id="replay-outcome"></p>
     <div class="replay-scroll" id="replay-scroll" tabindex="0" aria-label="模擬過程（可捲動）"></div>
@@ -423,12 +457,12 @@
   <section class="panel rules" aria-labelledby="h-rules">
     <h2 id="h-rules">估算方式</h2>
     <ul>
-      <li><b>成功定義（高階版可替代低階版）：</b>勾選是「至少有這些效果」。同組詞條把勾選的數值加總成累計門檻，持有的同組詞條數值累計達門檻就算達標：只勾完美 +1%＝完美累計 ≥ +1%，抽到完美 +2% 直接達標；同時勾完美 +1% 與 +2%＝累計 ≥ +3%，要湊滿 +3% 才算。寵愛 0–2 低階版不提供勾選（寵愛爬過就抽不到，正常不會勾這階段）；模擬中仍照官方池抽取，抽到同組低階版一樣計入累計。目標模式可切換「全部集齊（AND）」與「任一達成（OR）」：AND 要所有組都達門檻、且勾選的權能／主神加護有持有，必須在同一個器物的 20 次祈願內同時成立才算成功；OR 則任一組累計達門檻、或任一勾選的權能／主神加護取得即算成功（OR 可同時勾多個權能／主神加護，任一取得即可），自動點法瞄準最容易的目標（需要爬到的寵愛段最低、其次抽取次數最少），途中抽到其他勾選目標也算達標，達標後全謙遜收尾。沒達標就換新器物重刷。同一條相同數值的加護不會重複出現，但同組不同數值可以同時持有、數值疊加（例如最大攻擊力 +15 再 +30＝+45）；沉默失去加護時累計同步扣減。權能與主神加護維持精確判定：權能每器物只能有 1 個（PVE／PVP 二選一）、主神加護每器物也只能有 1 個，AND 勾選時會擋下不可能同時持有的組合，抽到非目標的權能／主神加護擋住目標時該輪提早重開；OR 則改瞄準其他目標，其他目標都不可達時才提早重開。</li>
-      <li><b>點法自動決定：</b>依累計門檻判斷點法：門檻在寵愛 3–4 池湊得滿的（例如完美 ≥ +1%）是一般詞條點法，3 謙遜疊滿 +45 加成 → 1 殷切循環；門檻要爬到寵愛 6 抽 2 倍版才湊得滿的（例如完美 ≥ +3%）、權能（寵愛 5）、主神加護（寵愛 7），3 謙遜開局後連續殷切爬寵愛。爬寵愛必經高階版池子時（拚主神加護、2 倍門檻等）抽到高階版同樣計入累計，不會因為低階版窗口被爬過就降寵愛；若高階版要專程爬到更高寵愛才抽得到（例如拚權能時完美 +2% 在寵愛 6），寵愛 6 以上回應率低、沉默掉 2–3 個加護，實測比謙遜循環回寵愛 3–5 重抽更貴，點法會選擇循環重爬，剩餘次數不足循環時才直接在高寵愛拚高階版。沒有替代、必須回低階池補時（例如完美 ≥ +3% 補 +1%）同樣謙遜降回來。抽到非目標的權能／主神加護擋住目標、或剩餘次數不足以湊滿門檻時，提早換新器物省錢；達標後（AND 全部集齊、OR 任一達成）剩餘次數全謙遜收尾保護。</li>
+      <li><b>成功定義（必備／擇一可混搭，高階版可替代低階版）：</b>每個勾選的目標可標「必備」或「擇一」（預設必備，勾選後在已選目標區點按鈕切換；上方左右鍵是快速設定，左「全部必備」、右「全部擇一」）。成功條件＝所有必備目標全達成，且擇一目標至少達成一個；沒有擇一時只看必備（全必備＝原全部集齊 AND），沒有必備時任一擇一達成即成功（全擇一＝原任一達成 OR）。例如最大攻擊力 +30 標必備、暴擊傷害增幅 +2% 與首領傷害增幅 +2% 標擇一，就是「最大攻擊力 ≥ +30 ＋（暴擊傷害增幅 ≥ +2% 或 首領傷害增幅 ≥ +2%）」，三者要在同一個器物的 20 次祈願內同時成立。勾選是「至少有這些效果」：同組詞條把必備勾選的數值加總成必備累計門檻、擇一勾選加總成擇一累計門檻，持有的同組詞條數值累計達門檻就算達標（只勾完美 +1%＝完美累計 ≥ +1%，抽到完美 +2% 直接達標；同時勾完美 +1% 與 +2% 同一邊＝累計 ≥ +3%）。寵愛 0–2 低階版不提供勾選（寵愛爬過就抽不到，正常不會勾這階段）；模擬中仍照官方池抽取，抽到同組低階版一樣計入累計。沒達標就換新器物重刷。同一條相同數值的加護不會重複出現，但同組不同數值可以同時持有、數值疊加（例如最大攻擊力 +15 再 +30＝+45）；沉默失去加護時累計同步扣減。權能與主神加護維持精確判定，同樣可標必備／擇一：權能每器物只能有 1 個（PVE／PVP 二選一）、主神加護每器物也只能有 1 個，所以必備的權能／主神加護各只能有一條；擇一可多勾任一取得（再勾同類第二條時會自動把同類都設為擇一，任一取得即可）。抽到非目標的權能／主神加護擋住必備目標時該輪提早重開；只擋住某類擇一目標時改瞄準其他擇一，擇一全被擋住才提早重開。</li>
+      <li><b>點法自動決定：</b>自動點法瞄準全部必備目標，再加上擇一目標中最容易的一個（需要爬到的寵愛段最低、其次抽取次數最少），途中抽到其他擇一目標先達成也算，擇一達成後只瞄準還沒完成的必備。依累計門檻判斷點法：門檻在寵愛 3–4 池湊得滿的（例如完美 ≥ +1%）是一般詞條點法，3 謙遜疊滿 +45 加成 → 1 殷切循環；門檻要爬到寵愛 6 抽 2 倍版才湊得滿的（例如完美 ≥ +3%）、權能（寵愛 5）、主神加護（寵愛 7），3 謙遜開局後連續殷切爬寵愛。爬寵愛必經高階版池子時（拚主神加護、2 倍門檻等）抽到高階版同樣計入累計，不會因為低階版窗口被爬過就降寵愛；若高階版要專程爬到更高寵愛才抽得到（例如拚權能時完美 +2% 在寵愛 6），寵愛 6 以上回應率低、沉默掉 2–3 個加護，實測比謙遜循環回寵愛 3–5 重抽更貴，點法會選擇循環重爬，剩餘次數不足循環時才直接在高寵愛拚高階版。沒有替代、必須回低階池補時（例如完美 ≥ +3% 補 +1%）同樣謙遜降回來。抽到非目標的權能／主神加護擋住必備、擇一全被擋住、或剩餘次數不足以湊滿門檻時，提早換新器物省錢；達標後（必備全達成且擇一至少一個）剩餘次數全謙遜收尾保護。</li>
       <li><b>祈願香三種策略一起比：</b>全用香、不用香、智慧用香（不用香成功率（基礎＋累積加成）≥70% 且未持有目標詞條時不用香，例如寵愛 3 疊滿 +45 加成已有 75%；已持有任一目標詞條時後續殷切用香，保護已抽到的關鍵詞條不被沉默掉；其餘情況寵愛 5 以上必用，瞄準詞條或可替代的高階版已在當前寵愛池內時用，剩餘次數 ≤5 且未達標時用，爬寵愛初期不用）。期望總花費最低的標示為最便宜，並附中位數與 90% 分位（運氣差時大約要準備的量）。</li>
-      <li><b>點法比較：</b>結果下方另列 10 種點法，全部以智慧用香模擬、期望總花費含祈願香折算，依期望由低到高排序，最便宜標「推薦」並顯示與最貴點法相比省幾 %。其中「實機點法（左3右3・沉默重開）」左 3 謙遜堆寵愛與加成後右邊殷切爬寵愛（普通詞條維持 3 謙 1 殷循環），爬寵愛途中殷切沉默（寵愛 ≥3 時殷切失敗）直接換新件、不在同一件重爬，達標就謙遜到底收尾；現行自動點法維持不變，沉默後在同一件重爬。固定循環點法不看目標窗口、照表操課，但達標後全謙遜收尾保護、抽到非目標權能／主神加護擋住目標時提早重開，與現行點法一致；止損點法在第 4／6／8 次祈願後檢查，祝福少於 2 項立即重開。某點法在勾選目標下不可能達標時（例如 3 謙 1 殷的殷切都在寵愛 3，永遠抽不到權能）直接顯示「無法達標」、不跑模擬（OR 模式只要任一目標可達即可跑，全部目標都不可達才顯示無法達標）。3 謙 1 殷在 20 次內恰好殷切 5 次，與「殷切最多 5 次」版完全相同，兩列共用同一份模擬結果；現行自動點法沿用上方智慧用香卡片的結果。</li>
+      <li><b>點法比較：</b>結果下方另列 10 種點法，全部以智慧用香模擬、期望總花費含祈願香折算，依期望由低到高排序，最便宜標「推薦」並顯示與最貴點法相比省幾 %。其中「實機點法（左3右3・沉默重開）」左 3 謙遜堆寵愛與加成後右邊殷切爬寵愛（普通詞條維持 3 謙 1 殷循環），爬寵愛途中殷切沉默（寵愛 ≥3 時殷切失敗）直接換新件、不在同一件重爬，達標就謙遜到底收尾；現行自動點法維持不變，沉默後在同一件重爬。固定循環點法不看目標窗口、照表操課，但達標後全謙遜收尾保護、抽到非目標權能／主神加護擋住必備（或擇一全被擋住）時提早重開，與現行點法一致；止損點法在第 4／6／8 次祈願後檢查，祝福少於 2 項立即重開。某點法在勾選目標下不可能達標時（例如 3 謙 1 殷的殷切都在寵愛 3，永遠抽不到權能）直接顯示「無法達標」、不跑模擬（判定為必備全可達、且至少一個擇一可達才跑；全擇一時任一擇一可達即可）。3 謙 1 殷在 20 次內恰好殷切 5 次，與「殷切最多 5 次」版完全相同，兩列共用同一份模擬結果；現行自動點法沿用上方智慧用香卡片的結果。</li>
       <li><b>蒙地卡羅模擬（只模擬單輪）：</b>一輪最多 20 次、含提早重開判定；量出單輪成功率 p 與單輪平均花費後，期望總花費＝單輪平均花費 ÷ p、期望重開次數＝(1-p)/p，基納／聖痕／祈願香的期望同理。中位數與 90% 分位以幾何分布推算所需輪數，再結合成功輪與失敗輪的花費平均與變異估計。樣本數自適應：跑到成功輪約 2,000 輪為止（最少 2 萬輪、最多 40 萬輪），結果附估計誤差範圍（約 95% 信賴區間）。回應率、寵愛重置都算進去；沉默掉加護以取得的每一條為單位隨機失去，權能／主神加護失去後可再抽。估算中可隨時取消。</li>
-      <li><b>看一輪模擬過程：</b>勾好目標後按「看一輪模擬過程」，會用與估算完全相同的引擎（智慧用香、祈願香單價用上方輸入值）逐件逐次重播一輪：每一步的謙遜／殷切、祈願當下寵愛度、成功率、抽到的加護、沉默失去的加護與重開原因都列出來，跑到達標或最多 25 件為止，每按一次換一輪新的。過程的目標模式（AND／OR）與上方勾選一致，OR 任一達成即成功收尾；過程可切換點法：預設「實機點法」（左 3 謙遜後右邊殷切爬寵愛，寵愛 ≥3 殷切沉默直接重開新件；普通詞條 3 謙 1 殷循環、沉默同樣直接重開；達標就謙遜到底收尾），也可切到「期望值最低（現行自動）」校對，兩者差異在沉默後直接重開或在同一件重爬。單輪過程只是其中一種可能結果，期望值仍以上方估算為準。</li>
+      <li><b>看一輪模擬過程：</b>勾好目標後按「看一輪模擬過程」，會用與估算完全相同的引擎（智慧用香、祈願香單價用上方輸入值）逐件逐次重播一輪：每一步的謙遜／殷切、祈願當下寵愛度、成功率、抽到的加護、沉默失去的加護與重開原因都列出來，跑到達標或最多 25 件為止，每按一次換一輪新的。過程的必備／擇一組合與上方勾選一致，必備全達成且擇一至少一個才算成功收尾；過程可切換點法：預設「實機點法」（左 3 謙遜後右邊殷切爬寵愛，寵愛 ≥3 殷切沉默直接重開新件；普通詞條 3 謙 1 殷循環、沉默同樣直接重開；達標就謙遜到底收尾），也可切到「期望值最低（現行自動）」校對，兩者差異在沉默後直接重開或在同一件重爬。單輪過程只是其中一種可能結果，期望值仍以上方估算為準。</li>
     </ul>
   </section>
 </main>
@@ -522,7 +556,7 @@ var COMPARE_MAX_ROUNDS = 250000;
 var COMPARE_TARGET_SUCCESSES = 1000;
 var METHODS = [
   { key:"auto",   label:"現行自動點法",
-    desc:"依詞條決定：一般詞條 3 謙遜 1 殷切循環、特殊詞條連續殷切爬寵愛，沉默後同件重爬" },
+    desc:"必備全瞄準＋擇一瞄準最容易的一個；一般詞條 3 謙遜 1 殷切循環、特殊詞條連續殷切爬寵愛，沉默後同件重爬" },
   { key:"real",   label:"實機點法（左3右3・沉默重開）",
     desc:"左 3 謙遜堆寵愛與加成後右邊殷切爬寵愛（普通詞條 3 謙 1 殷循環），寵愛 ≥3 殷切沉默直接換新件、不在同一件重爬；達標後謙遜到底收尾" },
   { key:"cycle3", label:"3 謙遜 + 1 殷切", cycle:3,
@@ -552,34 +586,80 @@ function methodAction(method, used, earnestCount){
   return (used % (method.cycle + 1) === method.cycle) ? 1 : 0;
 }
 
-// 勾選 → 目標：同組詞條數值加總成累計門檻（高階版可替代低階版）；
-// 權能／主神加護維持精確判定，獨立列出
-function computeGoals(built, targets){
-  var groups = [], byGroup = {}, specials = [];
-  targets.slice().sort(function(a, b){ return a - b; }).forEach(function(t){
-    var e = built.entries[t];
-    if (e.seg === "P" || e.seg === "G"){ specials.push(t); return; }
-    if (!(e.group in byGroup)){
-      byGroup[e.group] = { group:e.group, groupName:e.groupName, unit:e.unit,
-                           threshold:0, entries:[] };
-      groups.push(byGroup[e.group]);
-    }
-    byGroup[e.group].threshold += e.value;
-    byGroup[e.group].entries.push(t);
-  });
-  return { groups:groups, specials:specials };
+
+// 每個勾選目標標「必備」(req) 或「擇一」(alt)，預設必備。
+// 成功條件＝所有必備目標全達成，且擇一目標至少達成一個
+//（沒有擇一時只看必備＝原 AND；沒有必備時任一擇一達成＝原 OR）。
+function roleOf(roles, idx){
+  if (!roles) return "req";
+  if (typeof roles.get === "function") return roles.get(idx) === "alt" ? "alt" : "req";
+  return roles[idx] === "alt" ? "alt" : "req";
 }
-function fmtVal(v){ return parseFloat(v.toFixed(2)).toString(); }
-function goalLabels(built, targets){
-  var goals = computeGoals(built, targets);
-  var labels = goals.groups.map(function(g){
-    return g.groupName + " ≥ +" + fmtVal(g.threshold) + g.unit;
+function deriveModeKind(targets, roles){
+  var hasReq = false, hasAlt = false;
+  targets.forEach(function(t){
+    if (roleOf(roles, t) === "alt") hasAlt = true; else hasReq = true;
   });
-  goals.specials.forEach(function(t){ labels.push(built.entries[t].name); });
-  return labels;
+  return hasReq && hasAlt ? "mixed" : hasAlt ? "or" : "and";
+}
+function modeKindLabel(kind){
+  return kind === "or" ? "全部擇一（OR）" :
+         kind === "mixed" ? "必備＋擇一（混搭）" : "全部必備（AND）";
+}
+function isSuccessState(reqUnsatGroups, reqSpecialLeft, altGoalCount,
+                        altGroupSatCount, altSpecialHeldCount){
+  return reqUnsatGroups === 0 && reqSpecialLeft === 0 &&
+         (altGoalCount === 0 || altGroupSatCount > 0 || altSpecialHeldCount > 0);
 }
 
-function makeCtx(built, targets, strategy, price, methodKey, mode){
+// 勾選 → 目標：同組詞條依必備／擇一分別把勾選數值加總成累計門檻
+//（高階版可替代低階版）；權能／主神加護維持精確判定，逐條列出並帶角色
+function computeGoals(built, targets, roles){
+  var groups = [], byGroup = {}, specials = [];
+  targets.slice().sort(function(a, b){ return a - b; }).forEach(function(t){
+    var e = built.entries[t], role = roleOf(roles, t);
+    if (e.seg === "P" || e.seg === "G"){ specials.push({ idx:t, role:role }); return; }
+    if (!(e.group in byGroup)){
+      byGroup[e.group] = { group:e.group, groupName:e.groupName, unit:e.unit,
+                           reqThreshold:0, altThreshold:0,
+                           reqEntries:[], altEntries:[], entries:[] };
+      groups.push(byGroup[e.group]);
+    }
+    var g = byGroup[e.group];
+    if (role === "alt"){ g.altThreshold += e.value; g.altEntries.push(t); }
+    else { g.reqThreshold += e.value; g.reqEntries.push(t); }
+    g.entries.push(t);
+  });
+  var altGoalCount = specials.filter(function(sp){ return sp.role === "alt"; }).length +
+    groups.filter(function(g){ return g.altThreshold > 0; }).length;
+  return { groups:groups, specials:specials, altGoalCount:altGoalCount };
+}
+function fmtVal(v){ return parseFloat(v.toFixed(2)).toString(); }
+// 目標組合寫法：全必備用「、」、全擇一用「或」、混搭用
+// 「必備… ＋（擇一… 或 擇一…）」，例如
+// 「最大攻擊力 ≥ +30 ＋（暴擊傷害增幅 ≥ +2% 或 首領傷害增幅 ≥ +2%）」
+function goalText(built, targets, roles){
+  var goals = computeGoals(built, targets, roles);
+  var reqLabels = [], altLabels = [];
+  goals.groups.forEach(function(g){
+    if (g.reqThreshold > 0){
+      reqLabels.push(g.groupName + " ≥ +" + fmtVal(g.reqThreshold) + g.unit);
+    }
+    if (g.altThreshold > 0){
+      altLabels.push(g.groupName + " ≥ +" + fmtVal(g.altThreshold) + g.unit);
+    }
+  });
+  goals.specials.forEach(function(sp){
+    (sp.role === "alt" ? altLabels : reqLabels).push(built.entries[sp.idx].name);
+  });
+  if (reqLabels.length && altLabels.length){
+    return reqLabels.join("、") + " ＋（" + altLabels.join(" 或 ") + "）";
+  }
+  return altLabels.length ? altLabels.join(" 或 ") : reqLabels.join("、");
+}
+
+
+function makeCtx(built, targets, roles, strategy, price, methodKey){
   var n = built.entries.length;
   // excl: 0 = 一般詞條（只排除完全相同的同名同數值），1 = 權能，2 = 主神加護（各每器物只能有 1 個）
   var lo = new Int8Array(n), hi = new Int8Array(n), excl = new Int8Array(n);
@@ -587,27 +667,32 @@ function makeCtx(built, targets, strategy, price, methodKey, mode){
     lo[i] = e.lo; hi[i] = e.hi;
     excl[i] = e.seg === "P" ? 1 : e.seg === "G" ? 2 : 0;
   });
-  var goals = computeGoals(built, targets);
-  var targetP = -1, targetG = -1;
-  var targetPs = [], targetGs = [];
+  var goals = computeGoals(built, targets, roles);
+  var requiredP = -1, requiredG = -1;
+  var reqSpecials = [], altSpecials = [], targetPs = [], targetGs = [];
   var isSpecialTarget = new Uint8Array(n);
-  goals.specials.forEach(function(t){
-    isSpecialTarget[t] = 1;
-    if (excl[t] === 1){ targetP = t; targetPs.push(t); }
-    if (excl[t] === 2){ targetG = t; targetGs.push(t); }
+  var specialRole = new Int8Array(n); // 1 = 必備，2 = 擇一
+  goals.specials.forEach(function(sp){
+    isSpecialTarget[sp.idx] = 1;
+    specialRole[sp.idx] = sp.role === "alt" ? 2 : 1;
+    (sp.role === "alt" ? altSpecials : reqSpecials).push(sp.idx);
+    if (excl[sp.idx] === 1){
+      targetPs.push(sp.idx);
+      if (sp.role === "req") requiredP = sp.idx;
+    }
+    if (excl[sp.idx] === 2){
+      targetGs.push(sp.idx);
+      if (sp.role === "req") requiredG = sp.idx;
+    }
   });
-  // 每組目標依「同組持有狀態」（mask）預算：是否達門檻、還差多少、
+  // 每組目標依「同組持有狀態」（mask）預算必備門檻、擇一門檻、兩者取高（同組
+  // 必備＋擇一同時瞄準時用，避免重複計算抽取）：是否達門檻、還差多少、
   // 哪些未持有詞條的組合能補滿（covering subsets），以及偏好點法瞄準的組合（plan：
   // 先選需要爬到的寵愛段最低的，其次抽取次數少、窗口早的；例如完美 ≥ +1% 瞄準
   // 寵愛 3–4 版、完美 ≥ +3% 瞄準 +1% 與 +2% 兩條、生命力 ≥ +400 瞄準 +100 與 +300
   // 而不是直接爬寵愛 6 拚 +600，但爬寵愛途中抽到高階版一樣計入累計達標）
   var entryGoal = new Int8Array(n).fill(-1), entryBit = new Int8Array(n);
-  var goalPlans = goals.groups.map(function(g, gi){
-    var members = built.groupEntries[g.group]; // 同組全部詞條（低階／一般／2 倍版）
-    members.forEach(function(idx, bit){
-      entryGoal[idx] = gi;
-      entryBit[idx] = 1 << bit;
-    });
+  function plansFor(members, threshold){
     var plans = [];
     for (var mask = 0; mask < (1 << members.length); mask++){
       var heldSum = 0, candidates = [];
@@ -615,7 +700,7 @@ function makeCtx(built, targets, strategy, price, methodKey, mode){
         if (mask & (1 << bit)) heldSum += built.entries[idx].value;
         else candidates.push(idx);
       });
-      var deficit = g.threshold - heldSum;
+      var deficit = threshold - heldSum;
       if (deficit <= 1e-9){
         plans.push({ satisfied:true, planEntries:[], planMaxLo:0, minDraws:0,
                      subsets:[], singleCoverAlt:[] });
@@ -649,13 +734,32 @@ function makeCtx(built, targets, strategy, price, methodKey, mode){
                    minDraws:minDraws, subsets:subsets, singleCoverAlt:singleCoverAlt });
     }
     return plans;
+  }
+  var groupPlans = goals.groups.map(function(g, gi){
+    var members = built.groupEntries[g.group]; // 同組全部詞條（低階／一般／2 倍版）
+    members.forEach(function(idx, bit){
+      entryGoal[idx] = gi;
+      entryBit[idx] = 1 << bit;
+    });
+    return {
+      req: g.reqThreshold > 0 ? plansFor(members, g.reqThreshold) : null,
+      alt: g.altThreshold > 0 ? plansFor(members, g.altThreshold) : null,
+      combined: (g.reqThreshold > 0 && g.altThreshold > 0)
+        ? plansFor(members, Math.max(g.reqThreshold, g.altThreshold)) : null
+    };
   });
   return {
     mult: built.item.mult, pools: built.pools, lo:lo, hi:hi, excl:excl,
-    targetP:targetP, targetG:targetG, targetPs:targetPs, targetGs:targetGs,
-    isSpecialTarget:isSpecialTarget, mode:(mode === "or" ? "or" : "and"),
-    orMode:(mode === "or"),
-    goalCount: goals.groups.length, goalPlans:goalPlans,
+    requiredP:requiredP, requiredG:requiredG,
+    reqSpecials:reqSpecials, altSpecials:altSpecials,
+    altPs: altSpecials.filter(function(t){ return excl[t] === 1; }),
+    altGs: altSpecials.filter(function(t){ return excl[t] === 2; }),
+    unitPool: [{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}],
+    targetPs:targetPs, targetGs:targetGs,
+    isSpecialTarget:isSpecialTarget, specialRole:specialRole,
+    modeKind: deriveModeKind(targets, roles),
+    altGoalCount: goals.altGoalCount,
+    goalCount: goals.groups.length, groupPlans:groupPlans,
     entryGoal:entryGoal, entryBit:entryBit,
     goalMask: new Int8Array(goals.groups.length),
     strategy:strategy, price:price,
@@ -665,7 +769,7 @@ function makeCtx(built, targets, strategy, price, methodKey, mode){
     heldList: new Int16Array(n), avail: new Int16Array(16),
     // 每一步重算的「還缺什麼」（decide 與提早重開共用，避免重複配置）
     remLo: new Int8Array(n), remHi: new Int8Array(n),
-    remPlans: new Array(goals.groups.length),
+    remPlans: new Array(goals.groups.length + 1),
     singleCoverAlt: new Int16Array(n),
     needHasA:false, needSpecial:false, needRequiredPeak:0,
     needRemPlanCount:0, needSingleCoverAltCount:0, needCompletingAlt:false,
@@ -679,27 +783,41 @@ function makeCtx(built, targets, strategy, price, methodKey, mode){
 // 固定點法在勾選目標下是否可能達標：不可能就直接顯示「無法達標」、不跑模擬。
 // 先用殷切時能到的寵愛段與最少抽取次數快速排除，再以有利結果（回應／抽到想要的／
 // 不掉或掉非目標）做可達性搜尋，含止損檢查與沉默強制掉加護。
+
 function methodFeasible(ctx){
   var method = ctx.method;
   // 實機點法與現行自動一樣依詞條決定左右點法，只是沉默後重開，可達性相同
   if (!method || method.key === "auto" || method.key === "real") return true;
   var i, j;
-  // 最少抽取次數 vs 20 次內殷切次數
+  // 最少抽取次數 vs 20 次內殷切次數：必備全算，擇一只算最容易的一個
+  //（同組擇一門檻不超過必備門檻時必備達標即自動達成，額外抽取 0）
   var maxEarnest = 0, ec = 0;
   for (i = 0; i < 20; i++){
     if (methodAction(method, i, ec) === 1){ maxEarnest++; ec++; }
   }
-  var minDraws;
-  if (ctx.orMode){
-    // OR 任一達成即可：最少抽取次數取最容易的目標
-    minDraws = Infinity;
+  var minDraws = ctx.reqSpecials.length;
+  for (i = 0; i < ctx.goalCount; i++){
+    if (ctx.groupPlans[i].req) minDraws += ctx.groupPlans[i].req[0].minDraws;
+  }
+  if (ctx.altGoalCount > 0){
+    var altExtra = Infinity;
     for (i = 0; i < ctx.goalCount; i++){
-      if (ctx.goalPlans[i][0].minDraws < minDraws) minDraws = ctx.goalPlans[i][0].minDraws;
+      var gp = ctx.groupPlans[i], g = ctx.goals.groups[i];
+      if (!gp.alt) continue;
+      var extra;
+      if (gp.req && g.altThreshold <= g.reqThreshold) extra = 0;
+      else if (gp.req) extra = Math.max(0, gp.combined[0].minDraws - gp.req[0].minDraws);
+      else extra = gp.alt[0].minDraws;
+      if (extra < altExtra) altExtra = extra;
     }
-    if (ctx.targetPs.length || ctx.targetGs.length) minDraws = Math.min(minDraws, 1);
-  } else {
-    minDraws = (ctx.targetP >= 0 ? 1 : 0) + (ctx.targetG >= 0 ? 1 : 0);
-    for (i = 0; i < ctx.goalCount; i++) minDraws += ctx.goalPlans[i][0].minDraws;
+    // 與必備同類的擇一權能／主神加護不能與必備同時持有，不算可達的擇一
+    ctx.altSpecials.forEach(function(t){
+      if (ctx.excl[t] === 1 && ctx.requiredP >= 0) return;
+      if (ctx.excl[t] === 2 && ctx.requiredG >= 0) return;
+      if (1 < altExtra) altExtra = 1;
+    });
+    if (altExtra === Infinity) return false;
+    minDraws += altExtra;
   }
   if (minDraws > maxEarnest) return false;
   // 殷切時能到的寵愛段（回應往上爬、沉默歸零，兩種結果都算）
@@ -724,29 +842,40 @@ function methodFeasible(ctx){
     }
     return false;
   }
-  var anyWindowReachable = false;
-  if (ctx.targetPs.length && windowReachable(ctx.targetPs[0])) anyWindowReachable = true;
-  if (ctx.targetGs.length && windowReachable(ctx.targetGs[0])) anyWindowReachable = true;
-  if (!ctx.orMode){
-    if (ctx.targetP >= 0 && !windowReachable(ctx.targetP)) return false;
-    if (ctx.targetG >= 0 && !windowReachable(ctx.targetG)) return false;
-  }
-  for (i = 0; i < ctx.goals.groups.length; i++){
-    var g = ctx.goals.groups[i];
-    var members = ctx.groupEntries[g.group].filter(windowReachable);
-    var canSum = false;
-    for (var sub = 1; sub < (1 << members.length) && !canSum; sub++){
+  function groupSumReachable(gi, threshold){
+    var members = ctx.groupEntries[ctx.goals.groups[gi].group].filter(windowReachable);
+    for (var sub = 1; sub < (1 << members.length); sub++){
       var sum = 0;
       members.forEach(function(idx, bit){
         if (sub & (1 << bit)) sum += ctx.entries[idx].value;
       });
-      if (sum >= g.threshold - 1e-9) canSum = true;
+      if (sum >= threshold - 1e-9) return true;
     }
-    if (canSum) anyWindowReachable = true;
-    if (!ctx.orMode && !canSum) return false;
+    return false;
   }
-  // OR 任一目標可達即可跑；全部目標都不可達才無法達標
-  if (ctx.orMode && !anyWindowReachable) return false;
+  // 必備全可達，且至少一個擇一可達，才跑模擬
+  for (i = 0; i < ctx.goalCount; i++){
+    var grp = ctx.goals.groups[i];
+    if (grp.reqThreshold > 0 && !groupSumReachable(i, grp.reqThreshold)) return false;
+  }
+  for (i = 0; i < ctx.reqSpecials.length; i++){
+    if (!windowReachable(ctx.reqSpecials[i])) return false;
+  }
+  if (ctx.altGoalCount > 0){
+    var anyAltReachable = false;
+    for (i = 0; i < ctx.goalCount && !anyAltReachable; i++){
+      var g2 = ctx.goals.groups[i];
+      if (g2.altThreshold > 0 && groupSumReachable(i, g2.altThreshold)){
+        anyAltReachable = true;
+      }
+    }
+    ctx.altSpecials.forEach(function(t){
+      if (ctx.excl[t] === 1 && ctx.requiredP >= 0) return;
+      if (ctx.excl[t] === 2 && ctx.requiredG >= 0) return;
+      if (windowReachable(t)) anyAltReachable = true;
+    });
+    if (!anyAltReachable) return false;
+  }
   // 可達性搜尋：只追蹤目標相關詞條與非目標祝福數（止損檢查用，上限 3）
   var relevant = [], isRelevant = {};
   ctx.goals.groups.forEach(function(g){
@@ -754,27 +883,23 @@ function methodFeasible(ctx){
       isRelevant[idx] = true; relevant.push(idx);
     });
   });
-  ctx.targetPs.concat(ctx.targetGs).forEach(function(t){
+  ctx.reqSpecials.concat(ctx.altSpecials).forEach(function(t){
     isRelevant[t] = true; relevant.push(t);
   });
   function satisfied(held){
-    var anyGroup = false, allGroups = true;
+    var reqUnsat = 0, altGroupSat = 0;
     for (var gi = 0; gi < ctx.goals.groups.length; gi++){
-      var grp = ctx.goals.groups[gi], s = 0;
-      ctx.groupEntries[grp.group].forEach(function(idx){
+      var grp2 = ctx.goals.groups[gi], s = 0;
+      ctx.groupEntries[grp2.group].forEach(function(idx){
         if (held[idx]) s += ctx.entries[idx].value;
       });
-      if (s >= grp.threshold - 1e-9) anyGroup = true;
-      else allGroups = false;
+      if (grp2.reqThreshold > 0 && s < grp2.reqThreshold - 1e-9) reqUnsat++;
+      if (grp2.altThreshold > 0 && s >= grp2.altThreshold - 1e-9) altGroupSat++;
     }
-    var anySpecial = ctx.targetPs.concat(ctx.targetGs).some(function(t){
-      return !!held[t];
-    });
-    if (ctx.orMode) return anyGroup || anySpecial;
-    if (!allGroups) return false;
-    if (ctx.targetP >= 0 && !held[ctx.targetP]) return false;
-    if (ctx.targetG >= 0 && !held[ctx.targetG]) return false;
-    return true;
+    var reqSpecialLeft = ctx.reqSpecials.filter(function(t){ return !held[t]; }).length;
+    var altSpecialHeld = ctx.altSpecials.filter(function(t){ return !!held[t]; }).length;
+    return isSuccessState(reqUnsat, reqSpecialLeft, ctx.altGoalCount,
+                          altGroupSat, altSpecialHeld);
   }
   var visited = {};
   function dfs(used, f, bonus, earnestCount, filler, held){
@@ -795,11 +920,18 @@ function methodFeasible(ctx){
       return dfs(used + 1, f >= 3 ? 1 : f + 1, Math.min(45, bonus + 15),
                  earnestCount, filler, held);
     }
-    // 殷切回應：抽到目標相關詞條，或非目標祝福（擋目標的權能／主神加護不抽）
+    // 殷切回應：抽到目標相關詞條，或非目標祝福（擋目標的權能／主神加護不抽；
+    // 已持有同類權能／主神加護時另一條同類不會再出現）
+    var heldP2 = relevant.some(function(idx){ return held[idx] && ctx.excl[idx] === 1; });
+    var heldG2 = relevant.some(function(idx){ return held[idx] && ctx.excl[idx] === 2; });
     var pool = ctx.pools[f], options = [], canFiller = false;
     for (var pi = 0; pi < pool.length; pi++){
       var idx = pool[pi];
-      if (isRelevant[idx]){ if (!held[idx]) options.push(idx); }
+      if (isRelevant[idx]){
+        if (!held[idx] &&
+            !(ctx.excl[idx] === 1 && heldP2) &&
+            !(ctx.excl[idx] === 2 && heldG2)) options.push(idx);
+      }
       else if (!((ctx.excl[idx] === 1 && ctx.targetPs.length) ||
                  (ctx.excl[idx] === 2 && ctx.targetGs.length))){
         canFiller = true;
@@ -906,130 +1038,151 @@ function decide(ctx, f, bonus, stepsLeft){
   return 0;
 }
 
-// 跑一個器物（最多 20 次）；成功回傳 true，累計寫入 cur
+
+// 跑一個器物（最多 20 次）；成功（必備全達成且擇一至少一個）回傳 true，累計寫入 cur
 function runArtifact(ctx, cur){
   var f = 0, bonus = 0, used = 0, heldCount = 0, earnestCount = 0;
   var heldTargetCount = 0; // 已持有的目標詞條數（目標組詞條或目標權能／主神加護）
   var heldP = -1, heldG = -1; // 目前持有的權能／主神加護（各至多 1 個，-1 = 無）
-  var unsatGoals = ctx.goalCount; // 尚未達累計門檻的組數
-  var specialsLeft = ctx.goals.specials.length; // AND 用；OR 成功判定不看這個
+  var reqUnsatGroups = 0; // 必備累計門檻尚未達成的組數
+  var altGroupSatCount = 0; // 擇一累計門檻已達成的組數
+  var reqSpecialLeft = ctx.reqSpecials.length; // 未取得的必備權能／主神加護數
+  var altSpecialHeldCount = 0; // 已持有的擇一權能／主神加護數
   var i, gi;
+  for (gi = 0; gi < ctx.goalCount; gi++){
+    if (ctx.groupPlans[gi].req) reqUnsatGroups++;
+  }
   var log = ctx.log || null;
   ctx.logReason = null;
   ctx.logReasonDetail = -1;
   ctx.heldEntry.fill(0);
   ctx.goalMask.fill(0);
   while (used < 20){
-    // AND：目標權能／主神加護被另一條擋住，該輪不可能成功，提早重開。
-    // OR：被擋住的只是該類目標，改瞄準其他目標（見下方瞄準選擇），
-    // 全部目標都不可達時才在瞄準選擇處提早重開。
-    if (!ctx.orMode && ctx.targetP >= 0 && heldP >= 0 && heldP !== ctx.targetP){
+    // 必備權能／主神加護被另一條擋住，該輪不可能成功，提早重開。
+    // 只擋住擇一目標時改瞄準其他擇一（見下方瞄準選擇），
+    // 擇一全被擋住時才在瞄準選擇處提早重開。
+    if (ctx.requiredP >= 0 && heldP >= 0 && heldP !== ctx.requiredP){
       ctx.logReason = "blocked"; ctx.logReasonDetail = heldP; return false;
     }
-    if (!ctx.orMode && ctx.targetG >= 0 && heldG >= 0 && heldG !== ctx.targetG){
+    if (ctx.requiredG >= 0 && heldG >= 0 && heldG !== ctx.requiredG){
       ctx.logReason = "blocked"; ctx.logReasonDetail = heldG; return false;
     }
-    // 還缺什麼：AND 是各未達標組瞄準組合的詞條 + 未取得的權能／主神加護；
-    // OR 只瞄準最容易的目標（需要爬到的寵愛段最低、其次最少抽取次數），
-    // 途中抽到其他勾選目標也算成功，提早重開判斷依瞄準目標計算。
+    // 還缺什麼（瞄準組合）：全部未達成的必備組＋未取得的必備權能／主神加護，
+    // 再加上擇一中最容易的一個（需要爬到的寵愛段最低、其次抽取次數最少；
+    // 擇一已達成就不瞄準擇一）。途中抽到其他擇一目標先達成也算成功。
     // 瞄準每一步重算：途中抽到某組的低階版後，該組剩餘門檻變容易就會改瞄準它。
-    var remCount = 0, hasA = false, special = false, requiredPeak = 0;
-    var minDraws = specialsLeft, remPlanCount = 0, altCount = 0;
-    var aimPlan = null;
-    if (ctx.orMode){
-      var aimSpecial = -1, aimPeak = Infinity, aimDraws = Infinity;
+    // 瞄準單位重用物件池，避免蒙地卡羅每一步配置陣列／物件
+    var units = ctx.unitPool, unitCount = 0;
+    for (gi = 0; gi < ctx.goalCount; gi++){
+      var reqPlans = ctx.groupPlans[gi].req;
+      if (!reqPlans) continue;
+      var reqPlan = reqPlans[ctx.goalMask[gi]];
+      if (reqPlan.satisfied) continue;
+      var ru = units[unitCount++];
+      ru.plan = reqPlan; ru.gi = gi; ru.special = -1;
+    }
+    for (i = 0; i < ctx.reqSpecials.length; i++){
+      var rt = ctx.reqSpecials[i];
+      if (!ctx.heldEntry[rt]){
+        var su = units[unitCount++];
+        su.plan = null; su.gi = -1; su.special = rt;
+      }
+    }
+    if (ctx.altGoalCount > 0 && altGroupSatCount === 0 && altSpecialHeldCount === 0){
+      var aimGi = -1, aimSpecial = -1, aimPeak = Infinity, aimDraws = Infinity;
       for (gi = 0; gi < ctx.goalCount; gi++){
-        var gplan = ctx.goalPlans[gi][ctx.goalMask[gi]];
-        if (gplan.satisfied) continue;
-        if (gplan.planMaxLo < aimPeak ||
-            (gplan.planMaxLo === aimPeak && gplan.minDraws < aimDraws)){
-          aimPeak = gplan.planMaxLo; aimDraws = gplan.minDraws;
-          aimPlan = gplan; aimSpecial = -1;
+        var altPlans = ctx.groupPlans[gi].alt;
+        if (!altPlans) continue;
+        var altPlan = altPlans[ctx.goalMask[gi]];
+        if (altPlan.satisfied) continue;
+        if (altPlan.planMaxLo < aimPeak ||
+            (altPlan.planMaxLo === aimPeak && altPlan.minDraws < aimDraws)){
+          aimPeak = altPlan.planMaxLo; aimDraws = altPlan.minDraws;
+          aimGi = gi; aimSpecial = -1;
         }
       }
-      // 權能／主神加護以類別為一個目標：同類勾多條任一取得即可；
-      // 已持有非目標的同類加護時該類被擋住，不列入瞄準
-      if (ctx.targetPs.length && heldP < 0){
-        var pPeak = ctx.lo[ctx.targetPs[0]];
+      // 擇一權能／主神加護以類別為一個目標：同類勾多條任一取得即可；
+      // 已持有非目標的同類加護時該類被擋住、不列入瞄準；
+      // 與必備同類的擇一不能與必備同時持有，也不列入瞄準
+      var altPs = ctx.altPs, altGs = ctx.altGs;
+      if (altPs.length && heldP < 0 && ctx.requiredP < 0){
+        var pPeak = ctx.lo[altPs[0]];
         if (pPeak < aimPeak || (pPeak === aimPeak && 1 < aimDraws)){
-          aimPeak = pPeak; aimDraws = 1; aimPlan = null; aimSpecial = ctx.targetPs[0];
+          aimPeak = pPeak; aimDraws = 1; aimGi = -1; aimSpecial = altPs[0];
         }
       }
-      if (ctx.targetGs.length && heldG < 0){
-        var gPeak = ctx.lo[ctx.targetGs[0]];
+      if (altGs.length && heldG < 0 && ctx.requiredG < 0){
+        var gPeak = ctx.lo[altGs[0]];
         if (gPeak < aimPeak || (gPeak === aimPeak && 1 < aimDraws)){
-          aimPeak = gPeak; aimDraws = 1; aimPlan = null; aimSpecial = ctx.targetGs[0];
+          aimPeak = gPeak; aimDraws = 1; aimGi = -1; aimSpecial = altGs[0];
         }
       }
-      if (!aimPlan && aimSpecial < 0){
-        // 全部目標都被非目標權能／主神加護擋住，提早重開
+      if (aimGi < 0 && aimSpecial < 0){
+        // 擇一目標全被非目標權能／主神加護擋住，提早重開
         ctx.logReason = "blocked";
         ctx.logReasonDetail = heldP >= 0 ? heldP : heldG;
         return false;
       }
-      requiredPeak = aimPeak;
-      minDraws = aimDraws;
-      if (aimPlan){
-        ctx.remPlans[remPlanCount++] = aimPlan;
-        for (i = 0; i < aimPlan.planEntries.length; i++){
-          var ae = aimPlan.planEntries[i];
-          ctx.remLo[remCount] = ctx.lo[ae];
-          ctx.remHi[remCount] = ctx.hi[ae];
-          remCount++;
-          if (ctx.lo[ae] === 0) hasA = true;
-          if (ctx.lo[ae] >= 5) special = true;
+      if (aimGi >= 0){
+        var merged = false;
+        for (i = 0; i < unitCount; i++){
+          if (units[i].gi === aimGi){
+            // 同組必備＋擇一同時瞄準：改瞄準兩門檻取高的累計，避免重複計算抽取
+            units[i].plan = ctx.groupPlans[aimGi].combined[ctx.goalMask[aimGi]];
+            merged = true;
+            break;
+          }
         }
-        for (i = 0; i < aimPlan.singleCoverAlt.length; i++){
-          ctx.singleCoverAlt[altCount++] = aimPlan.singleCoverAlt[i];
+        if (!merged){
+          var au = units[unitCount++];
+          au.plan = ctx.groupPlans[aimGi].alt[ctx.goalMask[aimGi]];
+          au.gi = aimGi; au.special = -1;
         }
       } else {
-        ctx.remLo[remCount] = ctx.lo[aimSpecial];
-        ctx.remHi[remCount] = ctx.hi[aimSpecial];
-        remCount++; special = true;
-      }
-    } else {
-      for (gi = 0; gi < ctx.goalCount; gi++){
-        var plan = ctx.goalPlans[gi][ctx.goalMask[gi]];
-        if (plan.satisfied) continue;
-        ctx.remPlans[remPlanCount++] = plan;
-        if (plan.planMaxLo > requiredPeak) requiredPeak = plan.planMaxLo;
-        minDraws += plan.minDraws;
-        for (i = 0; i < plan.planEntries.length; i++){
-          var e = plan.planEntries[i];
-          ctx.remLo[remCount] = ctx.lo[e];
-          ctx.remHi[remCount] = ctx.hi[e];
-          remCount++;
-          if (ctx.lo[e] === 0) hasA = true;
-          if (ctx.lo[e] >= 5) special = true;
-        }
-        for (i = 0; i < plan.singleCoverAlt.length; i++){
-          ctx.singleCoverAlt[altCount++] = plan.singleCoverAlt[i];
-        }
-      }
-      if (ctx.targetP >= 0 && heldP !== ctx.targetP){
-        ctx.remLo[remCount] = ctx.lo[ctx.targetP];
-        ctx.remHi[remCount] = ctx.hi[ctx.targetP];
-        remCount++; special = true;
-        if (ctx.lo[ctx.targetP] > requiredPeak) requiredPeak = ctx.lo[ctx.targetP];
-      }
-      if (ctx.targetG >= 0 && heldG !== ctx.targetG){
-        ctx.remLo[remCount] = ctx.lo[ctx.targetG];
-        ctx.remHi[remCount] = ctx.hi[ctx.targetG];
-        remCount++; special = true;
-        if (ctx.lo[ctx.targetG] > requiredPeak) requiredPeak = ctx.lo[ctx.targetG];
+        var au2 = units[unitCount++];
+        au2.plan = null; au2.gi = -1; au2.special = aimSpecial;
       }
     }
-    if (remCount === 0) break;
+    if (unitCount === 0) break;
+    var remCount = 0, hasA = false, special = false, requiredPeak = 0;
+    var minDraws = 0, remPlanCount = 0, altCount = 0;
+    var groupUnitCount = 0, specialUnitCount = 0;
+    for (var ui = 0; ui < unitCount; ui++){
+      var unit = units[ui];
+      if (unit.plan){
+        groupUnitCount++;
+        ctx.remPlans[remPlanCount++] = unit.plan;
+        if (unit.plan.planMaxLo > requiredPeak) requiredPeak = unit.plan.planMaxLo;
+        minDraws += unit.plan.minDraws;
+        for (i = 0; i < unit.plan.planEntries.length; i++){
+          var pe = unit.plan.planEntries[i];
+          ctx.remLo[remCount] = ctx.lo[pe];
+          ctx.remHi[remCount] = ctx.hi[pe];
+          remCount++;
+          if (ctx.lo[pe] === 0) hasA = true;
+          if (ctx.lo[pe] >= 5) special = true;
+        }
+        for (i = 0; i < unit.plan.singleCoverAlt.length; i++){
+          ctx.singleCoverAlt[altCount++] = unit.plan.singleCoverAlt[i];
+        }
+      } else {
+        specialUnitCount++;
+        minDraws += 1;
+        special = true;
+        ctx.remLo[remCount] = ctx.lo[unit.special];
+        ctx.remHi[remCount] = ctx.hi[unit.special];
+        remCount++;
+        if (ctx.lo[unit.special] > requiredPeak) requiredPeak = ctx.lo[unit.special];
+      }
+    }
     ctx.needHasA = hasA;
     ctx.needSpecial = special;
     ctx.needRequiredPeak = requiredPeak;
     ctx.needRemPlanCount = remPlanCount;
     ctx.needSingleCoverAltCount = altCount;
-    // 只剩一組未達標且無權能／主神加護時，替代高階版單抽即可完成；
-    // OR 瞄準單一目標，替代高階版單抽同樣直接完成
-    ctx.needCompletingAlt = ctx.orMode ? !!aimPlan
-                                       : (unsatGoals === 1 && specialsLeft === 0);
-    ctx.needUnsatGoals = ctx.orMode ? 1 : unsatGoals;
+    // 只剩一組未達標且無權能／主神加護時，替代高階版單抽即可完成
+    ctx.needCompletingAlt = groupUnitCount === 1 && specialUnitCount === 0;
+    ctx.needUnsatGoals = groupUnitCount;
     var stepsLeft = 20 - used;
     var action;
     if (ctx.method.key === "auto" || ctx.method.key === "real"){
@@ -1127,13 +1280,17 @@ function runArtifact(ctx, cur){
           ctx.heldList[heldCount++] = pick;
           if (ctx.excl[pick] === 1) heldP = pick;
           if (ctx.excl[pick] === 2) heldG = pick;
-          if (ctx.isSpecialTarget[pick]) specialsLeft--;
+          if (ctx.specialRole[pick] === 1) reqSpecialLeft--;
+          else if (ctx.specialRole[pick] === 2) altSpecialHeldCount++;
           if (ctx.entryGoal[pick] >= 0 || ctx.isSpecialTarget[pick]) heldTargetCount++;
           gi = ctx.entryGoal[pick];
           if (gi >= 0){
-            var wasSat = ctx.goalPlans[gi][ctx.goalMask[gi]].satisfied;
+            var gp = ctx.groupPlans[gi], maskBefore = ctx.goalMask[gi];
             ctx.goalMask[gi] |= ctx.entryBit[pick]; // 同組累計增加
-            if (!wasSat && ctx.goalPlans[gi][ctx.goalMask[gi]].satisfied) unsatGoals--;
+            if (gp.req && !gp.req[maskBefore].satisfied &&
+                gp.req[ctx.goalMask[gi]].satisfied) reqUnsatGroups--;
+            if (gp.alt && !gp.alt[maskBefore].satisfied &&
+                gp.alt[ctx.goalMask[gi]].satisfied) altGroupSatCount++;
           }
         }
         if (log) log.push({ n:used, type:"earnest", favor:fBefore, bonus:bonusBefore,
@@ -1141,36 +1298,25 @@ function runArtifact(ctx, cur){
                             heldTarget:heldTargetBefore,
                             favorAfter:Math.min(10, fBefore + 1),
                             kinah:earnestKinah, stig:earnestStig });
-        // AND 抽到非目標的權能／主神加護擋住目標：該輪直接重開。
-        // OR 只擋住該類目標，其他目標還在就繼續（成功判定在下方先行）。
-        if (!ctx.orMode && ctx.targetP >= 0 && heldP >= 0 && heldP !== ctx.targetP){
+        // 抽到非目標的權能／主神加護擋住必備目標：該輪直接重開。
+        // 只擋住擇一目標時其他擇一還在就繼續（成功判定在下方先行，
+        // 擇一全被擋住會在下一輪瞄準選擇處提早重開、不再花費）。
+        if (ctx.requiredP >= 0 && heldP >= 0 && heldP !== ctx.requiredP){
           ctx.logReason = "blocked"; ctx.logReasonDetail = heldP; return false;
         }
-        if (!ctx.orMode && ctx.targetG >= 0 && heldG >= 0 && heldG !== ctx.targetG){
+        if (ctx.requiredG >= 0 && heldG >= 0 && heldG !== ctx.requiredG){
           ctx.logReason = "blocked"; ctx.logReasonDetail = heldG; return false;
         }
         f = f < 10 ? f + 1 : 10;
-        var successNow = ctx.orMode
-          ? ((ctx.goalCount > 0 && unsatGoals < ctx.goalCount) ||
-             (heldP >= 0 && !!ctx.isSpecialTarget[heldP]) ||
-             (heldG >= 0 && !!ctx.isSpecialTarget[heldG]))
-          : (unsatGoals === 0 && specialsLeft === 0);
-        if (successNow){
-          var tail = 20 - used; // 達標後全謙遜收尾（AND 全部集齊、OR 任一達成）
+        if (isSuccessState(reqUnsatGroups, reqSpecialLeft, ctx.altGoalCount,
+                           altGroupSatCount, altSpecialHeldCount)){
+          var tail = 20 - used; // 達標後全謙遜收尾
           cur.kinah += tail * 100 * ctx.mult;
           cur.stig += tail;
           if (log) log.push({ type:"tail", count:tail,
                               kinah:tail * 100 * ctx.mult, stig:tail });
           ctx.logReason = "success";
           return true;
-        }
-        if (ctx.orMode && ctx.goalCount === 0 &&
-            (!ctx.targetPs.length || heldP >= 0) &&
-            (!ctx.targetGs.length || heldG >= 0)){
-          // OR 只剩權能／主神加護目標且全被非目標擋住，提早重開
-          ctx.logReason = "blocked";
-          ctx.logReasonDetail = heldP >= 0 ? heldP : heldG;
-          return false;
         }
       } else {
         var lostList = log ? [] : null, heldBefore = heldCount;
@@ -1184,13 +1330,17 @@ function runArtifact(ctx, cur){
             ctx.heldEntry[lost] = 0;
             if (lost === heldP) heldP = -1; // 權能失去後可再抽
             if (lost === heldG) heldG = -1; // 主神加護失去後可再抽
-            if (ctx.isSpecialTarget[lost]) specialsLeft++;
+            if (ctx.specialRole[lost] === 1) reqSpecialLeft++;
+            else if (ctx.specialRole[lost] === 2) altSpecialHeldCount--;
             if (ctx.entryGoal[lost] >= 0 || ctx.isSpecialTarget[lost]) heldTargetCount--;
             gi = ctx.entryGoal[lost];
             if (gi >= 0){
-              var wasSat2 = ctx.goalPlans[gi][ctx.goalMask[gi]].satisfied;
+              var gp2 = ctx.groupPlans[gi], maskBefore2 = ctx.goalMask[gi];
               ctx.goalMask[gi] &= ~ctx.entryBit[lost]; // 同組累計同步扣減
-              if (wasSat2 && !ctx.goalPlans[gi][ctx.goalMask[gi]].satisfied) unsatGoals++;
+              if (gp2.req && gp2.req[maskBefore2].satisfied &&
+                  !gp2.req[ctx.goalMask[gi]].satisfied) reqUnsatGroups++;
+              if (gp2.alt && gp2.alt[maskBefore2].satisfied &&
+                  !gp2.alt[ctx.goalMask[gi]].satisfied) altGroupSatCount--;
             }
           }
         }
@@ -1214,11 +1364,8 @@ function runArtifact(ctx, cur){
       return false;
     }
   }
-  var okFinal = ctx.orMode
-    ? ((ctx.goalCount > 0 && unsatGoals < ctx.goalCount) ||
-       (heldP >= 0 && !!ctx.isSpecialTarget[heldP]) ||
-       (heldG >= 0 && !!ctx.isSpecialTarget[heldG]))
-    : (unsatGoals === 0 && specialsLeft === 0);
+  var okFinal = isSuccessState(reqUnsatGroups, reqSpecialLeft, ctx.altGoalCount,
+                               altGroupSatCount, altSpecialHeldCount);
   ctx.logReason = okFinal ? "success" : "exhausted";
   return okFinal;
 }
@@ -1333,7 +1480,8 @@ var currentItem = "chalice";
 var selected = new Set();
 var running = false, cancelFlag = false, hasResults = false, hasReplay = false;
 var replayMethod = "real"; // 模擬過程點法：real = 實機點法（預設），auto = 期望值最低（現行自動）
-var goalMode = "and"; // 目標模式：and = 全部集齊（預設），or = 任一達成
+var selectedRoles = new Map(); // idx -> "req"（必備）/ "alt"（擇一）
+var defaultRole = "req"; // 新勾選目標的預設角色（快速設定會改這個預設）
 
 var $ = function(id){ return document.getElementById(id); };
 var itemsEl = $("items"), checklistEl = $("checklist"), msgEl = $("msg"),
@@ -1349,15 +1497,12 @@ var itemsEl = $("items"), checklistEl = $("checklist"), msgEl = $("msg"),
     replayForwhatEl = $("replay-forwhat"), replayOutcomeEl = $("replay-outcome"),
     replayScrollEl = $("replay-scroll"),
     modeAndBtn = $("mode-and"), modeOrBtn = $("mode-or"),
-    modeHintEl = $("mode-hint");
+    modeHintEl = $("mode-hint"), selectedRolesEl = $("selected-roles");
 
 function esc(s){
   return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
-function modeLabelOf(mode){
-  return mode === "or" ? "任一達成（OR）" : "全部集齊（AND）";
-}
-function goalJoin(mode){ return mode === "or" ? " 或 " : "、"; }
+
 
 // 器物圖：主神祈願模擬器 tiers 圖金色等級格裁切，內嵌確保單檔 HTML 也能顯示
 var ITEM_IMGS = {
@@ -1378,15 +1523,15 @@ function renderItems(){
     btn.addEventListener("click", function(){
       if (running || btn.dataset.item === currentItem) return;
       currentItem = btn.dataset.item;
-      selected.clear();
+      selected.clear(); selectedRoles.clear();
       msgEl.textContent = "";
       renderItems(); renderChecklist(); updateSummary(); markStale();
     });
   });
 }
 
-// 加分核心詞條（主神祈願模擬器評分表，PvE 輸出向）：勾選清單僅以左側金條提示，不顯示分數。
-// 以器物分開對應（同名詞條在不同器物評分不同）；指南針的貫穿、再生貫穿不列核心。
+// 加分核心詞條（主神祈願模擬器評分表，PvE 輸出向）：勾選清單僅以名稱黃字提示，不顯示分數。
+// 以器物分開對應（同名詞條在不同器物評分不同）；指南針的貫穿、再生貫穿、暴擊攻擊力不列核心（加成少）。
 // 名稱用估算器現有詞條名稱（權能「PVE 攻擊力 +1 級」即評分表「PVE攻擊力+1級」）。
 var CORE_SCORES = {
   chalice: {
@@ -1415,10 +1560,8 @@ var CORE_SCORES = {
     "暴擊傷害增幅 +2%":5,
     "暴擊傷害增幅 +1%":2,
     "死亡［崔妮爾］ +10":2,
-    "暴擊攻擊力 +30":2,
     "最大攻擊力 +30":2,
     "死亡［崔妮爾］ +5":1,
-    "暴擊攻擊力 +15":1,
     "最大攻擊力 +15":1
   }
 };
@@ -1455,32 +1598,41 @@ function renderChecklist(){
       '<span class="favor">' + seg.favor + '</span><span class="note">' + seg.note + '</span></div>' +
       '<div class="chips">' + chips + '</div></div>';
   }).join("");
+
   checklistEl.querySelectorAll("input[type=checkbox]").forEach(function(box){
     box.addEventListener("change", function(){
       var idx = +box.dataset.idx;
       var built2 = BUILT[currentItem];
       var entry = built2.entries[idx];
       if (box.checked){
-        // 同組不同數值可同時勾選疊加；AND 權能（PVE／PVP）與主神加護各只能勾一條，OR 可多勾任一達成
-        var conflict = null;
-        if (goalMode === "and" && (entry.seg === "P" || entry.seg === "G")){
-          selected.forEach(function(s){
-            if (built2.entries[s].seg === entry.seg) conflict = built2.entries[s];
-          });
-        }
-        if (conflict){
-          box.checked = false;
-          msgEl.textContent = (entry.seg === "P"
-            ? "權能每器物只能有 1 個（PVE／PVP 二選一）"
-            : "主神加護每器物只能有 1 個") +
-            "，「" + entry.name + "」與已選的「" + conflict.name +
-            "」不能同時持有，請先取消其中一條。";
-          return;
-        }
         selected.add(idx);
-        msgEl.textContent = "";
+        if (entry.seg === "P" || entry.seg === "G"){
+          var sameSeg = Array.from(selected).filter(function(sel){
+            return sel !== idx && built2.entries[sel].seg === entry.seg;
+          });
+          if (sameSeg.length){
+            // 同類只能持有 1 個：再勾同類代表任一取得即可，同類自動全設擇一
+            var hadReq = sameSeg.some(function(sel){
+              return selectedRoles.get(sel) !== "alt";
+            });
+            sameSeg.forEach(function(sel){ selectedRoles.set(sel, "alt"); });
+            selectedRoles.set(idx, "alt");
+            msgEl.textContent = (entry.seg === "P"
+              ? "權能每器物只能有 1 個（PVE／PVP 二選一）"
+              : "主神加護每器物只能有 1 個") +
+              "，已將勾選的同類都設為「擇一」（任一取得即可）" +
+              (hadReq ? "；如要必備其中一條，請先取消其他同類再切換為必備。" : "。");
+          } else {
+            selectedRoles.set(idx, defaultRole);
+            msgEl.textContent = "";
+          }
+        } else {
+          selectedRoles.set(idx, defaultRole);
+          msgEl.textContent = "";
+        }
       } else {
         selected.delete(idx);
+        selectedRoles.delete(idx);
         msgEl.textContent = "";
       }
       updateSummary(); markStale();
@@ -1493,52 +1645,65 @@ function priceValue(){
   return (isFinite(v) && v >= 0) ? v : NaN;
 }
 
+
 function playstyleText(){
-  if (selected.size === 0) return "勾選後會依累計門檻自動決定點法。";
+  if (selected.size === 0) return "勾選後會依必備／擇一與累計門檻自動決定點法。";
   var built = BUILT[currentItem];
-  var goals = computeGoals(built, Array.from(selected));
-  var maxLo = 0, hasA = false, hasB = false, aimLabel = "";
-  // 以各組瞄準組合（門檻湊得滿、需要爬到的寵愛段最低的組合）判斷點法；
-  // OR 只看最容易的目標（寵愛段最低、其次抽取次數最少）
-  var ctx = makeCtx(built, Array.from(selected), "smart", 0, "auto", goalMode);
-  if (goalMode === "or"){
-    var aimPeak = Infinity, aimDraws = Infinity;
-    for (var gi = 0; gi < ctx.goalCount; gi++){
-      var plan = ctx.goalPlans[gi][0];
+  var targets = Array.from(selected);
+  var goals = computeGoals(built, targets, selectedRoles);
+  var kind = deriveModeKind(targets, selectedRoles);
+  var ctx = makeCtx(built, targets, selectedRoles, "smart", 0, "auto");
+  var maxLo = 0, hasA = false, hasB = false, altAimLabel = "";
+  function notePlan(plan){
+    if (plan.planMaxLo > maxLo) maxLo = plan.planMaxLo;
+    plan.planEntries.forEach(function(e){
+      if (built.entries[e].lo === 0) hasA = true;
+      if (built.entries[e].lo === 3) hasB = true;
+    });
+  }
+  // 瞄準組合：全部必備組＋必備權能／主神加護，再加擇一中最容易的一個
+  for (var gi = 0; gi < ctx.goalCount; gi++){
+    if (ctx.groupPlans[gi].req) notePlan(ctx.groupPlans[gi].req[0]);
+  }
+  ctx.reqSpecials.forEach(function(t){
+    if (built.entries[t].lo > maxLo) maxLo = built.entries[t].lo;
+  });
+  if (ctx.altGoalCount > 0){
+    var aimPeak = Infinity, aimDraws = Infinity, aimGi = -1, aimSpecials = null;
+    for (var gj = 0; gj < ctx.goalCount; gj++){
+      var altPlans = ctx.groupPlans[gj].alt;
+      if (!altPlans) continue;
+      var plan = altPlans[0];
       if (plan.planMaxLo < aimPeak ||
           (plan.planMaxLo === aimPeak && plan.minDraws < aimDraws)){
         aimPeak = plan.planMaxLo; aimDraws = plan.minDraws;
-        maxLo = plan.planMaxLo; hasA = false; hasB = false;
-        plan.planEntries.forEach(function(e){
-          if (built.entries[e].lo === 0) hasA = true;
-          if (built.entries[e].lo === 3) hasB = true;
-        });
-        var g = goals.groups[gi];
-        aimLabel = g.groupName + " ≥ +" + fmtVal(g.threshold) + g.unit;
+        aimGi = gj; aimSpecials = null;
       }
     }
-    [["targetPs"], ["targetGs"]].forEach(function(pair){
-      var list = ctx[pair[0]];
-      if (!list.length) return;
+    [[1, ctx.requiredP], [2, ctx.requiredG]].forEach(function(pair){
+      var list = ctx.altSpecials.filter(function(t){ return ctx.excl[t] === pair[0]; });
+      if (!list.length || pair[1] >= 0) return;
       var peak = built.entries[list[0]].lo;
       if (peak < aimPeak || (peak === aimPeak && 1 < aimDraws)){
-        aimPeak = peak; aimDraws = 1;
-        maxLo = peak; hasA = false; hasB = false;
-        aimLabel = list.map(function(t){ return built.entries[t].name; }).join(" 或 ");
+        aimPeak = peak; aimDraws = 1; aimGi = -1; aimSpecials = list;
       }
     });
-  } else {
-    for (var gi2 = 0; gi2 < ctx.goalCount; gi2++){
-      var plan2 = ctx.goalPlans[gi2][0];
-      if (plan2.planMaxLo > maxLo) maxLo = plan2.planMaxLo;
-      plan2.planEntries.forEach(function(e){
-        if (built.entries[e].lo === 0) hasA = true;
-        if (built.entries[e].lo === 3) hasB = true;
-      });
+    if (aimGi >= 0){
+      var g = goals.groups[aimGi];
+      altAimLabel = g.groupName + " ≥ +" + fmtVal(g.altThreshold) + g.unit;
+      // 同組必備＋擇一同時瞄準時以兩門檻取高判斷點法
+      notePlan(ctx.groupPlans[aimGi].combined
+        ? ctx.groupPlans[aimGi].combined[0]
+        : ctx.groupPlans[aimGi].alt[0]);
+    } else if (aimSpecials){
+      altAimLabel = aimSpecials.map(function(t){
+        return built.entries[t].name;
+      }).join(" 或 ");
+      if (aimPeak > maxLo) maxLo = aimPeak;
+    } else {
+      return "目前組合無法成功：擇一目標與必備的同類權能／主神加護不能同時持有，" +
+        "請把同類都改為擇一，或取消其中一條。";
     }
-    goals.specials.forEach(function(t){
-      if (built.entries[t].lo > maxLo) maxLo = built.entries[t].lo;
-    });
   }
   var main;
   if (maxLo >= 7) main = "3 謙遜開局後連續殷切爬寵愛，爬到 <b>寵愛 7</b> 抽主神加護";
@@ -1550,32 +1715,98 @@ function playstyleText(){
   if (maxLo >= 5 && hasA) main = "先抽寵愛 0–2 的低階詞條，再" + main;
   else if (maxLo >= 6 && hasB) main += "，沿途在寵愛 3–5 先抽低階版（與 2 倍版累計湊滿門檻）";
   else if (maxLo === 5 && hasB) main += "，沿途在寵愛 3–5 抽一般詞條（爬過窗口抽到 2 倍版也算達標）";
-  if (goalMode === "or"){
-    return "點法（任一達成 OR）：瞄準最容易的「" + esc(aimLabel) + "」，" + main +
-      "；途中抽到其他勾選目標也算達標，任一達標後謙遜收尾保護，沉默就重爬" +
+  if (kind === "or"){
+    return "點法（全部擇一 OR）：瞄準最容易的「" + esc(altAimLabel) + "」，" + main +
+      "；途中抽到其他擇一目標也算達標，任一達標後謙遜收尾保護，沉默就重爬" +
       "（實機點法沉默直接重開），次數不足時依瞄準目標提早換新器物。";
   }
-  return "點法（全部集齊 AND）：" + main +
+  if (kind === "mixed"){
+    return "點法（混搭）：必備全瞄準，擇一瞄準最容易的「" + esc(altAimLabel) + "」，" + main +
+      "；途中其他擇一先達成也算，必備全達成且擇一至少一個後謙遜收尾保護。" +
+      "沉默就重爬（實機點法沉默直接重開），被非目標權能／主神加護擋住必備、" +
+      "擇一全被擋住或次數不足時提早換新器物。";
+  }
+  return "點法（全部必備 AND）：" + main +
     "；同組累計達門檻即可，高階版可替代低階版。沉默就重爬，抽到非目標權能／主神加護或次數不足時提早換新器物，全部達標後謙遜收尾保護。";
+}
+
+
+function toggleRole(idx){
+  if (running || !selected.has(idx)) return;
+  var built = BUILT[currentItem];
+  var entry = built.entries[idx];
+  var next = selectedRoles.get(idx) === "alt" ? "req" : "alt";
+  if (next === "req" && (entry.seg === "P" || entry.seg === "G")){
+    var other = Array.from(selected).filter(function(sel){
+      return sel !== idx && built.entries[sel].seg === entry.seg;
+    });
+    if (other.length){
+      msgEl.textContent = (entry.seg === "P"
+        ? "權能每器物只能有 1 個（PVE／PVP 二選一）"
+        : "主神加護每器物只能有 1 個") +
+        "，「" + entry.name + "」要設為必備，請先取消同類的「" +
+        built.entries[other[0]].name + "」" +
+        (other.length > 1 ? "等 " + other.length + " 條" : "") + "。";
+      return;
+    }
+  }
+  selectedRoles.set(idx, next);
+  msgEl.textContent = "";
+  updateSummary(); markStale();
 }
 
 function updateSummary(){
   var built = BUILT[currentItem];
-  modeAndBtn.setAttribute("aria-pressed", goalMode === "and");
-  modeOrBtn.setAttribute("aria-pressed", goalMode === "or");
+  var targets = Array.from(selected);
+  var kind = deriveModeKind(targets, selectedRoles);
+  var allReq = targets.length > 0 && kind === "and";
+  var allAlt = targets.length > 0 && kind === "or";
+  modeAndBtn.setAttribute("aria-pressed",
+    targets.length ? allReq : defaultRole === "req");
+  modeOrBtn.setAttribute("aria-pressed",
+    targets.length ? allAlt : defaultRole === "alt");
   modeAndBtn.disabled = running;
   modeOrBtn.disabled = running;
-  modeHintEl.textContent = goalMode === "or"
-    ? "OR：勾選的任一目標達成即算成功，自動點法瞄準最容易的目標；權能與主神加護可多勾，任一取得即可。"
-    : "AND：勾選的目標要在同一件全部集齊才算成功；權能與主神加護各只能勾一條。";
-  if (selected.size === 0){
+  modeHintEl.textContent =
+    targets.length === 0
+      ? "左右鍵是快速設定：左「全部必備」＝全部集齊（AND），右「全部擇一」＝任一達成（OR）；" +
+        "也可混搭，勾選後在下方已選目標把個別目標切換為必備／擇一（目前預設" +
+        (defaultRole === "alt" ? "擇一" : "必備") + "）。"
+      : kind === "mixed"
+        ? "混搭：必備目標全達成、且擇一目標至少達成一個才算成功" +
+          "（例如最大攻擊力必備＋暴傷／首領擇一）；自動點法瞄準全部必備＋最容易的擇一。" +
+          "下方可逐條切換必備／擇一。"
+        : kind === "or"
+          ? "全部擇一（OR）：任一目標達成即算成功，自動點法瞄準最容易的目標；" +
+            "下方可把個別目標改為必備混搭。"
+          : "全部必備（AND）：所有目標要在同一件全部集齊才算成功；" +
+            "下方可把個別目標改為擇一混搭。";
+  if (targets.length === 0){
     pickedEl.textContent = "尚未勾選詞條";
+    selectedRolesEl.innerHTML = "";
   } else {
-    var labels = goalLabels(built, Array.from(selected));
-    pickedEl.innerHTML = "目標（" + modeLabelOf(goalMode) + "・" +
-      (goalMode === "or" ? "任一組累計達門檻或任一權能／主神加護取得"
-                         : "同組累計達門檻") +
-      "）：<b>" + esc(labels.join(goalJoin(goalMode))) + "</b>";
+    pickedEl.innerHTML = "目標（" + modeKindLabel(kind) + "・" +
+      (kind === "mixed" ? "必備全達成＋擇一至少一個"
+       : kind === "or" ? "任一組累計達門檻或任一權能／主神加護取得"
+       : "同組累計達門檻") +
+      "）：<b>" + esc(goalText(built, targets, selectedRoles)) + "</b>";
+    selectedRolesEl.innerHTML =
+      '<p class="roles-hint">已選目標（點「必備／擇一」切換該目標）：</p>' +
+      '<div class="role-chips">' +
+      targets.slice().sort(function(a, b){ return a - b; }).map(function(idx){
+        var role = selectedRoles.get(idx) === "alt" ? "alt" : "req";
+        var name = built.entries[idx].name;
+        return '<span class="role-chip ' + role + '">' +
+          '<span class="role-name">' + esc(name) + '</span>' +
+          '<button type="button" class="role-btn" data-role-idx="' + idx + '"' +
+          (running ? " disabled" : "") +
+          ' aria-label="' + esc(name) + ' 目前' + (role === "alt" ? "擇一" : "必備") +
+          '，切換為' + (role === "alt" ? "必備" : "擇一") + '">' +
+          (role === "alt" ? "擇一" : "必備") + '</button></span>';
+      }).join("") + '</div>';
+    selectedRolesEl.querySelectorAll(".role-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){ toggleRole(+btn.dataset.roleIdx); });
+    });
   }
   playstyleEl.innerHTML = playstyleText();
   clearBtn.disabled = running || selected.size === 0;
@@ -1592,33 +1823,35 @@ function markStale(){
 }
 
 clearBtn.addEventListener("click", function(){
-  selected.clear();
+  selected.clear(); selectedRoles.clear();
   msgEl.textContent = "";
   renderChecklist(); updateSummary(); markStale();
 });
 priceEl.addEventListener("input", function(){ updateSummary(); markStale(); });
 
-function setGoalMode(mode){
-  if (running || goalMode === mode) return;
-  if (mode === "and"){
-    // OR 多勾的權能／主神加護在 AND 不可能同時持有：保留勾選，請先取消多餘的
+
+function setQuickRole(role){
+  if (running) return;
+  if (role === "req" && selected.size > 0){
+    // 同類權能／主神加護多勾時不可能全部必備（每器物各只能有 1 個）
     var built = BUILT[currentItem], countP = 0, countG = 0;
     selected.forEach(function(sel){
       if (built.entries[sel].seg === "P") countP++;
       if (built.entries[sel].seg === "G") countG++;
     });
     if (countP > 1 || countG > 1){
-      msgEl.textContent = "切換回全部集齊（AND）前，請先取消多餘的權能／主神加護：" +
-        "AND 每器物權能與主神加護各只能有 1 個，OR 才能多勾任一達成。";
+      msgEl.textContent = "全部必備前，請先取消多餘的權能／主神加護：" +
+        "每器物權能與主神加護各只能有 1 個，多勾同類只能設為擇一（任一取得即可）。";
       return;
     }
   }
-  goalMode = mode;
+  defaultRole = role;
+  selected.forEach(function(sel){ selectedRoles.set(sel, role); });
   msgEl.textContent = "";
   updateSummary(); markStale();
 }
-modeAndBtn.addEventListener("click", function(){ setGoalMode("and"); });
-modeOrBtn.addEventListener("click", function(){ setGoalMode("or"); });
+modeAndBtn.addEventListener("click", function(){ setQuickRole("req"); });
+modeOrBtn.addEventListener("click", function(){ setQuickRole("alt"); });
 
 function fmtYi(wan){
   var yi = wan / 10000;
@@ -1670,11 +1903,11 @@ function replayStepHtml(ctx, built, s){
   if (s.type === "tail"){
     return '<li class="tail"><span class="step-no">收尾</span><span class="step-body">' +
       (s.count > 0
-        ? (ctx.orMode ? '任一達成，已達標' : '全部達標') + '，剩餘 ' + s.count +
+        ? '已達標（必備全達成、擇一至少一個），剩餘 ' + s.count +
           ' 次全謙遜收尾保護（基納 ' + fmtMoney(s.kinah) +
           '・聖痕 ' + s.stig + '，計入成本）'
-        : (ctx.orMode ? '任一達成，已達標' : '全部達標') +
-          '，20 次剛好用完，無剩餘次數收尾') + '</span></li>';
+        : '已達標（必備全達成、擇一至少一個），20 次剛好用完，無剩餘次數收尾') +
+      '</span></li>';
   }
   var head = '<span class="step-no">第 ' + s.n + ' 次</span>';
   if (s.type === "humble"){
@@ -1696,16 +1929,21 @@ function replayStepHtml(ctx, built, s){
         '，池內無可抽加護（已持有或被排除）';
     } else {
       var e = built.entries[s.pick];
-      var blocks = (ctx.targetPs.length && ctx.excl[s.pick] === 1 &&
-                    !ctx.isSpecialTarget[s.pick]) ||
-                   (ctx.targetGs.length && ctx.excl[s.pick] === 2 &&
-                    !ctx.isSpecialTarget[s.pick]);
+      var blocksReq = (ctx.requiredP >= 0 && ctx.excl[s.pick] === 1 &&
+                       s.pick !== ctx.requiredP) ||
+                      (ctx.requiredG >= 0 && ctx.excl[s.pick] === 2 &&
+                       s.pick !== ctx.requiredG);
+      var blocksAlt = !blocksReq &&
+        ((ctx.targetPs.length && ctx.excl[s.pick] === 1 &&
+          !ctx.isSpecialTarget[s.pick]) ||
+         (ctx.targetGs.length && ctx.excl[s.pick] === 2 &&
+          !ctx.isSpecialTarget[s.pick]));
       result = '<span class="respond">回應</span>，寵愛 ' + s.favor + ' → ' + s.favorAfter +
         '，抽到 ' + (isTarget(s.pick)
           ? '<b class="target-name">' + esc(e.name) + '</b><span class="tag">目標</span>'
           : '<b>' + esc(e.name) + '</b>') +
-        (blocks ? '<span class="tag block">' +
-          (ctx.orMode ? '擋住該類目標' : '擋住目標') + '</span>' : '');
+        (blocksReq ? '<span class="tag block">擋住必備目標</span>'
+         : blocksAlt ? '<span class="tag block">擋住該類擇一目標</span>' : '');
     }
   } else {
     var lostHtml = s.lost.length
@@ -1725,13 +1963,16 @@ function replayStepHtml(ctx, built, s){
     '<span class="step-body"><span class="step-meta">' + meta + '</span>' + result + '</span></li>';
 }
 
+
 function runReplay(){
   if (running || selected.size === 0) return;
   var price = priceValue();
   if (isNaN(price)){ msgEl.textContent = "祈願香單價請填 0 以上的數字。"; return; }
   var built = BUILT[currentItem];
   var targets = Array.from(selected);
-  var ctx = makeCtx(built, targets, "smart", price, replayMethod, goalMode);
+  var roles = new Map(selectedRoles);
+  var kind = deriveModeKind(targets, roles);
+  var ctx = makeCtx(built, targets, roles, "smart", price, replayMethod);
   var artifacts = [], totals = { kinah:0, stig:0, inc:0 }, successAt = 0;
   for (var n = 1; n <= 25; n++){
     ctx.log = [];
@@ -1751,14 +1992,13 @@ function runReplay(){
   replayStaleEl.classList.remove("on");
   var isReal = replayMethod === "real";
   replayTitleEl.textContent = "一輪模擬過程・" + (isReal ? "實機點法" : "期望值最低（現行自動）") +
-    "・" + modeLabelOf(goalMode);
-  replayForwhatEl.innerHTML = "<b>" + esc(built.item.label) + "</b>・目標模式：<b>" +
-    modeLabelOf(goalMode) + "</b>・" +
-    esc(goalLabels(built, targets).join(goalJoin(goalMode))) +
+    "・" + modeKindLabel(kind);
+  replayForwhatEl.innerHTML = "<b>" + esc(built.item.label) + "</b>・" +
+    modeKindLabel(kind) + "・" +
+    esc(goalText(built, targets, roles)) +
     "（點法：<b>" + (isReal ? "實機點法" : "期望值最低（現行自動）") + "</b>；" +
     (isReal
-      ? "左 3 謙遜後右邊殷切爬寵愛，寵愛 ≥3 殷切沉默直接重開新件，" +
-        (goalMode === "or" ? "任一目標達標就謙遜到底收尾" : "目標全出齊謙遜到底收尾")
+      ? "左 3 謙遜後右邊殷切爬寵愛，寵愛 ≥3 殷切沉默直接重開新件，達標就謙遜到底收尾"
       : "沉默後在同一件左 3 重爬") +
     "。智慧用香，祈願香單價 " + price.toLocaleString("en-US") +
     " 萬基納；與估算同一引擎，逐件重播一輪。切換點法後按「再看一輪」用該點法重跑）";
@@ -1792,6 +2032,7 @@ function runReplay(){
   replayEl.classList.add("on");
   replayEl.scrollIntoView({ behavior:"smooth", block:"start" });
 }
+
 replayBtn.addEventListener("click", runReplay);
 replayAgainBtn.addEventListener("click", runReplay);
 function setReplayMethod(method){
@@ -1819,23 +2060,24 @@ runBtn.addEventListener("click", function(){
   if (isNaN(price)){ msgEl.textContent = "祈願香單價請填 0 以上的數字。"; return; }
   var built = BUILT[currentItem];
   var targets = Array.from(selected);
+  var roles = new Map(selectedRoles);
   var itemLabel = built.item.label;
-  var targetNames = goalLabels(built, targets);
-  var mode = goalMode;
+  var targetText = goalText(built, targets, roles);
+  var kind = deriveModeKind(targets, roles);
   cancelFlag = false;
   setRunning(true);
   staleEl.classList.remove("on");
   progressEl.classList.add("on");
   var startedAt = performance.now();
   var states = STRATEGIES.map(function(s){
-    return { strat:s, state:makeRunState(makeCtx(built, targets, s.key, price, "auto", mode)) };
+    return { strat:s, state:makeRunState(makeCtx(built, targets, roles, s.key, price, "auto")) };
   });
   // 點法比較：現行自動點法沿用智慧用香結果、「殷切最多 5 次」與 3 謙 1 殷相同共用結果，
   // 不可能達標的點法不模擬，其餘以智慧用香、較少成功樣本模擬
   var compare = METHODS.map(function(method){
     if (method.key === "auto") return { method:method, kind:"auto" };
     if (method.key === "cap5") return { method:method, kind:"reuse", reuseKey:"cycle3" };
-    var ctx = makeCtx(built, targets, "smart", price, method.key, mode);
+    var ctx = makeCtx(built, targets, roles, "smart", price, method.key);
     if (!methodFeasible(ctx)) return { method:method, kind:"infeasible" };
     return { method:method, kind:"sim",
              state:makeRunState(ctx, { minRounds:COMPARE_MIN_ROUNDS,
@@ -1883,7 +2125,7 @@ runBtn.addEventListener("click", function(){
     if (current.state.finished){
       orderPos++;
       if (orderPos >= tasks.length){
-        finish(states, compare, itemLabel, targetNames, price, mode);
+        finish(states, compare, itemLabel, targetText, price, kind);
         return;
       }
     }
@@ -1894,7 +2136,7 @@ runBtn.addEventListener("click", function(){
 
 cancelBtn.addEventListener("click", function(){ cancelFlag = true; });
 
-function finish(states, compare, itemLabel, targetNames, price, mode){
+function finish(states, compare, itemLabel, targetText, price, kind){
   setRunning(false);
   hasResults = true;
   var results = states.map(function(s){
@@ -1906,8 +2148,8 @@ function finish(states, compare, itemLabel, targetNames, price, mode){
   var best = valid.length
     ? valid.reduce(function(a, r){ return r.meanTotal < a.meanTotal ? r : a; }, valid[0])
     : null;
-  forwhatEl.innerHTML = "<b>" + esc(itemLabel) + "</b>・目標模式：<b>" +
-    modeLabelOf(mode) + "</b>・" + esc(targetNames.join(goalJoin(mode))) +
+  forwhatEl.innerHTML = "<b>" + esc(itemLabel) + "</b>・<b>" +
+    modeKindLabel(kind) + "</b>・" + esc(targetText) +
     "（祈願香單價 " + price.toLocaleString("en-US") +
     " 萬基納；每種策略模擬單輪至成功約 " + TARGET_SUCCESSES.toLocaleString("en-US") +
     " 輪，最少 " + MIN_ROUNDS.toLocaleString("en-US") + " 輪、最多 " +
@@ -1981,11 +2223,12 @@ function finish(states, compare, itemLabel, targetNames, price, mode){
   });
   compareEl.innerHTML =
     '<h3>點法比較</h3>' +
-    '<p class="note">目標模式：' + modeLabelOf(mode) +
-    (mode === "or" ? '，任一目標達標即成功，任一目標可達的點法才跑模擬' : '') +
+    '<p class="note">' + modeKindLabel(kind) + '：' + esc(targetText) +
+    (kind === "mixed" ? '，必備全可達且至少一個擇一可達的點法才跑模擬'
+     : kind === "or" ? '，任一擇一達標即成功，任一擇一可達的點法才跑模擬' : '') +
     '。全部以智慧用香模擬，期望總花費含祈願香折算（單價同上）；實機點法寵愛 ≥3 殷切沉默直接換新件，' +
     '現行自動點法沉默後同件重爬；固定循環不看目標窗口照表操課，' +
-    '達標後謙遜收尾、被非目標權能／主神加護擋住提早重開（OR 改瞄準其他目標）。比較點法模擬至成功約 ' +
+    '達標後謙遜收尾、被非目標權能／主神加護擋住必備（或擇一全被擋住）提早重開。比較點法模擬至成功約 ' +
     COMPARE_TARGET_SUCCESSES.toLocaleString("en-US") + ' 輪（最少 ' +
     COMPARE_MIN_ROUNDS.toLocaleString("en-US") + ' 輪、最多 ' +
     COMPARE_MAX_ROUNDS.toLocaleString("en-US") +
