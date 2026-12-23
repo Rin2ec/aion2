@@ -6,9 +6,6 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>主神祈願期望值估算</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   :root{
@@ -19,103 +16,152 @@
   html{ -webkit-text-size-adjust:100%; }
   body{
     margin:0; color:var(--text);
-    font-family:"Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-family:"Microsoft JhengHei","微軟正黑體",sans-serif;
     background:
       radial-gradient(900px 480px at 50% -120px, rgba(38,64,120,.55), transparent 65%),
       radial-gradient(700px 500px at 90% 30%, rgba(201,162,39,.07), transparent 60%),
       var(--bg);
     padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
-    line-height:1.55;
+    font-size:16px; line-height:1.65; letter-spacing:0;
+    font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;
   }
-  .wrap{ max-width:900px; margin:0 auto; padding:18px 16px 56px; }
+  /* 字級階層：標題 28–36 / 區塊標題 18 / 小標 17 / 內文 15–16 / 輔助 13–13.5 / 表格數字 15 */
+  button, input{ font-family:inherit; font-variant-numeric:tabular-nums; }
+  button{ text-align:center; line-height:1.4; }
+  .wrap{ max-width:900px; margin:0 auto; padding:22px 18px 60px; }
   a{ color:var(--gold-bright); }
   .topbar{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px; }
   .back{
     display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:8px 14px;
     border:1px solid var(--line); border-radius:999px; text-decoration:none; font-weight:700; font-size:14px;
+    line-height:1.4; letter-spacing:.02em; text-align:center; justify-content:center;
     background:rgba(13,22,40,.8);
   }
   .back:active{ background:var(--panel2); }
   h1{
-    font-family:"Noto Serif TC", serif; font-weight:900; font-size:clamp(24px,5.4vw,34px);
-    margin:2px 0 4px; letter-spacing:.02em; color:#fff;
+    font-weight:900; font-size:clamp(28px,5.6vw,36px); line-height:1.25;
+    margin:4px 0 8px; letter-spacing:.03em; color:#fff;
   }
   h1 .gold{ color:var(--gold-bright); }
-  .lede{ color:var(--muted); margin:0 0 18px; font-size:15px; }
+  .lede{ color:var(--muted); margin:0 0 20px; font-size:15px; line-height:1.7; }
   .panel{
     background:linear-gradient(180deg, var(--panel2), var(--panel));
-    border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px;
+    border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin-bottom:16px;
     box-shadow:0 10px 30px rgba(0,0,0,.35);
   }
-  .panel h2{ font-size:16px; margin:0 0 12px; font-weight:900; letter-spacing:.04em; }
+  .panel h2{ font-size:18px; line-height:1.4; margin:0 0 14px; font-weight:900; letter-spacing:.06em; }
   .panel h2 .step{
     display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px;
     border:1px solid var(--gold); color:var(--gold-bright); border-radius:50%;
-    font-size:13px; margin-right:8px; vertical-align:-4px;
+    font-size:13px; line-height:1; margin-right:8px; vertical-align:-4px; letter-spacing:0;
   }
   .items{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
   .item-btn{
     appearance:none; cursor:pointer; text-align:center; color:var(--text);
     background:rgba(7,13,26,.65); border:1px solid var(--line-soft); border-radius:14px;
-    padding:14px 6px 12px; min-height:64px; font-family:inherit;
+    padding:14px 6px; min-height:64px;
   }
-  .item-btn .name{ display:block; font-family:"Noto Serif TC",serif; font-weight:900; font-size:20px; }
-  .item-btn .sub{ display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+  .item-btn img{
+    display:block; width:88px; max-width:100%; height:auto; margin:0 auto 8px;
+    border-radius:10px; border:1px solid var(--line-soft); opacity:.72;
+  }
+  .item-btn[aria-pressed="true"] img{
+    border-color:var(--gold); opacity:1;
+    box-shadow:0 0 0 1px rgba(217,182,74,.45), 0 4px 14px rgba(201,162,39,.25);
+  }
+  .item-btn .name{ display:block; font-weight:900; font-size:20px; line-height:1.3; letter-spacing:.04em; }
+  .item-btn .sub{ display:block; color:var(--muted); font-size:13px; line-height:1.55; margin-top:4px; }
   .item-btn[aria-pressed="true"]{
     border-color:var(--gold); background:linear-gradient(180deg, rgba(201,162,39,.20), rgba(201,162,39,.06));
     box-shadow:inset 0 0 0 1px rgba(217,182,74,.35);
   }
   .item-btn[aria-pressed="true"] .name{ color:var(--gold-bright); }
   .item-btn:disabled{ opacity:.55; cursor:default; }
-  .price-row{ display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-top:14px; }
-  .price-row label{ font-weight:700; font-size:14px; }
-  .price-input{ display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:14px; }
+  .price-row{ display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-top:16px; }
+  .price-row label{ font-weight:700; font-size:15px; line-height:1.5; }
+  .price-input{ display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:15px; line-height:1.5; }
   .price-input input{
     width:110px; min-height:44px; padding:8px 10px; border-radius:10px; text-align:right;
-    background:#08101f; border:1px solid var(--line); color:#fff; font-size:17px; font-weight:700;
-    font-family:inherit;
+    background:#08101f; border:1px solid var(--line); color:#fff; font-size:18px; font-weight:700;
+    line-height:1.4; font-variant-numeric:tabular-nums;
   }
   .price-input input:focus{ outline:2px solid rgba(217,182,74,.6); outline-offset:1px; }
-  .hint{ color:var(--faint); font-size:13px; }
-  .group{ margin-bottom:16px; }
+  .hint{ color:var(--faint); font-size:13px; line-height:1.6; }
+  .group{ margin-bottom:18px; }
   .group:last-child{ margin-bottom:2px; }
-  .group-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin-bottom:8px; }
+  .group-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; margin-bottom:10px; }
   .group-head .favor{
-    font-weight:900; color:var(--gold-bright); font-size:14px; letter-spacing:.03em;
+    font-weight:900; color:var(--gold-bright); font-size:14px; line-height:1.5; letter-spacing:.03em;
     border:1px solid var(--line-soft); border-radius:999px; padding:2px 10px; background:rgba(201,162,39,.08);
   }
-  .group-head .note{ color:var(--faint); font-size:12.5px; }
+  .group-head .note{ color:var(--faint); font-size:13px; line-height:1.6; }
   .chips{ display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:8px; }
   .chip{
-    display:flex; align-items:center; gap:8px; min-height:48px; padding:9px 11px; cursor:pointer;
+    position:relative;
+    display:flex; align-items:center; gap:8px; min-height:50px; padding:10px 12px; cursor:pointer;
     border:1px solid var(--line-soft); border-radius:12px; background:rgba(7,13,26,.55);
-    font-size:14px; font-weight:500; user-select:none; -webkit-user-select:none;
+    font-size:15px; line-height:1.45; font-weight:500; user-select:none; -webkit-user-select:none;
   }
   .chip input{ width:19px; height:19px; flex:0 0 auto; accent-color:#c9a227; margin:0; }
+  /* 已勾選（不論核心與否）：唯一的整圈亮金框＋明顯金底＋打勾標示 */
   .chip:has(input:checked){
-    border-color:var(--gold); background:linear-gradient(180deg, rgba(201,162,39,.22), rgba(201,162,39,.07));
-    color:#fff; font-weight:700;
+    border:2px solid var(--gold-bright);
+    background:linear-gradient(180deg, rgba(201,162,39,.36), rgba(201,162,39,.16));
+    box-shadow:inset 0 0 0 1px rgba(240,212,122,.55), 0 2px 10px rgba(201,162,39,.22);
+    color:#fff; font-weight:700; padding:9px 31px 9px 11px;
+  }
+  .chip:has(input:checked)::before{
+    content:"\2713"; position:absolute; top:50%; right:7px; transform:translateY(-50%);
+    width:17px; height:17px; border-radius:50%; text-align:center;
+    font-size:12px; line-height:17px; font-weight:900; color:#231a02;
+    background:linear-gradient(180deg,#f0d47a,#c9a227);
   }
   .chip:has(input:disabled){ opacity:.55; cursor:default; }
-  .msg{ min-height:24px; color:var(--red); font-size:14px; font-weight:700; margin-top:10px; }
+  .chip .chip-name{ flex:1 1 auto; min-width:0; overflow-wrap:break-word; }
+  /* 加分核心詞條（未勾選）：只用左側金條提示，無整圈金框、無金底 */
+  .chip.core{
+    border-left:4px solid var(--gold);
+    padding-left:9px;
+  }
+  .chip.core .chip-name{ color:#f3e3ae; }
+  /* 核心且已勾選：整圈亮金框＋金底＋打勾，左金條保留 */
+  .chip.core:has(input:checked){
+    border:2px solid var(--gold-bright);
+    border-left:5px solid var(--gold-bright);
+    background:linear-gradient(180deg, rgba(201,162,39,.36), rgba(201,162,39,.16));
+    box-shadow:inset 0 0 0 1px rgba(240,212,122,.55), 0 2px 10px rgba(201,162,39,.22);
+    color:#fff; font-weight:700; padding:9px 31px 9px 8px;
+  }
+  .chip.core:has(input:checked) .chip-name{ color:#fff; }
+  .core-legend{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    color:var(--muted); font-size:13.5px; line-height:1.6; margin:0 0 14px;
+  }
+  .core-legend .legend-box{
+    flex:0 0 auto; width:24px; height:16px; border-radius:5px;
+    border:1px solid var(--line-soft); border-left:4px solid var(--gold);
+    background:rgba(7,13,26,.55);
+  }
+  .core-legend b{ color:var(--gold-bright); }
+  .msg{ min-height:24px; color:var(--red); font-size:14px; line-height:1.6; font-weight:700; margin-top:10px; }
   .summary{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between; }
-  .summary .picked{ font-size:14px; color:var(--muted); }
+  .summary .picked{ font-size:15px; line-height:1.6; color:var(--muted); }
   .summary .picked b{ color:var(--gold-bright); }
   .clear-btn{
     appearance:none; cursor:pointer; min-height:40px; padding:8px 14px; border-radius:999px;
     background:transparent; border:1px solid var(--line-soft); color:var(--muted);
-    font-family:inherit; font-size:14px; font-weight:700;
+    font-size:14px; font-weight:700;
   }
   .clear-btn:disabled{ opacity:.45; cursor:default; }
   .playstyle{
-    margin-top:12px; padding:11px 13px; border-radius:12px; font-size:14px; color:#cfd8ec;
+    margin-top:12px; padding:12px 14px; border-radius:12px; font-size:15px; line-height:1.65; color:#cfd8ec;
     background:rgba(7,13,26,.6); border:1px dashed var(--line-soft);
   }
   .playstyle b{ color:var(--gold-bright); }
   .run-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:16px; }
   .run-btn{
     appearance:none; cursor:pointer; flex:1 1 220px; min-height:54px; border-radius:14px;
-    border:1px solid #e6c65c; font-family:inherit; font-size:18px; font-weight:900; letter-spacing:.06em;
+    border:1px solid #e6c65c; font-size:18px; font-weight:700; letter-spacing:.08em;
     color:#231a02; background:linear-gradient(180deg,#f0d47a,#c9a227);
     box-shadow:0 6px 18px rgba(201,162,39,.28);
   }
@@ -123,71 +169,72 @@
   .cancel-btn{
     appearance:none; cursor:pointer; min-height:54px; padding:0 22px; border-radius:14px;
     border:1px solid rgba(255,157,138,.6); background:rgba(80,26,18,.35); color:var(--red);
-    font-family:inherit; font-size:16px; font-weight:900;
+    font-size:16px; font-weight:700; letter-spacing:.04em;
   }
   .progress{ display:none; margin-top:14px; }
   .progress.on{ display:block; }
   .bar{ height:12px; border-radius:999px; background:#08101f; border:1px solid var(--line-soft); overflow:hidden; }
   .bar i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#c9a227,#f0d47a); transition:width .15s linear; }
-  .progress .status{ color:var(--muted); font-size:13.5px; margin-top:7px; font-variant-numeric:tabular-nums; }
+  .progress .status{ color:var(--muted); font-size:13.5px; line-height:1.6; margin-top:8px; font-variant-numeric:tabular-nums; }
   .results{ display:none; }
   .results.on{ display:block; }
-  .results .for-what{ color:var(--muted); font-size:14px; margin:-4px 0 12px; }
+  .results .for-what{ color:var(--muted); font-size:14.5px; line-height:1.65; margin:-4px 0 14px; }
   .results .for-what b{ color:var(--text); }
-  .stale{ display:none; color:var(--red); font-weight:700; font-size:14px; margin-bottom:10px; }
+  .stale{ display:none; color:var(--red); font-weight:700; font-size:14px; line-height:1.6; margin-bottom:12px; }
   .stale.on{ display:block; }
   .cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
   .card{
-    border:1px solid var(--line-soft); border-radius:14px; padding:14px;
+    border:1px solid var(--line-soft); border-radius:14px; padding:16px;
     background:rgba(7,13,26,.6); position:relative;
   }
   .card.best{ border-color:var(--gold); background:linear-gradient(180deg, rgba(201,162,39,.16), rgba(7,13,26,.6)); }
-  .card .strat{ font-weight:900; font-size:16px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card .strat{ font-weight:900; font-size:17px; line-height:1.4; letter-spacing:.03em; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .badge{
-    font-size:12px; font-weight:900; color:#231a02; background:linear-gradient(180deg,#f0d47a,#c9a227);
+    font-size:12px; line-height:1.5; font-weight:900; color:#231a02; background:linear-gradient(180deg,#f0d47a,#c9a227);
     border-radius:999px; padding:2px 9px; letter-spacing:.05em;
   }
-  .card .total{ margin:10px 0 2px; font-variant-numeric:tabular-nums; }
-  .card .total .num{ font-size:32px; font-weight:900; color:#fff; line-height:1.1; }
+  .card .total{ margin:12px 0 2px; font-variant-numeric:tabular-nums; }
+  .card .total .num{ font-size:34px; font-weight:900; color:#fff; line-height:1.15; letter-spacing:0; }
   .card.best .total .num{ color:var(--gold-bright); }
-  .card .total .unit{ color:var(--muted); font-weight:700; margin-left:4px; }
-  .card .total-label{ color:var(--faint); font-size:12.5px; }
-  .card .diff{ color:var(--muted); font-size:13px; margin-top:4px; }
-  .card .err{ color:var(--faint); font-size:12.5px; margin-top:3px; font-variant-numeric:tabular-nums; }
-  .rows{ margin-top:12px; border-top:1px solid var(--line-soft); }
-  .rows div{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid rgba(201,162,39,.08); font-size:14px; }
+  .card .total .unit{ color:var(--muted); font-size:15px; font-weight:700; margin-left:4px; }
+  .card .total-label{ color:var(--faint); font-size:13px; line-height:1.55; }
+  .card .diff{ color:var(--muted); font-size:13.5px; line-height:1.6; margin-top:5px; font-variant-numeric:tabular-nums; }
+  .card .err{ color:var(--faint); font-size:13px; line-height:1.6; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .rows{ margin-top:14px; border-top:1px solid var(--line-soft); }
+  .rows div{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid rgba(201,162,39,.08); font-size:14.5px; line-height:1.55; }
   .rows dt{ color:var(--muted); }
   .rows dd{ margin:0; font-weight:700; font-variant-numeric:tabular-nums; text-align:right; }
-  .card .luck{ margin-top:11px; font-size:13.5px; color:#cfd8ec; background:rgba(7,13,26,.55); border-radius:10px; padding:9px 11px; }
+  .card .luck{ margin-top:12px; font-size:14px; line-height:1.65; color:#cfd8ec; background:rgba(7,13,26,.55); border-radius:10px; padding:10px 12px; }
   .card .luck b{ color:var(--gold-bright); font-variant-numeric:tabular-nums; }
-  .compare{ margin-top:20px; }
-  .compare h3{ font-size:16px; margin:0 0 6px; font-weight:900; letter-spacing:.04em; }
-  .compare .note{ color:var(--muted); font-size:13px; margin:0 0 10px; }
+  .compare{ margin-top:22px; }
+  .compare h3{ font-size:17px; line-height:1.4; margin:0 0 8px; font-weight:900; letter-spacing:.05em; }
+  .compare .note{ color:var(--muted); font-size:13.5px; line-height:1.65; margin:0 0 12px; }
   .compare-table{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
   .compare-table th, .compare-table td{
-    padding:10px 8px; border-bottom:1px solid var(--line-soft);
-    text-align:right; vertical-align:top; font-size:14.5px;
+    padding:11px 8px; border-bottom:1px solid var(--line-soft);
+    text-align:right; vertical-align:top; font-size:15px; line-height:1.55;
   }
-  .compare-table th{ color:var(--muted); font-size:13px; font-weight:700; white-space:nowrap; }
+  .compare-table th{ color:var(--muted); font-size:13px; line-height:1.5; letter-spacing:.03em; font-weight:700; white-space:nowrap; }
   .compare-table th:first-child, .compare-table td:first-child{ text-align:left; }
   .compare-table td.num{ white-space:nowrap; font-weight:700; }
   .compare-table td.cost{ color:#fff; font-weight:900; white-space:nowrap; }
   .compare-table tr.best td{ background:rgba(201,162,39,.10); }
   .compare-table tr.best td.cost{ color:var(--gold-bright); }
   .compare-table tr.dead td{ color:var(--faint); }
-  .compare-table .mname{ font-weight:900; color:var(--text); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .compare-table .mname{ font-size:15px; line-height:1.45; font-weight:900; color:var(--text); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .compare-table tr.dead .mname{ color:var(--muted); }
-  .compare-table .mdesc{ display:block; color:var(--faint); font-size:12.5px; margin-top:2px; }
+  .compare-table .mdesc{ display:block; color:var(--faint); font-size:13px; line-height:1.6; margin-top:3px; }
   .compare-table .impossible{ color:var(--red); font-weight:900; white-space:nowrap; }
-  .rules{ color:var(--muted); font-size:14px; }
+  .rules{ color:var(--muted); font-size:14.5px; line-height:1.75; }
   .rules h2{ color:var(--text); }
-  .rules ul{ margin:0; padding-left:20px; }
-  .rules li{ margin:6px 0; }
+  .rules ul{ margin:0; padding-left:22px; }
+  .rules li{ margin:0 0 10px; }
+  .rules li:last-child{ margin-bottom:0; }
   .rules b{ color:#cfd8ec; }
   .replay-btn{
     appearance:none; cursor:pointer; flex:1 1 220px; min-height:54px; border-radius:14px;
-    border:1px solid var(--gold); font-family:inherit; font-size:17px; font-weight:900;
-    letter-spacing:.04em; color:var(--gold-bright);
+    border:1px solid var(--gold); font-size:17px; font-weight:700;
+    letter-spacing:.05em; color:var(--gold-bright);
     background:linear-gradient(180deg, rgba(201,162,39,.16), rgba(201,162,39,.05));
   }
   .replay-btn:disabled{ opacity:.45; cursor:default; }
@@ -198,76 +245,93 @@
   .again-btn{
     appearance:none; cursor:pointer; min-height:40px; padding:8px 16px; border-radius:999px;
     background:rgba(201,162,39,.10); border:1px solid var(--gold); color:var(--gold-bright);
-    font-family:inherit; font-size:14px; font-weight:900;
+    font-size:14px; font-weight:700; letter-spacing:.03em;
   }
   .again-btn:disabled{ opacity:.45; cursor:default; }
-  .replay-method{
+  .replay-method, .mode-toggle{
     display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; padding:5px;
     border:1px solid var(--line-soft); border-radius:999px; background:rgba(7,13,26,.6);
     width:fit-content; max-width:100%;
   }
-  .replay-method button{
+  .replay-method button, .mode-toggle button{
     appearance:none; cursor:pointer; min-height:40px; padding:8px 16px; border-radius:999px;
     border:1px solid transparent; background:transparent; color:var(--muted);
-    font-family:inherit; font-size:14px; font-weight:900;
+    font-size:14px; font-weight:700; letter-spacing:.02em;
   }
-  .replay-method button[aria-pressed="true"]{
+  .replay-method button[aria-pressed="true"], .mode-toggle button[aria-pressed="true"]{
     color:#231a02; border-color:#e6c65c;
     background:linear-gradient(180deg,#f0d47a,#c9a227);
   }
-  .replay-method button:disabled{ opacity:.45; cursor:default; }
+  .replay-method button:disabled, .mode-toggle button:disabled{ opacity:.45; cursor:default; }
+  .mode-toggle{ margin:0 0 8px; }
+  .mode-hint{ color:var(--muted); font-size:13.5px; line-height:1.65; margin:0 0 14px; }
   @media (max-width:640px){
-    .replay-method{ width:100%; border-radius:14px; }
-    .replay-method button{ flex:1 1 0; padding:8px 6px; }
+    .replay-method, .mode-toggle{ width:100%; border-radius:14px; }
+    .replay-method button, .mode-toggle button{ flex:1 1 0; padding:8px 6px; }
   }
-  .replay .for-what{ color:var(--muted); font-size:14px; margin:10px 0 4px; }
+  .replay .for-what{ color:var(--muted); font-size:14.5px; line-height:1.65; margin:12px 0 6px; }
   .replay .for-what b{ color:var(--text); }
-  .replay-outcome{ font-size:16px; font-weight:900; color:var(--gold-bright); margin:2px 0 12px; font-variant-numeric:tabular-nums; }
+  .replay-outcome{ font-size:17px; line-height:1.45; letter-spacing:.02em; font-weight:900; color:var(--gold-bright); margin:4px 0 14px; font-variant-numeric:tabular-nums; }
   .replay-scroll{
     max-height:min(72vh, 680px); overflow-y:auto; -webkit-overflow-scrolling:touch;
-    border:1px solid var(--line-soft); border-radius:12px; padding:2px 14px;
+    border:1px solid var(--line-soft); border-radius:12px; padding:4px 16px;
     background:rgba(7,13,26,.45);
   }
-  .replay-item{ padding:12px 0; border-bottom:1px solid var(--line-soft); }
+  .replay-item{ padding:14px 0; border-bottom:1px solid var(--line-soft); }
   .replay-item h3{
     display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center;
-    font-size:15px; margin:0 0 6px; font-weight:900;
+    font-size:16px; line-height:1.45; letter-spacing:.03em; margin:0 0 8px; font-weight:900;
   }
   .replay-item .cost{
-    margin-left:auto; color:var(--faint); font-size:12.5px; font-weight:500;
+    margin-left:auto; color:var(--faint); font-size:13px; line-height:1.6; font-weight:400; letter-spacing:0;
     font-variant-numeric:tabular-nums;
   }
-  .reason{ font-size:12.5px; font-weight:900; border-radius:999px; padding:2px 9px; border:1px solid var(--line-soft); color:var(--muted); }
+  .reason{ font-size:12.5px; line-height:1.5; font-weight:700; letter-spacing:.02em; border-radius:999px; padding:3px 9px; border:1px solid var(--line-soft); color:var(--muted); }
   .reason.ok{ color:var(--green); border-color:rgba(143,227,176,.5); background:rgba(143,227,176,.08); }
   .reason.bad{ color:var(--red); border-color:rgba(255,157,138,.5); background:rgba(255,157,138,.07); }
   .replay-steps{ list-style:none; margin:0; padding:0; }
-  .replay-steps li{ padding:5px 0; border-bottom:1px dashed rgba(201,162,39,.07); font-size:14px; }
+  .replay-steps li{
+    display:grid; grid-template-columns:64px 40px minmax(0,1fr); column-gap:10px;
+    align-items:baseline; padding:7px 0;
+    border-bottom:1px dashed rgba(201,162,39,.07); font-size:14.5px; line-height:1.65;
+  }
+  .replay-steps li.plain{ display:block; }
+  .replay-steps li.tail .step-body{ grid-column:2 / -1; }
+  .step-body{ min-width:0; overflow-wrap:break-word; }
   .replay-steps li:last-child{ border-bottom:none; }
   .replay-steps li.tail{ color:#cfd8ec; }
-  .step-no{ display:inline-block; min-width:48px; color:var(--faint); font-variant-numeric:tabular-nums; }
-  .step-type{ display:inline-block; min-width:38px; font-weight:900; }
+  .step-no{ color:var(--faint); font-size:13.5px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .step-type{ font-weight:900; text-align:center; white-space:nowrap; letter-spacing:.04em; }
   .step-type.humble{ color:var(--green); }
   .step-type.earnest{ color:var(--gold-bright); }
-  .step-meta{ color:var(--muted); font-variant-numeric:tabular-nums; margin-right:8px; }
-  .respond{ color:var(--green); font-weight:900; }
-  .silence{ color:var(--red); font-weight:900; }
+  .step-meta{ color:var(--muted); font-variant-numeric:tabular-nums; margin-right:6px; }
+  .respond{ color:var(--green); font-weight:900; white-space:nowrap; }
+  .silence{ color:var(--red); font-weight:900; white-space:nowrap; }
   .target-name{ color:var(--gold-bright); font-weight:900; }
   .tag{
-    display:inline-block; margin-left:6px; font-size:11.5px; font-weight:900; letter-spacing:.04em;
-    color:var(--gold-bright); border:1px solid rgba(217,182,74,.55); border-radius:999px; padding:0 7px;
+    display:inline-block; margin-left:6px; font-size:12px; line-height:1.5; font-weight:700; letter-spacing:.04em;
+    color:var(--gold-bright); border:1px solid rgba(217,182,74,.55); border-radius:999px; padding:1px 7px;
     vertical-align:1px;
   }
   .tag.block{ color:var(--red); border-color:rgba(255,157,138,.55); }
-  .replay-summary{ padding:14px 0 16px; }
-  .replay-summary h3{ font-size:16px; margin:0 0 4px; font-weight:900; letter-spacing:.04em; }
+  .replay-summary{ padding:16px 0 18px; }
+  .replay-summary h3{ font-size:17px; line-height:1.4; margin:0 0 6px; font-weight:900; letter-spacing:.05em; }
   .replay-summary .rows{ margin-top:6px; }
-  .replay-summary .hint{ margin:10px 0 0; }
+  .replay-summary .hint{ margin:12px 0 0; }
   @media (max-width:640px){
-    .wrap{ padding:14px 12px 48px; }
-    .panel{ padding:14px 12px; }
+    .wrap{ padding:16px 12px 52px; }
+    .panel{ padding:16px 14px; }
+    .panel h2{ font-size:17px; }
     .cards{ grid-template-columns:1fr; }
     .item-btn .name{ font-size:18px; }
-    .card .total .num{ font-size:30px; }
+    .item-btn .sub{ font-size:12.5px; }
+    .item-btn img{ width:64px; }
+    .chip{ font-size:14.5px; }
+    .card .total .num{ font-size:32px; }
+    .replay-scroll{ padding:2px 12px; }
+    .replay-steps li{ grid-template-columns:56px 36px minmax(0,1fr); column-gap:8px; font-size:14px; }
+    .step-no{ font-size:13px; }
+    .replay-item .cost{ flex-basis:100%; margin-left:0; }
     .compare-table, .compare-table tbody, .compare-table tr, .compare-table td{ display:block; width:100%; }
     .compare-table thead{ display:none; }
     .compare-table tr{
@@ -277,9 +341,9 @@
     .compare-table tr.best{ border-color:var(--gold); }
     .compare-table td{
       display:flex; justify-content:space-between; align-items:baseline; gap:14px;
-      padding:5px 0; border-bottom:none; text-align:right;
+      padding:6px 0; border-bottom:none; text-align:right; font-size:14.5px;
     }
-    .compare-table td::before{ content:attr(data-label); color:var(--muted); font-size:13px; font-weight:700; text-align:left; }
+    .compare-table td::before{ content:attr(data-label); color:var(--muted); font-size:13px; line-height:1.55; font-weight:700; text-align:left; }
     .compare-table td:first-child{ display:block; padding-bottom:7px; }
     .compare-table td:first-child::before{ content:none; }
   }
@@ -295,7 +359,7 @@
   </div>
 
   <h1>主神祈願<span class="gold">期望值估算</span></h1>
-  <p class="lede">勾選想要的加護效果，估算在同一個器物 20 次內同組累計達門檻（高階版可替代低階版），期望要燒多少基納。</p>
+  <p class="lede">勾選想要的加護效果，可選全部集齊（AND）或任一達成（OR），估算在同一個器物 20 次內同組累計達門檻（高階版可替代低階版），期望要燒多少基納。</p>
 
   <section class="panel" aria-labelledby="h-item">
     <h2 id="h-item"><span class="step">1</span>選器物</h2>
@@ -309,13 +373,19 @@
 
   <section class="panel" aria-labelledby="h-pick">
     <h2 id="h-pick"><span class="step">2</span>勾選想要的加護（可多選）</h2>
+    <div class="mode-toggle" role="group" aria-label="目標模式">
+      <button type="button" id="mode-and" aria-pressed="true">全部集齊（AND）</button>
+      <button type="button" id="mode-or" aria-pressed="false">任一達成（OR）</button>
+    </div>
+    <p class="mode-hint" id="mode-hint"></p>
+    <p class="core-legend"><span class="legend-box" aria-hidden="true"></span><span><b>左側金條</b>＝加分核心詞條；整圈亮金框＋✓＝已勾選</span></p>
     <div id="checklist"></div>
     <p class="msg" id="msg" aria-live="polite"></p>
     <div class="summary">
       <span class="picked" id="picked">尚未勾選詞條</span>
       <button class="clear-btn" id="clear" type="button" disabled>清除勾選</button>
     </div>
-    <div class="playstyle" id="playstyle">勾選後會依累計門檻自動決定打法。</div>
+    <div class="playstyle" id="playstyle">勾選後會依累計門檻自動決定點法。</div>
     <div class="run-row">
       <button class="run-btn" id="run" type="button" disabled>開始估算</button>
       <button class="replay-btn" id="replay-btn" type="button" disabled>看一輪模擬過程</button>
@@ -329,7 +399,7 @@
 
   <section class="panel results" id="results" aria-labelledby="h-results">
     <h2 id="h-results">估算結果</h2>
-    <p class="stale" id="stale">勾選或單價已變更，下面是上一次的結果，請重新估算。</p>
+    <p class="stale" id="stale">勾選、目標模式或單價已變更，下面是上一次的結果，請重新估算。</p>
     <p class="for-what" id="forwhat"></p>
     <div class="cards" id="cards"></div>
     <div class="compare" id="compare"></div>
@@ -340,11 +410,11 @@
       <h2 id="h-replay">一輪模擬過程・實機點法</h2>
       <button class="again-btn" id="replay-again" type="button">再看一輪</button>
     </div>
-    <div class="replay-method" role="group" aria-label="模擬過程打法">
+    <div class="replay-method" role="group" aria-label="模擬過程點法">
       <button type="button" id="replay-method-real" aria-pressed="true">實機點法</button>
       <button type="button" id="replay-method-auto" aria-pressed="false">期望值最低（現行自動）</button>
     </div>
-    <p class="stale" id="replay-stale">勾選或單價已變更，下面是上一輪的過程，請按「看一輪模擬過程」重新跑一輪。</p>
+    <p class="stale" id="replay-stale">勾選、目標模式或單價已變更，下面是上一輪的過程，請按「看一輪模擬過程」重新跑一輪。</p>
     <p class="for-what" id="replay-forwhat"></p>
     <p class="replay-outcome" id="replay-outcome"></p>
     <div class="replay-scroll" id="replay-scroll" tabindex="0" aria-label="模擬過程（可捲動）"></div>
@@ -353,12 +423,12 @@
   <section class="panel rules" aria-labelledby="h-rules">
     <h2 id="h-rules">估算方式</h2>
     <ul>
-      <li><b>成功定義（高階版可替代低階版）：</b>勾選是「至少有這些效果」。同組詞條把勾選的數值加總成累計門檻，持有的同組詞條數值累計達門檻就算達標：只勾完美 +1%＝完美累計 ≥ +1%，抽到完美 +2% 直接達標；同時勾完美 +1% 與 +2%＝累計 ≥ +3%，要湊滿 +3% 才算。所有組都達門檻、且勾選的權能／主神加護有持有，才算成功，必須在同一個器物的 20 次祈願內同時成立；沒達標就換新器物重刷。同一條相同數值的加護不會重複出現，但同組不同數值可以同時持有、數值疊加（例如最大攻擊力 +15 再 +30＝+45）；沉默失去加護時累計同步扣減。權能與主神加護維持精確判定：權能每器物只能有 1 個（PVE／PVP 二選一）、主神加護每器物也只能有 1 個，勾選時會擋下不可能同時持有的組合，抽到非目標的權能／主神加護擋住目標時該輪提早重開。</li>
-      <li><b>打法自動決定：</b>依累計門檻判斷打法：門檻在寵愛 3–4 池湊得滿的（例如完美 ≥ +1%）是一般詞條打法，3 謙遜疊滿 +45 加成 → 1 殷切循環；門檻要爬到寵愛 6 抽 2 倍版才湊得滿的（例如完美 ≥ +3%）、權能（寵愛 5）、主神加護（寵愛 7），3 謙遜開局後連續殷切爬寵愛。爬寵愛必經高階版池子時（拚主神加護、2 倍門檻等）抽到高階版同樣計入累計，不會因為低階版窗口被爬過就降寵愛；若高階版要專程爬到更高寵愛才抽得到（例如拚權能時完美 +2% 在寵愛 6），寵愛 6 以上回應率低、沉默掉 2–3 個加護，實測比謙遜循環回寵愛 3–5 重抽更貴，打法會選擇循環重爬，剩餘次數不足循環時才直接在高寵愛拚高階版。沒有替代、必須回低階池補時（例如完美 ≥ +3% 補 +1%）同樣謙遜降回來。抽到非目標的權能／主神加護擋住目標、或剩餘次數不足以湊滿門檻時，提早換新器物省錢；全部達標後剩餘次數全謙遜收尾保護。</li>
-      <li><b>祈願香三種策略一起比：</b>全用香、不用香、智慧用香（寵愛 5 以上必用；瞄準詞條或可替代的高階版已在當前寵愛池內時用；剩餘次數 ≤5 且未達標時用；爬寵愛初期不用）。期望總花費最低的標示為最便宜，並附中位數與 90% 分位（運氣差時大約要準備的量）。</li>
-      <li><b>打法比較：</b>結果下方另列 10 種打法，全部以智慧用香模擬、期望總花費含祈願香折算，依期望由低到高排序，最便宜標「推薦」並顯示與最貴打法相比省幾 %。其中「實機點法（左3右3・沉默重開）」左 3 謙遜堆寵愛與加成後右邊殷切爬寵愛（普通詞條維持 3 謙 1 殷循環），爬寵愛途中殷切沉默（寵愛 ≥3 時殷切失敗）直接換新件、不在同一件重爬，目標全出齊就謙遜到底收尾；現行自動打法維持不變，沉默後在同一件重爬。固定循環打法不看目標窗口、照表操課，但全部達標後全謙遜收尾保護、抽到非目標權能／主神加護擋住目標時提早重開，與現行打法一致；止損打法在第 4／6／8 次祈願後檢查，祝福少於 2 項立即重開。某打法在勾選目標下不可能達標時（例如 3 謙 1 殷的殷切都在寵愛 3，永遠抽不到權能）直接顯示「無法達標」、不跑模擬。3 謙 1 殷在 20 次內恰好殷切 5 次，與「殷切最多 5 次」版完全相同，兩列共用同一份模擬結果；現行自動打法沿用上方智慧用香卡片的結果。</li>
+      <li><b>成功定義（高階版可替代低階版）：</b>勾選是「至少有這些效果」。同組詞條把勾選的數值加總成累計門檻，持有的同組詞條數值累計達門檻就算達標：只勾完美 +1%＝完美累計 ≥ +1%，抽到完美 +2% 直接達標；同時勾完美 +1% 與 +2%＝累計 ≥ +3%，要湊滿 +3% 才算。寵愛 0–2 低階版不提供勾選（寵愛爬過就抽不到，正常不會勾這階段）；模擬中仍照官方池抽取，抽到同組低階版一樣計入累計。目標模式可切換「全部集齊（AND）」與「任一達成（OR）」：AND 要所有組都達門檻、且勾選的權能／主神加護有持有，必須在同一個器物的 20 次祈願內同時成立才算成功；OR 則任一組累計達門檻、或任一勾選的權能／主神加護取得即算成功（OR 可同時勾多個權能／主神加護，任一取得即可），自動點法瞄準最容易的目標（需要爬到的寵愛段最低、其次抽取次數最少），途中抽到其他勾選目標也算達標，達標後全謙遜收尾。沒達標就換新器物重刷。同一條相同數值的加護不會重複出現，但同組不同數值可以同時持有、數值疊加（例如最大攻擊力 +15 再 +30＝+45）；沉默失去加護時累計同步扣減。權能與主神加護維持精確判定：權能每器物只能有 1 個（PVE／PVP 二選一）、主神加護每器物也只能有 1 個，AND 勾選時會擋下不可能同時持有的組合，抽到非目標的權能／主神加護擋住目標時該輪提早重開；OR 則改瞄準其他目標，其他目標都不可達時才提早重開。</li>
+      <li><b>點法自動決定：</b>依累計門檻判斷點法：門檻在寵愛 3–4 池湊得滿的（例如完美 ≥ +1%）是一般詞條點法，3 謙遜疊滿 +45 加成 → 1 殷切循環；門檻要爬到寵愛 6 抽 2 倍版才湊得滿的（例如完美 ≥ +3%）、權能（寵愛 5）、主神加護（寵愛 7），3 謙遜開局後連續殷切爬寵愛。爬寵愛必經高階版池子時（拚主神加護、2 倍門檻等）抽到高階版同樣計入累計，不會因為低階版窗口被爬過就降寵愛；若高階版要專程爬到更高寵愛才抽得到（例如拚權能時完美 +2% 在寵愛 6），寵愛 6 以上回應率低、沉默掉 2–3 個加護，實測比謙遜循環回寵愛 3–5 重抽更貴，點法會選擇循環重爬，剩餘次數不足循環時才直接在高寵愛拚高階版。沒有替代、必須回低階池補時（例如完美 ≥ +3% 補 +1%）同樣謙遜降回來。抽到非目標的權能／主神加護擋住目標、或剩餘次數不足以湊滿門檻時，提早換新器物省錢；達標後（AND 全部集齊、OR 任一達成）剩餘次數全謙遜收尾保護。</li>
+      <li><b>祈願香三種策略一起比：</b>全用香、不用香、智慧用香（不用香成功率（基礎＋累積加成）≥70% 且未持有目標詞條時不用香，例如寵愛 3 疊滿 +45 加成已有 75%；已持有任一目標詞條時後續殷切用香，保護已抽到的關鍵詞條不被沉默掉；其餘情況寵愛 5 以上必用，瞄準詞條或可替代的高階版已在當前寵愛池內時用，剩餘次數 ≤5 且未達標時用，爬寵愛初期不用）。期望總花費最低的標示為最便宜，並附中位數與 90% 分位（運氣差時大約要準備的量）。</li>
+      <li><b>點法比較：</b>結果下方另列 10 種點法，全部以智慧用香模擬、期望總花費含祈願香折算，依期望由低到高排序，最便宜標「推薦」並顯示與最貴點法相比省幾 %。其中「實機點法（左3右3・沉默重開）」左 3 謙遜堆寵愛與加成後右邊殷切爬寵愛（普通詞條維持 3 謙 1 殷循環），爬寵愛途中殷切沉默（寵愛 ≥3 時殷切失敗）直接換新件、不在同一件重爬，達標就謙遜到底收尾；現行自動點法維持不變，沉默後在同一件重爬。固定循環點法不看目標窗口、照表操課，但達標後全謙遜收尾保護、抽到非目標權能／主神加護擋住目標時提早重開，與現行點法一致；止損點法在第 4／6／8 次祈願後檢查，祝福少於 2 項立即重開。某點法在勾選目標下不可能達標時（例如 3 謙 1 殷的殷切都在寵愛 3，永遠抽不到權能）直接顯示「無法達標」、不跑模擬（OR 模式只要任一目標可達即可跑，全部目標都不可達才顯示無法達標）。3 謙 1 殷在 20 次內恰好殷切 5 次，與「殷切最多 5 次」版完全相同，兩列共用同一份模擬結果；現行自動點法沿用上方智慧用香卡片的結果。</li>
       <li><b>蒙地卡羅模擬（只模擬單輪）：</b>一輪最多 20 次、含提早重開判定；量出單輪成功率 p 與單輪平均花費後，期望總花費＝單輪平均花費 ÷ p、期望重開次數＝(1-p)/p，基納／聖痕／祈願香的期望同理。中位數與 90% 分位以幾何分布推算所需輪數，再結合成功輪與失敗輪的花費平均與變異估計。樣本數自適應：跑到成功輪約 2,000 輪為止（最少 2 萬輪、最多 40 萬輪），結果附估計誤差範圍（約 95% 信賴區間）。回應率、寵愛重置都算進去；沉默掉加護以取得的每一條為單位隨機失去，權能／主神加護失去後可再抽。估算中可隨時取消。</li>
-      <li><b>看一輪模擬過程：</b>勾好目標後按「看一輪模擬過程」，會用與估算完全相同的引擎（智慧用香、祈願香單價用上方輸入值）逐件逐次重播一輪：每一步的謙遜／殷切、祈願當下寵愛度、成功率、抽到的加護、沉默失去的加護與重開原因都列出來，跑到達標或最多 25 件為止，每按一次換一輪新的。過程可切換打法：預設「實機點法」（左 3 謙遜後右邊殷切爬寵愛，寵愛 ≥3 殷切沉默直接重開新件；普通詞條 3 謙 1 殷循環、沉默同樣直接重開；目標全出齊就謙遜到底收尾），也可切到「期望值最低（現行自動）」校對，兩者差異在沉默後直接重開或在同一件重爬。單輪過程只是其中一種可能結果，期望值仍以上方估算為準。</li>
+      <li><b>看一輪模擬過程：</b>勾好目標後按「看一輪模擬過程」，會用與估算完全相同的引擎（智慧用香、祈願香單價用上方輸入值）逐件逐次重播一輪：每一步的謙遜／殷切、祈願當下寵愛度、成功率、抽到的加護、沉默失去的加護與重開原因都列出來，跑到達標或最多 25 件為止，每按一次換一輪新的。過程的目標模式（AND／OR）與上方勾選一致，OR 任一達成即成功收尾；過程可切換點法：預設「實機點法」（左 3 謙遜後右邊殷切爬寵愛，寵愛 ≥3 殷切沉默直接重開新件；普通詞條 3 謙 1 殷循環、沉默同樣直接重開；達標就謙遜到底收尾），也可切到「期望值最低（現行自動）」校對，兩者差異在沉默後直接重開或在同一件重爬。單輪過程只是其中一種可能結果，期望值仍以上方估算為準。</li>
     </ul>
   </section>
 </main>
@@ -446,15 +516,15 @@ var STRATEGIES = [
   { key:"none",  label:"不用香" }
 ];
 
-// 打法比較：全部以智慧用香模擬，成功樣本目標較少以控制總耗時
+// 點法比較：全部以智慧用香模擬，成功樣本目標較少以控制總耗時
 var COMPARE_MIN_ROUNDS = 20000;
 var COMPARE_MAX_ROUNDS = 250000;
 var COMPARE_TARGET_SUCCESSES = 1000;
 var METHODS = [
-  { key:"auto",   label:"現行自動打法",
+  { key:"auto",   label:"現行自動點法",
     desc:"依詞條決定：一般詞條 3 謙遜 1 殷切循環、特殊詞條連續殷切爬寵愛，沉默後同件重爬" },
   { key:"real",   label:"實機點法（左3右3・沉默重開）",
-    desc:"左 3 謙遜堆寵愛與加成後右邊殷切爬寵愛（普通詞條 3 謙 1 殷循環），寵愛 ≥3 殷切沉默直接換新件、不在同一件重爬；目標全出齊謙遜到底收尾" },
+    desc:"左 3 謙遜堆寵愛與加成後右邊殷切爬寵愛（普通詞條 3 謙 1 殷循環），寵愛 ≥3 殷切沉默直接換新件、不在同一件重爬；達標後謙遜到底收尾" },
   { key:"cycle3", label:"3 謙遜 + 1 殷切", cycle:3,
     desc:"20 次內固定循環，不看目標窗口" },
   { key:"cycle2", label:"2 謙遜 + 1 殷切", cycle:2,
@@ -475,7 +545,7 @@ var METHODS = [
 var METHODS_BY_KEY = {};
 METHODS.forEach(function(m){ METHODS_BY_KEY[m.key] = m; });
 
-// 固定打法每一步的動作：1 = 殷切，0 = 謙遜（used = 已用次數，0 起算）
+// 固定點法每一步的動作：1 = 殷切，0 = 謙遜（used = 已用次數，0 起算）
 function methodAction(method, used, earnestCount){
   if (method.always) return 1;
   if (method.earnestCap && earnestCount >= method.earnestCap) return 0;
@@ -509,7 +579,7 @@ function goalLabels(built, targets){
   return labels;
 }
 
-function makeCtx(built, targets, strategy, price, methodKey){
+function makeCtx(built, targets, strategy, price, methodKey, mode){
   var n = built.entries.length;
   // excl: 0 = 一般詞條（只排除完全相同的同名同數值），1 = 權能，2 = 主神加護（各每器物只能有 1 個）
   var lo = new Int8Array(n), hi = new Int8Array(n), excl = new Int8Array(n);
@@ -519,12 +589,15 @@ function makeCtx(built, targets, strategy, price, methodKey){
   });
   var goals = computeGoals(built, targets);
   var targetP = -1, targetG = -1;
+  var targetPs = [], targetGs = [];
+  var isSpecialTarget = new Uint8Array(n);
   goals.specials.forEach(function(t){
-    if (excl[t] === 1) targetP = t;
-    if (excl[t] === 2) targetG = t;
+    isSpecialTarget[t] = 1;
+    if (excl[t] === 1){ targetP = t; targetPs.push(t); }
+    if (excl[t] === 2){ targetG = t; targetGs.push(t); }
   });
   // 每組目標依「同組持有狀態」（mask）預算：是否達門檻、還差多少、
-  // 哪些未持有詞條的組合能補滿（covering subsets），以及偏好打法瞄準的組合（plan：
+  // 哪些未持有詞條的組合能補滿（covering subsets），以及偏好點法瞄準的組合（plan：
   // 先選需要爬到的寵愛段最低的，其次抽取次數少、窗口早的；例如完美 ≥ +1% 瞄準
   // 寵愛 3–4 版、完美 ≥ +3% 瞄準 +1% 與 +2% 兩條、生命力 ≥ +400 瞄準 +100 與 +300
   // 而不是直接爬寵愛 6 拚 +600，但爬寵愛途中抽到高階版一樣計入累計達標）
@@ -579,7 +652,9 @@ function makeCtx(built, targets, strategy, price, methodKey){
   });
   return {
     mult: built.item.mult, pools: built.pools, lo:lo, hi:hi, excl:excl,
-    targetP:targetP, targetG:targetG,
+    targetP:targetP, targetG:targetG, targetPs:targetPs, targetGs:targetGs,
+    isSpecialTarget:isSpecialTarget, mode:(mode === "or" ? "or" : "and"),
+    orMode:(mode === "or"),
     goalCount: goals.groups.length, goalPlans:goalPlans,
     entryGoal:entryGoal, entryBit:entryBit,
     goalMask: new Int8Array(goals.groups.length),
@@ -601,7 +676,7 @@ function makeCtx(built, targets, strategy, price, methodKey){
   };
 }
 
-// 固定打法在勾選目標下是否可能達標：不可能就直接顯示「無法達標」、不跑模擬。
+// 固定點法在勾選目標下是否可能達標：不可能就直接顯示「無法達標」、不跑模擬。
 // 先用殷切時能到的寵愛段與最少抽取次數快速排除，再以有利結果（回應／抽到想要的／
 // 不掉或掉非目標）做可達性搜尋，含止損檢查與沉默強制掉加護。
 function methodFeasible(ctx){
@@ -614,8 +689,18 @@ function methodFeasible(ctx){
   for (i = 0; i < 20; i++){
     if (methodAction(method, i, ec) === 1){ maxEarnest++; ec++; }
   }
-  var minDraws = (ctx.targetP >= 0 ? 1 : 0) + (ctx.targetG >= 0 ? 1 : 0);
-  for (i = 0; i < ctx.goalCount; i++) minDraws += ctx.goalPlans[i][0].minDraws;
+  var minDraws;
+  if (ctx.orMode){
+    // OR 任一達成即可：最少抽取次數取最容易的目標
+    minDraws = Infinity;
+    for (i = 0; i < ctx.goalCount; i++){
+      if (ctx.goalPlans[i][0].minDraws < minDraws) minDraws = ctx.goalPlans[i][0].minDraws;
+    }
+    if (ctx.targetPs.length || ctx.targetGs.length) minDraws = Math.min(minDraws, 1);
+  } else {
+    minDraws = (ctx.targetP >= 0 ? 1 : 0) + (ctx.targetG >= 0 ? 1 : 0);
+    for (i = 0; i < ctx.goalCount; i++) minDraws += ctx.goalPlans[i][0].minDraws;
+  }
   if (minDraws > maxEarnest) return false;
   // 殷切時能到的寵愛段（回應往上爬、沉默歸零，兩種結果都算）
   var reachableF = {}, frontier = [{ used:0, f:0, ec:0 }], seenState = {};
@@ -639,8 +724,13 @@ function methodFeasible(ctx){
     }
     return false;
   }
-  if (ctx.targetP >= 0 && !windowReachable(ctx.targetP)) return false;
-  if (ctx.targetG >= 0 && !windowReachable(ctx.targetG)) return false;
+  var anyWindowReachable = false;
+  if (ctx.targetPs.length && windowReachable(ctx.targetPs[0])) anyWindowReachable = true;
+  if (ctx.targetGs.length && windowReachable(ctx.targetGs[0])) anyWindowReachable = true;
+  if (!ctx.orMode){
+    if (ctx.targetP >= 0 && !windowReachable(ctx.targetP)) return false;
+    if (ctx.targetG >= 0 && !windowReachable(ctx.targetG)) return false;
+  }
   for (i = 0; i < ctx.goals.groups.length; i++){
     var g = ctx.goals.groups[i];
     var members = ctx.groupEntries[g.group].filter(windowReachable);
@@ -652,8 +742,11 @@ function methodFeasible(ctx){
       });
       if (sum >= g.threshold - 1e-9) canSum = true;
     }
-    if (!canSum) return false;
+    if (canSum) anyWindowReachable = true;
+    if (!ctx.orMode && !canSum) return false;
   }
+  // OR 任一目標可達即可跑；全部目標都不可達才無法達標
+  if (ctx.orMode && !anyWindowReachable) return false;
   // 可達性搜尋：只追蹤目標相關詞條與非目標祝福數（止損檢查用，上限 3）
   var relevant = [], isRelevant = {};
   ctx.goals.groups.forEach(function(g){
@@ -661,16 +754,24 @@ function methodFeasible(ctx){
       isRelevant[idx] = true; relevant.push(idx);
     });
   });
-  if (ctx.targetP >= 0){ isRelevant[ctx.targetP] = true; relevant.push(ctx.targetP); }
-  if (ctx.targetG >= 0){ isRelevant[ctx.targetG] = true; relevant.push(ctx.targetG); }
+  ctx.targetPs.concat(ctx.targetGs).forEach(function(t){
+    isRelevant[t] = true; relevant.push(t);
+  });
   function satisfied(held){
+    var anyGroup = false, allGroups = true;
     for (var gi = 0; gi < ctx.goals.groups.length; gi++){
       var grp = ctx.goals.groups[gi], s = 0;
       ctx.groupEntries[grp.group].forEach(function(idx){
         if (held[idx]) s += ctx.entries[idx].value;
       });
-      if (s < grp.threshold - 1e-9) return false;
+      if (s >= grp.threshold - 1e-9) anyGroup = true;
+      else allGroups = false;
     }
+    var anySpecial = ctx.targetPs.concat(ctx.targetGs).some(function(t){
+      return !!held[t];
+    });
+    if (ctx.orMode) return anyGroup || anySpecial;
+    if (!allGroups) return false;
     if (ctx.targetP >= 0 && !held[ctx.targetP]) return false;
     if (ctx.targetG >= 0 && !held[ctx.targetG]) return false;
     return true;
@@ -699,8 +800,8 @@ function methodFeasible(ctx){
     for (var pi = 0; pi < pool.length; pi++){
       var idx = pool[pi];
       if (isRelevant[idx]){ if (!held[idx]) options.push(idx); }
-      else if (!((ctx.excl[idx] === 1 && ctx.targetP >= 0) ||
-                 (ctx.excl[idx] === 2 && ctx.targetG >= 0))){
+      else if (!((ctx.excl[idx] === 1 && ctx.targetPs.length) ||
+                 (ctx.excl[idx] === 2 && ctx.targetGs.length))){
         canFiller = true;
       }
     }
@@ -770,7 +871,7 @@ function decide(ctx, f, bonus, stepsLeft){
   // 本來要爬的段），不要降寵愛，繼續爬、抽到高階版一樣達標。
   // 若高階版要專程爬到更高寵愛才抽得到（例如拚權能時完美 +2% 在寵愛 6），
   // 寵愛 6 以上回應率低、沉默掉 2–3 個加護，實測比謙遜循環回低階池重抽更貴，
-  // 打法選擇循環重爬；沒有替代（例如完美 ≥ +3% 必須回寵愛 3–5 補 +1%）也一樣。
+  // 點法選擇循環重爬；沒有替代（例如完美 ≥ +3% 必須回寵愛 3–5 補 +1%）也一樣。
   // 剩餘次數不足以循環時不降寵愛，直接在目前池子拚替代高階版（見下方最後機會）。
   for (i = 0; i < ctx.needRemPlanCount; i++){
     var plan = ctx.remPlans[i], passed = false;
@@ -808,9 +909,10 @@ function decide(ctx, f, bonus, stepsLeft){
 // 跑一個器物（最多 20 次）；成功回傳 true，累計寫入 cur
 function runArtifact(ctx, cur){
   var f = 0, bonus = 0, used = 0, heldCount = 0, earnestCount = 0;
+  var heldTargetCount = 0; // 已持有的目標詞條數（目標組詞條或目標權能／主神加護）
   var heldP = -1, heldG = -1; // 目前持有的權能／主神加護（各至多 1 個，-1 = 無）
   var unsatGoals = ctx.goalCount; // 尚未達累計門檻的組數
-  var specialsLeft = (ctx.targetP >= 0 ? 1 : 0) + (ctx.targetG >= 0 ? 1 : 0);
+  var specialsLeft = ctx.goals.specials.length; // AND 用；OR 成功判定不看這個
   var i, gi;
   var log = ctx.log || null;
   ctx.logReason = null;
@@ -818,45 +920,104 @@ function runArtifact(ctx, cur){
   ctx.heldEntry.fill(0);
   ctx.goalMask.fill(0);
   while (used < 20){
-    // 目標權能／主神加護被另一條擋住：該輪不可能成功，提早重開
-    if (ctx.targetP >= 0 && heldP >= 0 && heldP !== ctx.targetP){
+    // AND：目標權能／主神加護被另一條擋住，該輪不可能成功，提早重開。
+    // OR：被擋住的只是該類目標，改瞄準其他目標（見下方瞄準選擇），
+    // 全部目標都不可達時才在瞄準選擇處提早重開。
+    if (!ctx.orMode && ctx.targetP >= 0 && heldP >= 0 && heldP !== ctx.targetP){
       ctx.logReason = "blocked"; ctx.logReasonDetail = heldP; return false;
     }
-    if (ctx.targetG >= 0 && heldG >= 0 && heldG !== ctx.targetG){
+    if (!ctx.orMode && ctx.targetG >= 0 && heldG >= 0 && heldG !== ctx.targetG){
       ctx.logReason = "blocked"; ctx.logReasonDetail = heldG; return false;
     }
-    // 還缺什麼：各未達標組瞄準組合的詞條 + 未取得的權能／主神加護
+    // 還缺什麼：AND 是各未達標組瞄準組合的詞條 + 未取得的權能／主神加護；
+    // OR 只瞄準最容易的目標（需要爬到的寵愛段最低、其次最少抽取次數），
+    // 途中抽到其他勾選目標也算成功，提早重開判斷依瞄準目標計算。
+    // 瞄準每一步重算：途中抽到某組的低階版後，該組剩餘門檻變容易就會改瞄準它。
     var remCount = 0, hasA = false, special = false, requiredPeak = 0;
     var minDraws = specialsLeft, remPlanCount = 0, altCount = 0;
-    for (gi = 0; gi < ctx.goalCount; gi++){
-      var plan = ctx.goalPlans[gi][ctx.goalMask[gi]];
-      if (plan.satisfied) continue;
-      ctx.remPlans[remPlanCount++] = plan;
-      if (plan.planMaxLo > requiredPeak) requiredPeak = plan.planMaxLo;
-      minDraws += plan.minDraws;
-      for (i = 0; i < plan.planEntries.length; i++){
-        var e = plan.planEntries[i];
-        ctx.remLo[remCount] = ctx.lo[e];
-        ctx.remHi[remCount] = ctx.hi[e];
-        remCount++;
-        if (ctx.lo[e] === 0) hasA = true;
-        if (ctx.lo[e] >= 5) special = true;
+    var aimPlan = null;
+    if (ctx.orMode){
+      var aimSpecial = -1, aimPeak = Infinity, aimDraws = Infinity;
+      for (gi = 0; gi < ctx.goalCount; gi++){
+        var gplan = ctx.goalPlans[gi][ctx.goalMask[gi]];
+        if (gplan.satisfied) continue;
+        if (gplan.planMaxLo < aimPeak ||
+            (gplan.planMaxLo === aimPeak && gplan.minDraws < aimDraws)){
+          aimPeak = gplan.planMaxLo; aimDraws = gplan.minDraws;
+          aimPlan = gplan; aimSpecial = -1;
+        }
       }
-      for (i = 0; i < plan.singleCoverAlt.length; i++){
-        ctx.singleCoverAlt[altCount++] = plan.singleCoverAlt[i];
+      // 權能／主神加護以類別為一個目標：同類勾多條任一取得即可；
+      // 已持有非目標的同類加護時該類被擋住，不列入瞄準
+      if (ctx.targetPs.length && heldP < 0){
+        var pPeak = ctx.lo[ctx.targetPs[0]];
+        if (pPeak < aimPeak || (pPeak === aimPeak && 1 < aimDraws)){
+          aimPeak = pPeak; aimDraws = 1; aimPlan = null; aimSpecial = ctx.targetPs[0];
+        }
       }
-    }
-    if (ctx.targetP >= 0 && heldP !== ctx.targetP){
-      ctx.remLo[remCount] = ctx.lo[ctx.targetP];
-      ctx.remHi[remCount] = ctx.hi[ctx.targetP];
-      remCount++; special = true;
-      if (ctx.lo[ctx.targetP] > requiredPeak) requiredPeak = ctx.lo[ctx.targetP];
-    }
-    if (ctx.targetG >= 0 && heldG !== ctx.targetG){
-      ctx.remLo[remCount] = ctx.lo[ctx.targetG];
-      ctx.remHi[remCount] = ctx.hi[ctx.targetG];
-      remCount++; special = true;
-      if (ctx.lo[ctx.targetG] > requiredPeak) requiredPeak = ctx.lo[ctx.targetG];
+      if (ctx.targetGs.length && heldG < 0){
+        var gPeak = ctx.lo[ctx.targetGs[0]];
+        if (gPeak < aimPeak || (gPeak === aimPeak && 1 < aimDraws)){
+          aimPeak = gPeak; aimDraws = 1; aimPlan = null; aimSpecial = ctx.targetGs[0];
+        }
+      }
+      if (!aimPlan && aimSpecial < 0){
+        // 全部目標都被非目標權能／主神加護擋住，提早重開
+        ctx.logReason = "blocked";
+        ctx.logReasonDetail = heldP >= 0 ? heldP : heldG;
+        return false;
+      }
+      requiredPeak = aimPeak;
+      minDraws = aimDraws;
+      if (aimPlan){
+        ctx.remPlans[remPlanCount++] = aimPlan;
+        for (i = 0; i < aimPlan.planEntries.length; i++){
+          var ae = aimPlan.planEntries[i];
+          ctx.remLo[remCount] = ctx.lo[ae];
+          ctx.remHi[remCount] = ctx.hi[ae];
+          remCount++;
+          if (ctx.lo[ae] === 0) hasA = true;
+          if (ctx.lo[ae] >= 5) special = true;
+        }
+        for (i = 0; i < aimPlan.singleCoverAlt.length; i++){
+          ctx.singleCoverAlt[altCount++] = aimPlan.singleCoverAlt[i];
+        }
+      } else {
+        ctx.remLo[remCount] = ctx.lo[aimSpecial];
+        ctx.remHi[remCount] = ctx.hi[aimSpecial];
+        remCount++; special = true;
+      }
+    } else {
+      for (gi = 0; gi < ctx.goalCount; gi++){
+        var plan = ctx.goalPlans[gi][ctx.goalMask[gi]];
+        if (plan.satisfied) continue;
+        ctx.remPlans[remPlanCount++] = plan;
+        if (plan.planMaxLo > requiredPeak) requiredPeak = plan.planMaxLo;
+        minDraws += plan.minDraws;
+        for (i = 0; i < plan.planEntries.length; i++){
+          var e = plan.planEntries[i];
+          ctx.remLo[remCount] = ctx.lo[e];
+          ctx.remHi[remCount] = ctx.hi[e];
+          remCount++;
+          if (ctx.lo[e] === 0) hasA = true;
+          if (ctx.lo[e] >= 5) special = true;
+        }
+        for (i = 0; i < plan.singleCoverAlt.length; i++){
+          ctx.singleCoverAlt[altCount++] = plan.singleCoverAlt[i];
+        }
+      }
+      if (ctx.targetP >= 0 && heldP !== ctx.targetP){
+        ctx.remLo[remCount] = ctx.lo[ctx.targetP];
+        ctx.remHi[remCount] = ctx.hi[ctx.targetP];
+        remCount++; special = true;
+        if (ctx.lo[ctx.targetP] > requiredPeak) requiredPeak = ctx.lo[ctx.targetP];
+      }
+      if (ctx.targetG >= 0 && heldG !== ctx.targetG){
+        ctx.remLo[remCount] = ctx.lo[ctx.targetG];
+        ctx.remHi[remCount] = ctx.hi[ctx.targetG];
+        remCount++; special = true;
+        if (ctx.lo[ctx.targetG] > requiredPeak) requiredPeak = ctx.lo[ctx.targetG];
+      }
     }
     if (remCount === 0) break;
     ctx.needHasA = hasA;
@@ -864,9 +1025,11 @@ function runArtifact(ctx, cur){
     ctx.needRequiredPeak = requiredPeak;
     ctx.needRemPlanCount = remPlanCount;
     ctx.needSingleCoverAltCount = altCount;
-    // 只剩一組未達標且無權能／主神加護時，替代高階版單抽即可完成
-    ctx.needCompletingAlt = (unsatGoals === 1 && specialsLeft === 0);
-    ctx.needUnsatGoals = unsatGoals;
+    // 只剩一組未達標且無權能／主神加護時，替代高階版單抽即可完成；
+    // OR 瞄準單一目標，替代高階版單抽同樣直接完成
+    ctx.needCompletingAlt = ctx.orMode ? !!aimPlan
+                                       : (unsatGoals === 1 && specialsLeft === 0);
+    ctx.needUnsatGoals = ctx.orMode ? 1 : unsatGoals;
     var stepsLeft = 20 - used;
     var action;
     if (ctx.method.key === "auto" || ctx.method.key === "real"){
@@ -914,18 +1077,27 @@ function runArtifact(ctx, cur){
     } else { // 殷切
       earnestCount++;
       var useInc = false;
+      var heldTargetBefore = heldTargetCount;
       if (ctx.strategy === "all") useInc = true;
       else if (ctx.strategy === "smart"){
-        if (f >= 5 || stepsLeft <= 5) useInc = true;
-        else {
-          for (i = 0; i < remCount; i++){
-            if (ctx.remLo[i] <= f && f <= ctx.remHi[i]){ useInc = true; break; }
-          }
-          if (!useInc){
-            // 替代的高階版在目前池內、單抽能補滿缺口時也用香
-            for (i = 0; i < altCount; i++){
-              var alt = ctx.singleCoverAlt[i];
-              if (ctx.lo[alt] <= f && f <= ctx.hi[alt]){ useInc = true; break; }
+        if (heldTargetCount > 0){
+          // 已持有任一目標詞條：後續殷切用香，保護已抽到的關鍵詞條
+          // 不被沉默掉，即使不用香成功率已 ≥70% 也用
+          useInc = true;
+        } else if (F_BASE[f] + bonus < 70){
+          // 未持有目標詞條且不用香成功率（基礎＋累積加成）已 ≥70% 就不用香，
+          // 例如寵愛 3 疊滿 +45 加成已有 75%，再用香不划算
+          if (f >= 5 || stepsLeft <= 5) useInc = true;
+          else {
+            for (i = 0; i < remCount; i++){
+              if (ctx.remLo[i] <= f && f <= ctx.remHi[i]){ useInc = true; break; }
+            }
+            if (!useInc){
+              // 替代的高階版在目前池內、單抽能補滿缺口時也用香
+              for (i = 0; i < altCount; i++){
+                var alt = ctx.singleCoverAlt[i];
+                if (ctx.lo[alt] <= f && f <= ctx.hi[alt]){ useInc = true; break; }
+              }
             }
           }
         }
@@ -955,7 +1127,8 @@ function runArtifact(ctx, cur){
           ctx.heldList[heldCount++] = pick;
           if (ctx.excl[pick] === 1) heldP = pick;
           if (ctx.excl[pick] === 2) heldG = pick;
-          if (pick === ctx.targetP || pick === ctx.targetG) specialsLeft--;
+          if (ctx.isSpecialTarget[pick]) specialsLeft--;
+          if (ctx.entryGoal[pick] >= 0 || ctx.isSpecialTarget[pick]) heldTargetCount++;
           gi = ctx.entryGoal[pick];
           if (gi >= 0){
             var wasSat = ctx.goalPlans[gi][ctx.goalMask[gi]].satisfied;
@@ -965,24 +1138,39 @@ function runArtifact(ctx, cur){
         }
         if (log) log.push({ n:used, type:"earnest", favor:fBefore, bonus:bonusBefore,
                             useInc:useInc, rate:rate, result:"respond", pick:pickIdx,
+                            heldTarget:heldTargetBefore,
                             favorAfter:Math.min(10, fBefore + 1),
                             kinah:earnestKinah, stig:earnestStig });
-        // 抽到非目標的權能／主神加護擋住目標：該輪直接重開
-        if (ctx.targetP >= 0 && heldP >= 0 && heldP !== ctx.targetP){
+        // AND 抽到非目標的權能／主神加護擋住目標：該輪直接重開。
+        // OR 只擋住該類目標，其他目標還在就繼續（成功判定在下方先行）。
+        if (!ctx.orMode && ctx.targetP >= 0 && heldP >= 0 && heldP !== ctx.targetP){
           ctx.logReason = "blocked"; ctx.logReasonDetail = heldP; return false;
         }
-        if (ctx.targetG >= 0 && heldG >= 0 && heldG !== ctx.targetG){
+        if (!ctx.orMode && ctx.targetG >= 0 && heldG >= 0 && heldG !== ctx.targetG){
           ctx.logReason = "blocked"; ctx.logReasonDetail = heldG; return false;
         }
         f = f < 10 ? f + 1 : 10;
-        if (unsatGoals === 0 && specialsLeft === 0){
-          var tail = 20 - used; // 全部達標後全謙遜收尾
+        var successNow = ctx.orMode
+          ? ((ctx.goalCount > 0 && unsatGoals < ctx.goalCount) ||
+             (heldP >= 0 && !!ctx.isSpecialTarget[heldP]) ||
+             (heldG >= 0 && !!ctx.isSpecialTarget[heldG]))
+          : (unsatGoals === 0 && specialsLeft === 0);
+        if (successNow){
+          var tail = 20 - used; // 達標後全謙遜收尾（AND 全部集齊、OR 任一達成）
           cur.kinah += tail * 100 * ctx.mult;
           cur.stig += tail;
           if (log) log.push({ type:"tail", count:tail,
                               kinah:tail * 100 * ctx.mult, stig:tail });
           ctx.logReason = "success";
           return true;
+        }
+        if (ctx.orMode && ctx.goalCount === 0 &&
+            (!ctx.targetPs.length || heldP >= 0) &&
+            (!ctx.targetGs.length || heldG >= 0)){
+          // OR 只剩權能／主神加護目標且全被非目標擋住，提早重開
+          ctx.logReason = "blocked";
+          ctx.logReasonDetail = heldP >= 0 ? heldP : heldG;
+          return false;
         }
       } else {
         var lostList = log ? [] : null, heldBefore = heldCount;
@@ -996,7 +1184,8 @@ function runArtifact(ctx, cur){
             ctx.heldEntry[lost] = 0;
             if (lost === heldP) heldP = -1; // 權能失去後可再抽
             if (lost === heldG) heldG = -1; // 主神加護失去後可再抽
-            if (lost === ctx.targetP || lost === ctx.targetG) specialsLeft++;
+            if (ctx.isSpecialTarget[lost]) specialsLeft++;
+            if (ctx.entryGoal[lost] >= 0 || ctx.isSpecialTarget[lost]) heldTargetCount--;
             gi = ctx.entryGoal[lost];
             if (gi >= 0){
               var wasSat2 = ctx.goalPlans[gi][ctx.goalMask[gi]].satisfied;
@@ -1007,6 +1196,7 @@ function runArtifact(ctx, cur){
         }
         if (log) log.push({ n:used, type:"earnest", favor:fBefore, bonus:bonusBefore,
                             useInc:useInc, rate:rate, result:"silence", lost:lostList,
+                            heldTarget:heldTargetBefore,
                             heldBefore:heldBefore, favorAfter:0,
                             kinah:earnestKinah, stig:earnestStig });
         // 實機點法：爬寵愛途中殷切沉默（寵愛 ≥3）直接重開新件，不在同一件左 3 重爬；
@@ -1018,13 +1208,17 @@ function runArtifact(ctx, cur){
         f = 0;
       }
     }
-    // 止損打法：第 N 次祈願後祝福少於 2 項立即重開（該次已達標會在上面先成功收尾）
+    // 止損點法：第 N 次祈願後祝福少於 2 項立即重開（該次已達標會在上面先成功收尾）
     if (ctx.method.checkStep && used === ctx.method.checkStep && heldCount < 2){
       ctx.logReason = "stoploss";
       return false;
     }
   }
-  var okFinal = unsatGoals === 0 && specialsLeft === 0;
+  var okFinal = ctx.orMode
+    ? ((ctx.goalCount > 0 && unsatGoals < ctx.goalCount) ||
+       (heldP >= 0 && !!ctx.isSpecialTarget[heldP]) ||
+       (heldG >= 0 && !!ctx.isSpecialTarget[heldG]))
+    : (unsatGoals === 0 && specialsLeft === 0);
   ctx.logReason = okFinal ? "success" : "exhausted";
   return okFinal;
 }
@@ -1138,7 +1332,8 @@ function summarize(state){
 var currentItem = "chalice";
 var selected = new Set();
 var running = false, cancelFlag = false, hasResults = false, hasReplay = false;
-var replayMethod = "real"; // 模擬過程打法：real = 實機點法（預設），auto = 期望值最低（現行自動）
+var replayMethod = "real"; // 模擬過程點法：real = 實機點法（預設），auto = 期望值最低（現行自動）
+var goalMode = "and"; // 目標模式：and = 全部集齊（預設），or = 任一達成
 
 var $ = function(id){ return document.getElementById(id); };
 var itemsEl = $("items"), checklistEl = $("checklist"), msgEl = $("msg"),
@@ -1152,17 +1347,31 @@ var itemsEl = $("items"), checklistEl = $("checklist"), msgEl = $("msg"),
     replayTitleEl = $("h-replay"),
     replayEl = $("replay"), replayStaleEl = $("replay-stale"),
     replayForwhatEl = $("replay-forwhat"), replayOutcomeEl = $("replay-outcome"),
-    replayScrollEl = $("replay-scroll");
+    replayScrollEl = $("replay-scroll"),
+    modeAndBtn = $("mode-and"), modeOrBtn = $("mode-or"),
+    modeHintEl = $("mode-hint");
 
 function esc(s){
   return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
+function modeLabelOf(mode){
+  return mode === "or" ? "任一達成（OR）" : "全部集齊（AND）";
+}
+function goalJoin(mode){ return mode === "or" ? " 或 " : "、"; }
+
+// 器物圖：主神祈願模擬器 tiers 圖金色等級格裁切，內嵌確保單檔 HTML 也能顯示
+var ITEM_IMGS = {
+  chalice:"data:image/webp;base64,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",
+  parchment:"data:image/webp;base64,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",
+  compass:"data:image/webp;base64,UklGRjohAABXRUJQVlA4IC4hAAAwdwCdASoAAQABPmEukkckIqGlJpe5aKAMCWNrj/ks+fA5A6iNAcodJ8b4wA7HIAuwFa/XSrHyYfOdMHIv8Xfo9K/6v9gXn4eZHzm/S7/iPRu6oP0KfOa9X3/B0F/o5+K/u2cL/NvyB569MfEX5lahftf/c+mL8j3gNpvQL9s/tP/N8NzVB8R+wB+tn/R8svww/xn/T/W74Bv6R/jf2a92n+u/+3+w8+n6N/nv2q+Aj+df3P/x+u97Ev3i9qH9tyHX/0ETks9g6MKpaRSmaLySzzXqst7qTcZiFyyNkECNlT014b/f1JGL7RBD3yB7mdzcYGqzfKgrtQ/amTG7+Djz+wPVshrSrOAD4BgQJQu5QdvUrwDmxIszsWxW8bwkXp72AUecswqJ8ck/WAGhK7sztUdsdfN/81ni0r5FC+SJa1GAHkIXd051/1RdOIBvuH9yh/vstWNs1W1BS/2gtF5bcI4ZrWdI6z6Rdp8u1W1FJTXmotrxZgv7uYyJgEzyiTVV6GYNyFHGQ4bsIqDWgZ0WSN9J7wKUerZ1z/j1pl9zEy+Kv7+sAmQotL7thbPiPLL4Drv85kqCUcOS+MLvId1KazVtDzbtss1g56naDoQILTI36wMsns/rDTGeBsV7rBXhoQZ5dTLV9CDH/kD/xbi8U2tlesoGXcm+SHFKOZw0NdjurBZNtyumJV2imF68mBSosjOXsu9hvJu9l+jx2tEFHANvXNFLK+KXcWxslGS+xVvfPj4M7OMbPD68IKN51vj+z97pTTflNatQ9jLzo6bARcKefBSt6PQDT+aLBXV4pb/lnRel/UORJOemwdifpILHV1FE8/KMn5UcjZq7kjHGb0BoN5yi3l8NX/ykUhclblGnFyD90Rq7WYZ/VeOcWb9vDI28YNOXlXwt9dwPVmrFzZO8I0zS8UaX8lo/BkTZ6Cd+T0yWtNlGGeV5m6MYMppGCQz3+THexCaQcYdgxqkF8LdMAfzWf6mchfXZndt/jiLVBwyIef8k4FGlol4mabeJYMJUFZlmxeetajeu3gzY6YWy+cn3WyMZituhzX8Zs8pREXzZGBpBM5DMISPmSuKsgPZXaeigrCpY1h6ghBla/mXJpvdA61wS6kv/ntNp4dQMA8yA+Do3mX3Cf1A2D3o8ntAfMRg6rGzrmblxa7DMVtigXfNeKM+UaE7U+p04qjNmofgkntJ7U2YSBPo830zZ3LvK4Za0dj+VU0nj14IliuVCvaZiOZMJQsATMk4pUMEsqYB/5EuIOO4IMtWyClyLAAD+/uGqw5vhXXjCCc9fn8nLdf3KiX9oFsz+yVA4XzrPg70SwPKujVjbv8bIzSSKDG4fiFT01OP6BBTPhKhx2W5N7reKYI17ckUmvWeHOeFnDWEoUHEEg4m1ryG0oS/0f+zMtAparLvILKybBlrnsyVQPz6IHx5lT/QxHzVdSuRNXFDkm9O30wiCZeNopY3dK0mEwBP/sZSP057cZjpkHWkWmcE7fvAkpHPCEcCfKP+4depedcPR6kC8SvKelAEEdl6pO3NzHCgZ1OqDinWgYtWltt5ut33fkk42ZIo0S1YXAAC6BOlgeAH1ocblOvr5KpnXQJEkc4WGaTzJZcPLdfDa0WZGvzBwYLF2slB6RUEMFOTBRlls6BigzFBvtVPQliRZWYp8wTE8SiKign5E3STViSG7PPO68CpVsbPSzGX3tkW1JhTNCTwRPV36vrzNycfvfHc3ARBJw6yXl+wVYsnompjPjpXswJJcFqFOUwWTMM5Vh9vc5SgGpvW1/hIBi3ShxyTvMiVhAdtlUpo4yTg+g0JB8Y9r2ZgebhCnZiHV8cF08zC9F5ZV8L0WrZdgiYxObwKdLUqXg8z44F2Zniha9blbbgcofmDDYgSgGUDTaFu0M3QlcYJ40fHlCol7EqFcDaxpdT0cszhXpRwmBU4gv1vFk1l8TVcfuJIPHAFoB/fL7MjqFNKzJCwA15IEA+xspdH5HR+GrgO6hR5vKnqMOl+sMJNRALphTsrwm+7oh3kMK31VJ5j8qy14LteeOxXCFyBwZR07ikHJAqGBuUGhojWhBSimCQOeNewHwRhxqyvCjDCUGdUAaWurQnFrFw1bGMJq1nkEl2TbzjG+EIMO/+jxC3CWsgNQqZgmlxKN/XZly00uVLfBmFW9adTABJ+sfSgMrualHAn1CfnRprYSDq+kwPipbmP5nN4nvOgJGntpWaCzxMfmgWzQPv+ATNeC9plk7Fqu9HF9s44TEigXMA/7xTdUGSZ9mz8rm1Pl3JYUCLxG+vsR5yw4fCRqYSyqfis3j/hM1jQe9frNF+KmwSGkDpdwgh6dKgVdw29cWPXGceDmGPt38f+JT1X41qM2V/7NLu7WGQ5pe7dVeyKxNW0b7O2kyuCGu+Lxq3swQpwGsanCDndQEP/1kssC6SDCk/Pm0bbOB+wjokJZo3AKFw1j8BrofIx1OTY8vrN/S5xOReabJ8+Ioozj8jEnULy2XoYRhMonlXIVTfj1tiMUExHDoWRYZ1fPMgLjJF8qDk0jkriIakf9LEO4B39vY5UogoEcgM4d6dBZMhdef/NoOlm+0zt1UBPqb1DY08OLpbIK9EgsRDxjGvt9kPEoiJptalxnIPwiSgjGIsdOSkzFixaKgr1X0XSPxqgQq6FXVbWRuyJGjDRYaxbGnCm5GQDlLvMsGGoaUhA3e2dhyBXisLr9OcoiGuMKjaOeiL69vhleneSrSGrBKOLLdaf5BF73TUDt7v5x6LycxngZZT0p0f88TIgwRxlnMbmHfDbTG6Vim4CO2N9qtzAbpBFrq46EmWK8aXnF6onZkmyrmUb0kCYWIl41owy1cGfipJzs8K4AqhxYkQrZw2hgrrKUGWKkYkf3xi3d1lLw2uGfpgJwpkz1QKSrN10evjKL/oCjFBVNVDkit2g1Se+9tv8oskaNBj5uN6cFDgOT2X6/+iofnjb/ISyZ697qUx+un5RVlN7g5rqAI7UAEAyzUVSLp6Gje3bvZqMsLu3VkZcGU5yqIGuZKmn84xRXuWSY72a+L8q6HSkbrRvYhvtUubebhtYDVedEuI2qz5xBlZArIa4+Cvckus1WlWvv8Q8Q5ccvnIUWtw23qprtStGEA+JfWDYhk4VJyT8lRprpv55gz39cct/jQEkjqp2X5gnXMfgs+gQnzK//cunb25H/uAwdBBCqLfyo/wtrx6esIHD+vBIMj5gusJ3ho+UGpwen3939L8OSv3JPeSqoixCJ6Xo4GsYCaRjFWGQASGzdmTUUFVJUTodzicG+sQOwKK+/bQI4VTLz5FUf/uzpzyYCxgqsSDyselU/VHiDTWjiiu2NYTIo+OAtpUTq+EDosFWfCYVq4ASeYEjyjzE61d7UxjpwC9DVnepx73ldoJVZLF0xqCaQS7zr/vBYek1TnYyiFUl1eexnvJLaStzjzBxqF14h5xkjQibFuMV5f7z6gauPhe3Ha/jdz3y/O/AVzfmmpjP31Oje3x3/orFt1w4A/9t9XPWqojFJmAz2DJNH0omuvEDSQ+ZrFpNptdJtMrEbd1S9LddQZYCsyqr0OqP8zGSZBsvhgnjD/NAkVne84bEO2fKxBqRlZJ6ApEFQvD5Cj6mAiXOnLIf2Mo0oMX1Rggm4eRGGmwrS9ibcLl8kjZ77kylf/VLETdcLy3looP1+tfy4/sfeVk7M7DArk2pHE+nVZk1tXFc3BXXQMm2CBdLet9KUraiL/AgAYpZMhEoE7HsS4UYEmeaaeh7MyCXSlGPDC03pCLnhZsBSRd6fZYnrxuK9GZBZzulSdVJTHEjJek7vzz3fzcNoBuVDnmxdBJd/uKgZ66WanblhJKCjwosyorugdbZlWpvTP99uy6BGeKMbPw8cGN3IV55srvuBGY4DeIpizbGeWYY0jOq2CIXtuzWqHhCaxvatTSp5gir5m2bip+tnjB/FHIq9Imy1jxFms8NPhQXRR5JDrdbv5hOpDrJ9Qe/oe4Hs4vuAxF7rx+ooAoQXwu1jMKMOFPelg50yZblKplaXb+QPRPiznr8rX03wvhYKd6vv7FCGfxPRMPRUJR5kNr50LbNgZFi1znqXVsomVLtFxOy5h03J4vzfRNbGJdoFMwIavs9nxZkca4u146GMbWlxPB30fJyO2C2BDTcPIAMEeZqnngHBtf6mGPozSjzUyW9MUTwgrpsnn/3/vd9zUj2bPN8VjBJ4ERS2F/DwtwE2I7By+AQAMD6YwY0kDPoqk2cCQG4yWBzbMRJ+OQ8zYywNrRbvFvnuGo2s/LZL8cEGSEXULXLBeZOHtietCy048OoQIf9azQ6KnVFyTk9K2Q4TD8fJwskn0PvSfR8D9UJuNqrYMHCoFLa7nFffR1og/GFdl3zUEBkWRPdy8Fjg/wjBIIJAD7tDnDjLBR7lSm5pq54DIz1XRR2EDEPC/TDp21/aqwk24NnQVvthV0I4UiFM2/d5ZhbpG0hw+e6QUVea0Y9GXBDy0zZoC4cBV8PRlgVTJ2/anVsgrAxa+FcoGG1R27+6d/XHxVVVfV4xcdcp4b6tdmD+ROtXDcivUr5g6usabzqaepDbfH4fBoiZuBdxzHH4+mTqDJaPExnzobBiInBm/YZSnWeQXx6LSBtHHAcCZ/CqdqSCE17bAGPCHGbjK8DyzviLEKhF5NQQ0awNHbEhX0lC8uldR5EaKfrHsq7XM4sywvZnJm9DAKpn0ORgGxDOtr72AWKsO3jvMrIbdA8zvdNjpcCXRMYl26vJ3c/cLKP0IJaHIQh1d4w+PUOJWkOQ7u2r1aglRiA1zE/ucUNqgGE/Zu5KJqA1wu4y7NApyg/lIJ9eP7i3QeKg855ERygGbOyDr5/2DLeHGGJche//X1NDinEnVmq2YyjFleC3nVoGXol+ezFq4AKrHKk1lNCmwC9+cInqwTx8Zj3P/6KxEqB1UxyhJ24ZvsrFdjkY9KBZbq+J9ZWVBvEle4H3uWXKsD+73BI3b42dvlwSVTv1AEKIwHDU61BXivoOB4ER6NThSqIERJZbgUbwAW9hkaSeYZwqeez2guzgOO3XAF79FjhvZ29y3VyrCDZ6vBM33W13Y/uLzv/DybOzefc+nx6NUlwZd9YFe4Xdlgfh6Fb/hYYaxL4R//N2jQwEIvfSWnuXq/lxAunj/mRpvmgwsWLsdFeqhGNesM704jKJz764p0vFFQpilhXppLhdnPQX/PYpgDlDQcoLMCluh3i+X6UOfEyfUoXLrftXtriBjomTQSqhPde4b2XaTRt9Bm8lLbB1gDkrUgxCTaPVE6ungQDfQ++g4foIDPUdAX1ElyZ2VtF0KquFkNHTA4GNNigz7oo9dtfWKx/zSyhsRpT3j1IeaMhXBigR3PJOxEaYnz2TLWHLg7TW8hfFwc7Cp6GsS2fQswjr+lItwLuWXcLMxPm5o++4Uj8tEhlfezoJfUv6g8TCBN1IgaTVu83XcPkSrmmFxy+lKVeFoSn3w1jbLd7sfjOoxkujjYBnzGi735SdKJv9uU9NpMKHkEkZisGrcAZNFW1vzHL+4iwQPRevNc1f+RSkec8Uqg/m7RPcM4BZRLCxJVoGXNZ+0gBOdlbw9EWVkfOQBAGPuOkkfzKpinCLMC96uyQHjejLqk65Oskp6LAZG/7+SCJ/X3fiN1FQoMiZB5K03sVrcswVFgFIUkLSwO4/NeIrBmuKSd65Yti9J4Atz8VPqPIDxhxpG32v3BouTeTX12m+wpVsux8rbIFfW0W+O7kXaID8Q1BLS9Q+r6f9TVdbY7CRt0FPLtp9WYks5HZKtUXOBBMJee6YY1HiiIT2ECuJhHYM/eLRkqrZ6Dou1cDvIq2rl+rRDkGhLa3T8cI2gKWEgemKKXw2U2uzCCsKLR5qjrsceBIYp2dGGDqWUhpcfjE4WwDNLzDaeBKxKPnib/Z6WgL0PjLd+4kEV4ddpweK+uGggZuFCftWHmjGBYQPHqK+V+jNLxSjCDUi7Q6uwzpiMHXmps+n3eIDtAKmhKB2gi5kb9GthP2PIyKpTLUfKdRLlJvQvjP0IBVLXy3EEWXSAZ8IJlwwCgMgEoDTRdT2mBPifmePlKZ+wCQd6tPeLPlrkoW0GmBgloPfZtufPLOxXe29DS+sd3EF+CV2MGZ/gJq5Wc50ahngHjXIs5c/fSOXVvqc2a2n9I17V11r8MmRe/CFGV3/7W73CnrfCLQJeBAUci/uteFBgPQZq6hTzlENJ4ngRjOP9ozw14oTUoRIh9WpWAQMDmsncjyMKPu+dBGrZZnFpdhD5BqCWfVfYChZGLhfcshWnOUuGWYjDPHML93RCeh67/PM3IGaPkHY3H/mh57xp6C6JU2LaBlN5yHI88Y/9GOj+JxDaqK6+KBbSWdnaJm5cuLMAXcczAA6Yvyim/EIp1c+sSC2cp3Lr2WbCUCPeuDg1Na9nq29jHejGTBluF0nFyDFZzfIsa2kjHMIHpla4NzzldFDhm7J7cAyEDaGTSxHojilFewQSE1w1hNcORdfeMZXmSjITD+vhDLhmM7PU2ZeTdbj5arT38KzaQKNnLCbu1yEJ5Od57KNPFPjvo3ljnQ2y+lyIQwdLIIX3GOf7iqv58nkz5x8gsnMMRgM+T48+JfZfcSaxhpFkbtxv0LSx3id6uVXkkRinzAyn1OB5F/lKlPk7KfEOkNKoe32ssWu4jzgbHnVV1/FWCYHl/Slf7/PhMCfiTb5SnHhFqJ5abnPx0jkmw5BIbugWItm0YQM1Z//qz0U3IoUHMeDvAU6ZN2fH9j5V7o3L6m0wqV79MdEaWA/UdzEjWRmZOt/MGN8AmbJg1GcLK9PKJfpfngCVeuE6OVcHkQyePs60clur9jfvpAg75VMxky4rnrA1/QiVXz2YOyKjjClgVGLc6tG/yD2c/eWgu/E1SCXCfZgLvVf36MAfzRbhKf+YSVmw/Ixld798CE9kSbDcb3NPPbB/6j19pdO+GT9U1OZAwYLcOKnW52xKNj2RpDj8B/Ej+AH4uCW4+TJ3JUN1oi5wcSYWGN0B9XnH4MgGX94ytrLwtfZlEBjrSxHA/LgKCPO4rvEiWTRpT9qm1XQoWa+INi0qVn6J1gsYzeIhS/tk8bJuNojgiIpvQG0gWcxn5Er6+i068mK4CNkLhNYkwNBcG89QlVb1MSENwW/hRdCJvvx+Y8bM6/eO/fCXNfpORxxkzlOSMW/MNSKDqBbSNfRJRY1wEKpGg1jCLO4WaR6bibuXHqTNl/SZEt+xOFi7d5Xq5Y2GjF3H51b9l/z29VP5hBVfyfa67ydWHjiderV6q7t3jiyEYnSWKVazALNihnJYFpyS7f7qGwWYJ56I9rPwwrzuAwW9uqU88jCAzgkS0nlLm0uPp2cUB57i1dCQxUI3GfzmLHHjsEVKHnKug98hUTlQeXOcr33w00NUMKRLIj3BH9wkvmMK5TI56z3wIWtUVqhWtmVIBugC+k7Vh7oLuBk+aepTTT92jZu5XooBWz6z0uLv8OK2/FLnyvsqod6T488xiy8A/O40Pij5qKejbZ0PUK8mFRibNO9lWZvi8HZN/5GAE4Xgpq3ywX3CpBLHlYKPXuPQz+cgR8fl73aPyQ6HPlvNMhCCL2xQ02IZ/X1r+zsZO32p4/rogpWivtH3CDRzShHe4LQeof8lQneTC2hmYftfHl0EcnMuK/jddKk9GrGH+SYp6Nhr8er3PwEJzYI31ATiDejWvJ9mQc0LCoB0ORqqPrOdmxKW4eFwAjCpZoaIotuuZuC34CFZ5U+9QQvXmGt47rIL6BXTjOngn3CLgGzXwAmSNS4lmNaqe45+XUBLJDyL+mNxoqeuopV12+zKWu+XyCRXOABAdk/MNrwMY4DpSHp99QtJJRnhUbGEvn+pKvkicViHb2V3xQypaI2z8lpkqCzdUH3op6pNJJVA1nT+0aPqa1wLM3haOD9xUE0NerIy2jGmt/4mQZIQgKO6ApeZ9hoyiVIe35bgP05Oh4od1t8W9F4He52ir29R+HTG7gbFlHiN2X+tIM1uC9LV7WSWO0DvTDFvVCy/8qib3xFbchdKUe6FvQ5ktMqgCaU6vIfAek9LlPZPoycnbYdydt7qOLKsGkc1n0jgm69A+F+abLIcHlA3d0hNDSblNpl0K2NhTHQqP8F3q1IiK8xTtY+9OSLCTtOSp40/RHsYXLrbTxUDveDrXXw9VCl0qZs5NMkOAvZUfyYsJgXuHpSoK+yKPI2SblikLTBPQkwFtDRz6q4Jwvwsev7g45tFjI6bXdRQPaQMM4/6bPEP7OUJZ5j3SuDK7jnunSSj0LmQ461g7G1/Dq6pAykYMNIN+US7AC+Ipx45PqeqZVv/ub2031Mm9KapSHGeXxVOHOKhXSduZ3raBCwD6xFghrlOw4lwlQRDWp/SQSOMban7x6Vq3GA31+SBhTXwBgPPHwysuFZrZ84w01ymrTCcg2qWLdjPV4P3ffN7AKkwgWR55MpvlnxylQrZv3oHpGJQw8+7eM6RSoLOaxaTa8stnZa/6cao7s2pZ950//v4r+qso27yo5CfmfR4YRJLxMAZd/l8JO7h987p6v0y8mE8p609k+e0Ee/x3/sCiYPCF8dylClcraHLqcY2KLqxkniM/lPDokPexoZfKAJCHvl5H5IO0Epw1t0b8ai1m1U9pCZH+5kciHXVhtPH7Zm9mAwUNX5Il3fpZFml5yJt9XsvAylRn6GkynUJpyUKugA2VIstNZyD2oK5pTOYMJpFQVhn1fTjEuCKa4TxWzHXaifNL3JiqT0G5MxnJVMJihTxS6sFhNOlfHtAVoIt2EWyai0VBtvRvKmpb9lZymF+Alli4gjeK4yl4qzHAm5Khf964e7n0pasLgMSJQHGFvvcdIO57mNWOeRkQyU4Tjd1U8nXblCn+neBnWaddfNwuTs8Q+Yv9I/hTsG/+Napjc/q+1+NBlfgq+bSA2dpg2cPtJd9Wjnhj4J7Jca0CcyDq9R/esvjalU10ZBzPDfEgd+kXBb+nhIel6fyW7ip/0jEpZJCXzvSUE6xPrN3jD/BvZ7khVxXVZTXLUyf/Ag90pRpfuB4db8u+wrLEinzaqcTK0DEb9VODS/ZF6u6GIKLP7PNC74eM/DSHWMRBteitk1OM8tBbo5o+ftm08Uk4q5jhK3PqJJnCV37lO5Ixyhin7j0f0FRTujp50AQ3qF8yWieb/0OG6WbU/PFUSjZAazMvzDPFdjngRpX4VIGHaR4e2jwKqInpXfNsYF9dkQdh5V5LT7HUWYA4Gj9VS9cskz1TZ5fJRu2wX96JWnnNut8flGUl7JDK1CrG5uTFSwLVI5vA/OwyAuSWzh6KMxCK+ygof7P7EfwhoBNEE/ArbWdbgiFPe4HWSZj59psWL+yAreCWKaKWzbwt/aosZbJwJpUqCTPzro7R41s887cjNqIeW24g9oV+0mEb5+l0bwK4teWZdMIjbxxqZSfkdOSjQSMPb8KHDJiNPsxawLIh/4lniwkt7EyT06M2qIiYx1c2PCW4GP47xoe7YrbJfiHyOXUMDd5NuEfa+v4Imh/MQxu0+roygC7WuUlfSgrJxZTPIzE7viV54SS730be/zlsrZvhJzFb9hZZZvA1gBYQMjDEQ1DxL6PVOIjSAOm6bz//KDpgtYZsAyXi4kDZLPQu7V3LTCK1RSuTs0ozKXuxDXQr/xyLSvaaUiZCE9uGgiObq/73CgOH0W00naVT6vkTQcDE93M8Hh605USnp88A7bmxhV3hOYqz6y66BbZSMKEN4bC0ua12yrcutcdSYyH+vz8YApxnfxS7rsfFfqQyudr2+0clGlCkplFEL+3RkzR871lYk5IzdrX1lR98BPDMr8xbUG7ZuFpxJOakmG1Ja/6czr1uEzZeHptKlntkuNAUyjORvHmBde2CVmhxKPy1z+QD0AIiBy3QAM0NhP33cKKkHFY7HszLazKD0nvCvnMXTmY1u2vb2ZESmRIQ6Lq8P/ESUKzPuo9HmN+CuDR0z5z8EdKVLy48vBzfb2dXee540kXjsdtP3rEYbUG7ubzai+2B8dLaE33PcbTfL1qsxU8ALhQmjmKeFY+YJcLv73uvjeTGzEngHIZPQ+bqgKk1FQfE4xmrW6PRas8ua6m7FyV06rIgiXvA6JjWXHuuLURGxI86AznmZDrTV89eFBVPLQp5RWerx3X+sw0kDN9J2cZShtpB6s5q7u55mQ4jOvFHvGvr7/xGCJYTqmVaHchyLlylUyocBki8pFdQZEyg8963OSi06ddV79fKQdRYhoRzbZml4Hl4hksw9yIoJogRVV3yPDsrLGQqZ0HFAYa3dRjEuhZFtEdkgosf3nvVi4jG1GHyS3EDWl3xmbbKLs43v6xQ4N4rDjYJAu9TioZkh/bYL5XB84PPnvr6GclD+S8//ejTUXF6fqIDqyY8u+4djFbEQbK547jTn80GBfTIlaanCfZNq0Ug5dQWAK5o0sx5XZxUkE61mq6bm/rbuARgReZAih4Ci2mRhQhoBsqdBNSAwZoGGu6X50VjyFmxsQ5m8qrDPD/G/o4HAyH3ZlVEPeAbG5xobLlGvbJQ1p1K2IDbXN11Oap1yt5LPp91fAvqtfn7fwy0GY8cDCGazdjU0rpeJK2SttXsVRcEzJFDL00+Apf2gAKbRwAJw/TjsovSwBtEFSa8j6UL8glWUgDYZtN8/d9hDrL3WoFvj5SXBoBKD8TUDJC/DPzHlv/q9fGWGaosbtabUBHoxgpCyRB3PDk0bjAJK0gX3tjETXPeHTLiL+3w36iiTE3QNoTX+qnPaM/zdNESrwmtxhyv/P+1XZ3SnZqK1pBDJBMXA6iFh1fa2gAM6GgZn+fggsDcWB3gaLxXLImsRuHOtrr88JGISSSfdwUk4+qdxt6CBdTJcW3E7txJFhrVVP/5a3aPb9ZslXrZ2lc1gllrFE9L2vRvn7SX9DLMg6MBFFWAv4GuI00FrIt7mmoXjPetDKlSq28RtsM5N9YdVcs91RoZHMhHJJQYSVNTu1qZW86g12m3NQeJdvOlBeotFFSaMKWFP9DkKT7uQ9bN+t027fQprQQTi/4zab0gpupnFxzioGbPVNOEzl5E4Dg+1a++SFlRiWaJF7DOxKuNS4REXrNQZF6Ih92jIXSKMJjysNnjurIMNDSCCgIisT6e9lT8fU8Ty/Z2pe8rDYxzXjltWZnQ3PpevizZN0c66c9cOhAiXKlY+kzxaFcH4mkuunjUD1GXMCOfX/tLU36X7TLee3bWF5VL9rap/baBz8LKzqFQQvfaz1ap/YMnpTdxl1d1jIkizBZLNY7OMYjCXbILQu6cAA"
+};
 
 function renderItems(){
   itemsEl.innerHTML = Object.keys(ITEMS).map(function(key){
     var it = ITEMS[key];
     return '<button type="button" class="item-btn" data-item="' + key + '" aria-pressed="' +
       (key === currentItem) + '"' + (running ? " disabled" : "") + '>' +
+      '<img src="' + ITEM_IMGS[key] + '" alt="" width="256" height="256">' +
       '<span class="name">' + it.label + '</span><span class="sub">' + it.sub + '</span></button>';
   }).join("");
   itemsEl.querySelectorAll(".item-btn").forEach(function(btn){
@@ -1176,14 +1385,71 @@ function renderItems(){
   });
 }
 
+// 加分核心詞條（主神祈願模擬器評分表，PvE 輸出向）：勾選清單僅以左側金條提示，不顯示分數。
+// 以器物分開對應（同名詞條在不同器物評分不同）；指南針的貫穿、再生貫穿不列核心。
+// 名稱用估算器現有詞條名稱（權能「PVE 攻擊力 +1 級」即評分表「PVE攻擊力+1級」）。
+var CORE_SCORES = {
+  chalice: {
+    "奈薩肯的加護・武器傷害增幅 +1 級":20,
+    "奈薩肯的加護・額外攻擊力 +1 級":10,
+    "奈薩肯的加護・完美 +1 級":10,
+    "聖杯的權能・PVE 攻擊力 +1 級":5,
+    "正義［奈薩肯］ +10":2,
+    "完美 +2%":2,
+    "正義［奈薩肯］ +5":1,
+    "完美 +1%":1
+  },
+  parchment: {
+    "武器傷害增幅 +2%":15,
+    "武器傷害增幅 +1%":5,
+    "傷害增幅 +2%":5,
+    "傷害增幅 +1%":2,
+    "破壞［吉凱爾］ +10":2,
+    "額外攻擊力 +20":2,
+    "破壞［吉凱爾］ +5":1,
+    "額外攻擊力 +10":1
+  },
+  compass: {
+    "首領傷害增幅 +2%":15,
+    "首領傷害增幅 +1%":5,
+    "暴擊傷害增幅 +2%":5,
+    "暴擊傷害增幅 +1%":2,
+    "死亡［崔妮爾］ +10":2,
+    "暴擊攻擊力 +30":2,
+    "最大攻擊力 +30":2,
+    "死亡［崔妮爾］ +5":1,
+    "暴擊攻擊力 +15":1,
+    "最大攻擊力 +15":1
+  }
+};
+
 function renderChecklist(){
   var built = BUILT[currentItem];
-  checklistEl.innerHTML = SEGMENTS.map(function(seg){
-    var chips = built.bySeg[seg.key].map(function(idx){
+  // 寵愛 0–2 低階版不提供勾選（寵愛爬過就抽不到，正常不會勾這階段）；
+  // 只有該組沒有更高版時才保留顯示。模擬引擎與詞條池不變，寵愛 0–2 仍照
+  // 官方池抽取，抽到同組低階版一樣計入累計門檻。
+  var segments = SEGMENTS.map(function(seg){
+    var idxs = built.bySeg[seg.key];
+    if (seg.key === "A"){
+      idxs = idxs.filter(function(idx){
+        return built.groupEntries[built.entries[idx].group].every(function(other){
+          return built.entries[other].seg === "A";
+        });
+      });
+    }
+    return { seg:seg, idxs:idxs };
+  }).filter(function(s){ return s.idxs.length > 0; });
+  checklistEl.innerHTML = segments.map(function(s){
+    var seg = s.seg;
+    var chips = s.idxs.map(function(idx){
       var e = built.entries[idx];
-      return '<label class="chip"><input type="checkbox" data-idx="' + idx + '"' +
+      var score = CORE_SCORES[currentItem][e.name];
+      var core = score !== undefined;
+      return '<label class="chip' + (core ? " core" : "") + '">' +
+        '<input type="checkbox" data-idx="' + idx + '"' +
         (selected.has(idx) ? " checked" : "") + (running ? " disabled" : "") + '>' +
-        '<span>' + esc(e.name) + '</span></label>';
+        '<span class="chip-name">' + esc(e.name) + '</span>' +
+        '</label>';
     }).join("");
     return '<div class="group"><div class="group-head">' +
       '<span class="favor">' + seg.favor + '</span><span class="note">' + seg.note + '</span></div>' +
@@ -1195,9 +1461,9 @@ function renderChecklist(){
       var built2 = BUILT[currentItem];
       var entry = built2.entries[idx];
       if (box.checked){
-        // 同組不同數值可同時勾選疊加；只有權能（PVE／PVP）與主神加護各只能勾一條
+        // 同組不同數值可同時勾選疊加；AND 權能（PVE／PVP）與主神加護各只能勾一條，OR 可多勾任一達成
         var conflict = null;
-        if (entry.seg === "P" || entry.seg === "G"){
+        if (goalMode === "and" && (entry.seg === "P" || entry.seg === "G")){
           selected.forEach(function(s){
             if (built2.entries[s].seg === entry.seg) conflict = built2.entries[s];
           });
@@ -1228,23 +1494,52 @@ function priceValue(){
 }
 
 function playstyleText(){
-  if (selected.size === 0) return "勾選後會依累計門檻自動決定打法。";
+  if (selected.size === 0) return "勾選後會依累計門檻自動決定點法。";
   var built = BUILT[currentItem];
   var goals = computeGoals(built, Array.from(selected));
-  var maxLo = 0, hasA = false, hasB = false;
-  // 以各組瞄準組合（門檻湊得滿、需要爬到的寵愛段最低的組合）判斷打法
-  var ctx = makeCtx(built, Array.from(selected), "smart", 0);
-  for (var gi = 0; gi < ctx.goalCount; gi++){
-    var plan = ctx.goalPlans[gi][0];
-    if (plan.planMaxLo > maxLo) maxLo = plan.planMaxLo;
-    plan.planEntries.forEach(function(e){
-      if (built.entries[e].lo === 0) hasA = true;
-      if (built.entries[e].lo === 3) hasB = true;
+  var maxLo = 0, hasA = false, hasB = false, aimLabel = "";
+  // 以各組瞄準組合（門檻湊得滿、需要爬到的寵愛段最低的組合）判斷點法；
+  // OR 只看最容易的目標（寵愛段最低、其次抽取次數最少）
+  var ctx = makeCtx(built, Array.from(selected), "smart", 0, "auto", goalMode);
+  if (goalMode === "or"){
+    var aimPeak = Infinity, aimDraws = Infinity;
+    for (var gi = 0; gi < ctx.goalCount; gi++){
+      var plan = ctx.goalPlans[gi][0];
+      if (plan.planMaxLo < aimPeak ||
+          (plan.planMaxLo === aimPeak && plan.minDraws < aimDraws)){
+        aimPeak = plan.planMaxLo; aimDraws = plan.minDraws;
+        maxLo = plan.planMaxLo; hasA = false; hasB = false;
+        plan.planEntries.forEach(function(e){
+          if (built.entries[e].lo === 0) hasA = true;
+          if (built.entries[e].lo === 3) hasB = true;
+        });
+        var g = goals.groups[gi];
+        aimLabel = g.groupName + " ≥ +" + fmtVal(g.threshold) + g.unit;
+      }
+    }
+    [["targetPs"], ["targetGs"]].forEach(function(pair){
+      var list = ctx[pair[0]];
+      if (!list.length) return;
+      var peak = built.entries[list[0]].lo;
+      if (peak < aimPeak || (peak === aimPeak && 1 < aimDraws)){
+        aimPeak = peak; aimDraws = 1;
+        maxLo = peak; hasA = false; hasB = false;
+        aimLabel = list.map(function(t){ return built.entries[t].name; }).join(" 或 ");
+      }
+    });
+  } else {
+    for (var gi2 = 0; gi2 < ctx.goalCount; gi2++){
+      var plan2 = ctx.goalPlans[gi2][0];
+      if (plan2.planMaxLo > maxLo) maxLo = plan2.planMaxLo;
+      plan2.planEntries.forEach(function(e){
+        if (built.entries[e].lo === 0) hasA = true;
+        if (built.entries[e].lo === 3) hasB = true;
+      });
+    }
+    goals.specials.forEach(function(t){
+      if (built.entries[t].lo > maxLo) maxLo = built.entries[t].lo;
     });
   }
-  goals.specials.forEach(function(t){
-    if (built.entries[t].lo > maxLo) maxLo = built.entries[t].lo;
-  });
   var main;
   if (maxLo >= 7) main = "3 謙遜開局後連續殷切爬寵愛，爬到 <b>寵愛 7</b> 抽主神加護";
   else if (maxLo === 6) main = "3 謙遜開局後連續殷切爬寵愛，爬到 <b>寵愛 6</b> 抽 2 倍詞條湊滿累計門檻";
@@ -1255,16 +1550,32 @@ function playstyleText(){
   if (maxLo >= 5 && hasA) main = "先抽寵愛 0–2 的低階詞條，再" + main;
   else if (maxLo >= 6 && hasB) main += "，沿途在寵愛 3–5 先抽低階版（與 2 倍版累計湊滿門檻）";
   else if (maxLo === 5 && hasB) main += "，沿途在寵愛 3–5 抽一般詞條（爬過窗口抽到 2 倍版也算達標）";
-  return "打法：" + main + "；同組累計達門檻即可，高階版可替代低階版。沉默就重爬，抽到非目標權能／主神加護或次數不足時提早換新器物，全部達標後謙遜收尾保護。";
+  if (goalMode === "or"){
+    return "點法（任一達成 OR）：瞄準最容易的「" + esc(aimLabel) + "」，" + main +
+      "；途中抽到其他勾選目標也算達標，任一達標後謙遜收尾保護，沉默就重爬" +
+      "（實機點法沉默直接重開），次數不足時依瞄準目標提早換新器物。";
+  }
+  return "點法（全部集齊 AND）：" + main +
+    "；同組累計達門檻即可，高階版可替代低階版。沉默就重爬，抽到非目標權能／主神加護或次數不足時提早換新器物，全部達標後謙遜收尾保護。";
 }
 
 function updateSummary(){
   var built = BUILT[currentItem];
+  modeAndBtn.setAttribute("aria-pressed", goalMode === "and");
+  modeOrBtn.setAttribute("aria-pressed", goalMode === "or");
+  modeAndBtn.disabled = running;
+  modeOrBtn.disabled = running;
+  modeHintEl.textContent = goalMode === "or"
+    ? "OR：勾選的任一目標達成即算成功，自動點法瞄準最容易的目標；權能與主神加護可多勾，任一取得即可。"
+    : "AND：勾選的目標要在同一件全部集齊才算成功；權能與主神加護各只能勾一條。";
   if (selected.size === 0){
     pickedEl.textContent = "尚未勾選詞條";
   } else {
     var labels = goalLabels(built, Array.from(selected));
-    pickedEl.innerHTML = "目標（同組累計達門檻）：<b>" + esc(labels.join("、")) + "</b>";
+    pickedEl.innerHTML = "目標（" + modeLabelOf(goalMode) + "・" +
+      (goalMode === "or" ? "任一組累計達門檻或任一權能／主神加護取得"
+                         : "同組累計達門檻") +
+      "）：<b>" + esc(labels.join(goalJoin(goalMode))) + "</b>";
   }
   playstyleEl.innerHTML = playstyleText();
   clearBtn.disabled = running || selected.size === 0;
@@ -1286,6 +1597,28 @@ clearBtn.addEventListener("click", function(){
   renderChecklist(); updateSummary(); markStale();
 });
 priceEl.addEventListener("input", function(){ updateSummary(); markStale(); });
+
+function setGoalMode(mode){
+  if (running || goalMode === mode) return;
+  if (mode === "and"){
+    // OR 多勾的權能／主神加護在 AND 不可能同時持有：保留勾選，請先取消多餘的
+    var built = BUILT[currentItem], countP = 0, countG = 0;
+    selected.forEach(function(sel){
+      if (built.entries[sel].seg === "P") countP++;
+      if (built.entries[sel].seg === "G") countG++;
+    });
+    if (countP > 1 || countG > 1){
+      msgEl.textContent = "切換回全部集齊（AND）前，請先取消多餘的權能／主神加護：" +
+        "AND 每器物權能與主神加護各只能有 1 個，OR 才能多勾任一達成。";
+      return;
+    }
+  }
+  goalMode = mode;
+  msgEl.textContent = "";
+  updateSummary(); markStale();
+}
+modeAndBtn.addEventListener("click", function(){ setGoalMode("and"); });
+modeOrBtn.addEventListener("click", function(){ setGoalMode("or"); });
 
 function fmtYi(wan){
   var yi = wan / 10000;
@@ -1335,22 +1668,24 @@ function replayReason(a, ctx, built){
 
 function replayStepHtml(ctx, built, s){
   if (s.type === "tail"){
-    return '<li class="tail"><span class="step-no">收尾</span>' +
+    return '<li class="tail"><span class="step-no">收尾</span><span class="step-body">' +
       (s.count > 0
-        ? '全部達標，剩餘 ' + s.count + ' 次全謙遜收尾保護（基納 ' + fmtMoney(s.kinah) +
+        ? (ctx.orMode ? '任一達成，已達標' : '全部達標') + '，剩餘 ' + s.count +
+          ' 次全謙遜收尾保護（基納 ' + fmtMoney(s.kinah) +
           '・聖痕 ' + s.stig + '，計入成本）'
-        : '全部達標，20 次剛好用完，無剩餘次數收尾') + '</li>';
+        : (ctx.orMode ? '任一達成，已達標' : '全部達標') +
+          '，20 次剛好用完，無剩餘次數收尾') + '</span></li>';
   }
   var head = '<span class="step-no">第 ' + s.n + ' 次</span>';
   if (s.type === "humble"){
     return '<li>' + head + '<span class="step-type humble">謙遜</span>' +
-      '<span class="step-meta">寵愛 ' + s.favor + ' → ' + s.favorAfter +
+      '<span class="step-body"><span class="step-meta">寵愛 ' + s.favor + ' → ' + s.favorAfter +
       (s.favor >= 3 ? '（已達 3，重置）' : '') +
       '・累積加成 +' + s.bonus + '%' + (s.bonus >= 45 ? '（已疊滿）' : '') +
-      '</span></li>';
+      '</span></span></li>';
   }
   function isTarget(idx){
-    return ctx.entryGoal[idx] >= 0 || idx === ctx.targetP || idx === ctx.targetG;
+    return ctx.entryGoal[idx] >= 0 || !!ctx.isSpecialTarget[idx];
   }
   var meta = '寵愛 ' + s.favor + '・成功率 ' + s.rate + '%（基礎 ' + F_BASE[s.favor] +
     '%＋累積加成 ' + s.bonus + '%' + (s.useInc ? '＋祈願香 10%' : '，未用香') + '）';
@@ -1361,13 +1696,16 @@ function replayStepHtml(ctx, built, s){
         '，池內無可抽加護（已持有或被排除）';
     } else {
       var e = built.entries[s.pick];
-      var blocks = (ctx.targetP >= 0 && ctx.excl[s.pick] === 1 && s.pick !== ctx.targetP) ||
-                   (ctx.targetG >= 0 && ctx.excl[s.pick] === 2 && s.pick !== ctx.targetG);
+      var blocks = (ctx.targetPs.length && ctx.excl[s.pick] === 1 &&
+                    !ctx.isSpecialTarget[s.pick]) ||
+                   (ctx.targetGs.length && ctx.excl[s.pick] === 2 &&
+                    !ctx.isSpecialTarget[s.pick]);
       result = '<span class="respond">回應</span>，寵愛 ' + s.favor + ' → ' + s.favorAfter +
         '，抽到 ' + (isTarget(s.pick)
           ? '<b class="target-name">' + esc(e.name) + '</b><span class="tag">目標</span>'
           : '<b>' + esc(e.name) + '</b>') +
-        (blocks ? '<span class="tag block">擋住目標</span>' : '');
+        (blocks ? '<span class="tag block">' +
+          (ctx.orMode ? '擋住該類目標' : '擋住目標') + '</span>' : '');
     }
   } else {
     var lostHtml = s.lost.length
@@ -1384,7 +1722,7 @@ function replayStepHtml(ctx, built, s){
         : '');
   }
   return '<li>' + head + '<span class="step-type earnest">殷切</span>' +
-    '<span class="step-meta">' + meta + '</span>' + result + '</li>';
+    '<span class="step-body"><span class="step-meta">' + meta + '</span>' + result + '</span></li>';
 }
 
 function runReplay(){
@@ -1393,7 +1731,7 @@ function runReplay(){
   if (isNaN(price)){ msgEl.textContent = "祈願香單價請填 0 以上的數字。"; return; }
   var built = BUILT[currentItem];
   var targets = Array.from(selected);
-  var ctx = makeCtx(built, targets, "smart", price, replayMethod);
+  var ctx = makeCtx(built, targets, "smart", price, replayMethod, goalMode);
   var artifacts = [], totals = { kinah:0, stig:0, inc:0 }, successAt = 0;
   for (var n = 1; n <= 25; n++){
     ctx.log = [];
@@ -1412,15 +1750,18 @@ function runReplay(){
   hasReplay = true;
   replayStaleEl.classList.remove("on");
   var isReal = replayMethod === "real";
-  replayTitleEl.textContent = "一輪模擬過程・" + (isReal ? "實機點法" : "期望值最低（現行自動）");
-  replayForwhatEl.innerHTML = "<b>" + esc(built.item.label) + "</b>・" +
-    esc(goalLabels(built, targets).join("、")) +
-    "（打法：<b>" + (isReal ? "實機點法" : "期望值最低（現行自動）") + "</b>；" +
+  replayTitleEl.textContent = "一輪模擬過程・" + (isReal ? "實機點法" : "期望值最低（現行自動）") +
+    "・" + modeLabelOf(goalMode);
+  replayForwhatEl.innerHTML = "<b>" + esc(built.item.label) + "</b>・目標模式：<b>" +
+    modeLabelOf(goalMode) + "</b>・" +
+    esc(goalLabels(built, targets).join(goalJoin(goalMode))) +
+    "（點法：<b>" + (isReal ? "實機點法" : "期望值最低（現行自動）") + "</b>；" +
     (isReal
-      ? "左 3 謙遜後右邊殷切爬寵愛，寵愛 ≥3 殷切沉默直接重開新件，目標全出齊謙遜到底收尾"
+      ? "左 3 謙遜後右邊殷切爬寵愛，寵愛 ≥3 殷切沉默直接重開新件，" +
+        (goalMode === "or" ? "任一目標達標就謙遜到底收尾" : "目標全出齊謙遜到底收尾")
       : "沉默後在同一件左 3 重爬") +
     "。智慧用香，祈願香單價 " + price.toLocaleString("en-US") +
-    " 萬基納；與估算同一引擎，逐件重播一輪。切換打法後按「再看一輪」用該打法重跑）";
+    " 萬基納；與估算同一引擎，逐件重播一輪。切換點法後按「再看一輪」用該點法重跑）";
   replayOutcomeEl.textContent = successAt
     ? "第 " + successAt + " 件達標・含香總花費 " + fmtMoney(total)
     : "25 件內未達標・已花含香 " + fmtMoney(total);
@@ -1430,7 +1771,7 @@ function runReplay(){
     var cum = a.cumKinah + a.cumInc * price;
     var steps = a.steps.length
       ? a.steps.map(function(s){ return replayStepHtml(ctx, built, s); }).join("")
-      : '<li>尚未祈願即判定無法達標。</li>';
+      : '<li class="plain">尚未祈願即判定無法達標。</li>';
     return '<section class="replay-item"><h3>第 ' + a.n + ' 件' +
       '<span class="reason' + (r.cls ? " " + r.cls : "") + '">' + esc(r.text) + '</span>' +
       '<span class="cost">本件含香 ' + fmtMoney(cost) + '・累計 ' + fmtMoney(cum) + '</span></h3>' +
@@ -1458,7 +1799,7 @@ function setReplayMethod(method){
   replayMethod = method;
   replayMethodRealBtn.setAttribute("aria-pressed", method === "real");
   replayMethodAutoBtn.setAttribute("aria-pressed", method === "auto");
-  // 切換即用新打法重跑一輪方便校對；之後按「再看一輪」也沿用目前打法
+  // 切換即用新點法重跑一輪方便校對；之後按「再看一輪」也沿用目前點法
   if (hasReplay && selected.size > 0) runReplay();
 }
 replayMethodRealBtn.addEventListener("click", function(){ setReplayMethod("real"); });
@@ -1480,20 +1821,21 @@ runBtn.addEventListener("click", function(){
   var targets = Array.from(selected);
   var itemLabel = built.item.label;
   var targetNames = goalLabels(built, targets);
+  var mode = goalMode;
   cancelFlag = false;
   setRunning(true);
   staleEl.classList.remove("on");
   progressEl.classList.add("on");
   var startedAt = performance.now();
   var states = STRATEGIES.map(function(s){
-    return { strat:s, state:makeRunState(makeCtx(built, targets, s.key, price)) };
+    return { strat:s, state:makeRunState(makeCtx(built, targets, s.key, price, "auto", mode)) };
   });
-  // 打法比較：現行自動打法沿用智慧用香結果、「殷切最多 5 次」與 3 謙 1 殷相同共用結果，
-  // 不可能達標的打法不模擬，其餘以智慧用香、較少成功樣本模擬
+  // 點法比較：現行自動點法沿用智慧用香結果、「殷切最多 5 次」與 3 謙 1 殷相同共用結果，
+  // 不可能達標的點法不模擬，其餘以智慧用香、較少成功樣本模擬
   var compare = METHODS.map(function(method){
     if (method.key === "auto") return { method:method, kind:"auto" };
     if (method.key === "cap5") return { method:method, kind:"reuse", reuseKey:"cycle3" };
-    var ctx = makeCtx(built, targets, "smart", price, method.key);
+    var ctx = makeCtx(built, targets, "smart", price, method.key, mode);
     if (!methodFeasible(ctx)) return { method:method, kind:"infeasible" };
     return { method:method, kind:"sim",
              state:makeRunState(ctx, { minRounds:COMPARE_MIN_ROUNDS,
@@ -1504,7 +1846,7 @@ runBtn.addEventListener("click", function(){
     return { label:states[i].strat.label, state:states[i].state };
   }).concat(compare.filter(function(c){ return c.kind === "sim"; })
                     .map(function(c){
-                      return { label:"打法比較・" + c.method.label, state:c.state };
+                      return { label:"點法比較・" + c.method.label, state:c.state };
                     }));
   var orderPos = 0;
 
@@ -1541,7 +1883,7 @@ runBtn.addEventListener("click", function(){
     if (current.state.finished){
       orderPos++;
       if (orderPos >= tasks.length){
-        finish(states, compare, itemLabel, targetNames, price);
+        finish(states, compare, itemLabel, targetNames, price, mode);
         return;
       }
     }
@@ -1552,7 +1894,7 @@ runBtn.addEventListener("click", function(){
 
 cancelBtn.addEventListener("click", function(){ cancelFlag = true; });
 
-function finish(states, compare, itemLabel, targetNames, price){
+function finish(states, compare, itemLabel, targetNames, price, mode){
   setRunning(false);
   hasResults = true;
   var results = states.map(function(s){
@@ -1564,7 +1906,8 @@ function finish(states, compare, itemLabel, targetNames, price){
   var best = valid.length
     ? valid.reduce(function(a, r){ return r.meanTotal < a.meanTotal ? r : a; }, valid[0])
     : null;
-  forwhatEl.innerHTML = "<b>" + esc(itemLabel) + "</b>・" + esc(targetNames.join("、")) +
+  forwhatEl.innerHTML = "<b>" + esc(itemLabel) + "</b>・目標模式：<b>" +
+    modeLabelOf(mode) + "</b>・" + esc(targetNames.join(goalJoin(mode))) +
     "（祈願香單價 " + price.toLocaleString("en-US") +
     " 萬基納；每種策略模擬單輪至成功約 " + TARGET_SUCCESSES.toLocaleString("en-US") +
     " 輪，最少 " + MIN_ROUNDS.toLocaleString("en-US") + " 輪、最多 " +
@@ -1596,7 +1939,7 @@ function finish(states, compare, itemLabel, targetNames, price){
       '</dl></article>';
   }).join("");
 
-  // 打法比較表
+  // 點法比較表
   var rowByKey = {};
   compare.forEach(function(c){
     var row = { method:c.method, summary:null, infeasible:false, rounds:0 };
@@ -1637,16 +1980,18 @@ function finish(states, compare, itemLabel, targetNames, price){
     return av - bv;
   });
   compareEl.innerHTML =
-    '<h3>打法比較</h3>' +
-    '<p class="note">全部以智慧用香模擬，期望總花費含祈願香折算（單價同上）；實機點法寵愛 ≥3 殷切沉默直接換新件，' +
-    '現行自動打法沉默後同件重爬；固定循環不看目標窗口照表操課，' +
-    '全部達標後謙遜收尾、被非目標權能／主神加護擋住提早重開。比較打法模擬至成功約 ' +
+    '<h3>點法比較</h3>' +
+    '<p class="note">目標模式：' + modeLabelOf(mode) +
+    (mode === "or" ? '，任一目標達標即成功，任一目標可達的點法才跑模擬' : '') +
+    '。全部以智慧用香模擬，期望總花費含祈願香折算（單價同上）；實機點法寵愛 ≥3 殷切沉默直接換新件，' +
+    '現行自動點法沉默後同件重爬；固定循環不看目標窗口照表操課，' +
+    '達標後謙遜收尾、被非目標權能／主神加護擋住提早重開（OR 改瞄準其他目標）。比較點法模擬至成功約 ' +
     COMPARE_TARGET_SUCCESSES.toLocaleString("en-US") + ' 輪（最少 ' +
     COMPARE_MIN_ROUNDS.toLocaleString("en-US") + ' 輪、最多 ' +
     COMPARE_MAX_ROUNDS.toLocaleString("en-US") +
-    ' 輪），現行自動打法沿用上方智慧用香結果。依期望總花費由低到高排序。</p>' +
+    ' 輪），現行自動點法沿用上方智慧用香結果。依期望總花費由低到高排序。</p>' +
     '<table class="compare-table"><thead><tr>' +
-    '<th scope="col">打法</th><th scope="col">單件達標率</th><th scope="col">平均器物件數</th>' +
+    '<th scope="col">點法</th><th scope="col">單件達標率</th><th scope="col">平均器物件數</th>' +
     '<th scope="col">期望總花費</th><th scope="col">比最貴省</th></tr></thead><tbody>' +
     sortedRows.map(function(r){
       var isBest = r === cheapest;
