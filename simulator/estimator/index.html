@@ -184,6 +184,84 @@
   .rules ul{ margin:0; padding-left:20px; }
   .rules li{ margin:6px 0; }
   .rules b{ color:#cfd8ec; }
+  .replay-btn{
+    appearance:none; cursor:pointer; flex:1 1 220px; min-height:54px; border-radius:14px;
+    border:1px solid var(--gold); font-family:inherit; font-size:17px; font-weight:900;
+    letter-spacing:.04em; color:var(--gold-bright);
+    background:linear-gradient(180deg, rgba(201,162,39,.16), rgba(201,162,39,.05));
+  }
+  .replay-btn:disabled{ opacity:.45; cursor:default; }
+  .replay{ display:none; }
+  .replay.on{ display:block; }
+  .replay-head{ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:space-between; }
+  .replay-head h2{ margin:0; }
+  .again-btn{
+    appearance:none; cursor:pointer; min-height:40px; padding:8px 16px; border-radius:999px;
+    background:rgba(201,162,39,.10); border:1px solid var(--gold); color:var(--gold-bright);
+    font-family:inherit; font-size:14px; font-weight:900;
+  }
+  .again-btn:disabled{ opacity:.45; cursor:default; }
+  .replay-method{
+    display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; padding:5px;
+    border:1px solid var(--line-soft); border-radius:999px; background:rgba(7,13,26,.6);
+    width:fit-content; max-width:100%;
+  }
+  .replay-method button{
+    appearance:none; cursor:pointer; min-height:40px; padding:8px 16px; border-radius:999px;
+    border:1px solid transparent; background:transparent; color:var(--muted);
+    font-family:inherit; font-size:14px; font-weight:900;
+  }
+  .replay-method button[aria-pressed="true"]{
+    color:#231a02; border-color:#e6c65c;
+    background:linear-gradient(180deg,#f0d47a,#c9a227);
+  }
+  .replay-method button:disabled{ opacity:.45; cursor:default; }
+  @media (max-width:640px){
+    .replay-method{ width:100%; border-radius:14px; }
+    .replay-method button{ flex:1 1 0; padding:8px 6px; }
+  }
+  .replay .for-what{ color:var(--muted); font-size:14px; margin:10px 0 4px; }
+  .replay .for-what b{ color:var(--text); }
+  .replay-outcome{ font-size:16px; font-weight:900; color:var(--gold-bright); margin:2px 0 12px; font-variant-numeric:tabular-nums; }
+  .replay-scroll{
+    max-height:min(72vh, 680px); overflow-y:auto; -webkit-overflow-scrolling:touch;
+    border:1px solid var(--line-soft); border-radius:12px; padding:2px 14px;
+    background:rgba(7,13,26,.45);
+  }
+  .replay-item{ padding:12px 0; border-bottom:1px solid var(--line-soft); }
+  .replay-item h3{
+    display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center;
+    font-size:15px; margin:0 0 6px; font-weight:900;
+  }
+  .replay-item .cost{
+    margin-left:auto; color:var(--faint); font-size:12.5px; font-weight:500;
+    font-variant-numeric:tabular-nums;
+  }
+  .reason{ font-size:12.5px; font-weight:900; border-radius:999px; padding:2px 9px; border:1px solid var(--line-soft); color:var(--muted); }
+  .reason.ok{ color:var(--green); border-color:rgba(143,227,176,.5); background:rgba(143,227,176,.08); }
+  .reason.bad{ color:var(--red); border-color:rgba(255,157,138,.5); background:rgba(255,157,138,.07); }
+  .replay-steps{ list-style:none; margin:0; padding:0; }
+  .replay-steps li{ padding:5px 0; border-bottom:1px dashed rgba(201,162,39,.07); font-size:14px; }
+  .replay-steps li:last-child{ border-bottom:none; }
+  .replay-steps li.tail{ color:#cfd8ec; }
+  .step-no{ display:inline-block; min-width:48px; color:var(--faint); font-variant-numeric:tabular-nums; }
+  .step-type{ display:inline-block; min-width:38px; font-weight:900; }
+  .step-type.humble{ color:var(--green); }
+  .step-type.earnest{ color:var(--gold-bright); }
+  .step-meta{ color:var(--muted); font-variant-numeric:tabular-nums; margin-right:8px; }
+  .respond{ color:var(--green); font-weight:900; }
+  .silence{ color:var(--red); font-weight:900; }
+  .target-name{ color:var(--gold-bright); font-weight:900; }
+  .tag{
+    display:inline-block; margin-left:6px; font-size:11.5px; font-weight:900; letter-spacing:.04em;
+    color:var(--gold-bright); border:1px solid rgba(217,182,74,.55); border-radius:999px; padding:0 7px;
+    vertical-align:1px;
+  }
+  .tag.block{ color:var(--red); border-color:rgba(255,157,138,.55); }
+  .replay-summary{ padding:14px 0 16px; }
+  .replay-summary h3{ font-size:16px; margin:0 0 4px; font-weight:900; letter-spacing:.04em; }
+  .replay-summary .rows{ margin-top:6px; }
+  .replay-summary .hint{ margin:10px 0 0; }
   @media (max-width:640px){
     .wrap{ padding:14px 12px 48px; }
     .panel{ padding:14px 12px; }
@@ -240,6 +318,7 @@
     <div class="playstyle" id="playstyle">勾選後會依累計門檻自動決定打法。</div>
     <div class="run-row">
       <button class="run-btn" id="run" type="button" disabled>開始估算</button>
+      <button class="replay-btn" id="replay-btn" type="button" disabled>看一輪模擬過程</button>
       <button class="cancel-btn" id="cancel" type="button" hidden>取消</button>
     </div>
     <div class="progress" id="progress">
@@ -256,14 +335,30 @@
     <div class="compare" id="compare"></div>
   </section>
 
+  <section class="panel replay" id="replay" aria-labelledby="h-replay">
+    <div class="replay-head">
+      <h2 id="h-replay">一輪模擬過程・實機點法</h2>
+      <button class="again-btn" id="replay-again" type="button">再看一輪</button>
+    </div>
+    <div class="replay-method" role="group" aria-label="模擬過程打法">
+      <button type="button" id="replay-method-real" aria-pressed="true">實機點法</button>
+      <button type="button" id="replay-method-auto" aria-pressed="false">期望值最低（現行自動）</button>
+    </div>
+    <p class="stale" id="replay-stale">勾選或單價已變更，下面是上一輪的過程，請按「看一輪模擬過程」重新跑一輪。</p>
+    <p class="for-what" id="replay-forwhat"></p>
+    <p class="replay-outcome" id="replay-outcome"></p>
+    <div class="replay-scroll" id="replay-scroll" tabindex="0" aria-label="模擬過程（可捲動）"></div>
+  </section>
+
   <section class="panel rules" aria-labelledby="h-rules">
     <h2 id="h-rules">估算方式</h2>
     <ul>
       <li><b>成功定義（高階版可替代低階版）：</b>勾選是「至少有這些效果」。同組詞條把勾選的數值加總成累計門檻，持有的同組詞條數值累計達門檻就算達標：只勾完美 +1%＝完美累計 ≥ +1%，抽到完美 +2% 直接達標；同時勾完美 +1% 與 +2%＝累計 ≥ +3%，要湊滿 +3% 才算。所有組都達門檻、且勾選的權能／主神加護有持有，才算成功，必須在同一個器物的 20 次祈願內同時成立；沒達標就換新器物重刷。同一條相同數值的加護不會重複出現，但同組不同數值可以同時持有、數值疊加（例如最大攻擊力 +15 再 +30＝+45）；沉默失去加護時累計同步扣減。權能與主神加護維持精確判定：權能每器物只能有 1 個（PVE／PVP 二選一）、主神加護每器物也只能有 1 個，勾選時會擋下不可能同時持有的組合，抽到非目標的權能／主神加護擋住目標時該輪提早重開。</li>
       <li><b>打法自動決定：</b>依累計門檻判斷打法：門檻在寵愛 3–4 池湊得滿的（例如完美 ≥ +1%）是一般詞條打法，3 謙遜疊滿 +45 加成 → 1 殷切循環；門檻要爬到寵愛 6 抽 2 倍版才湊得滿的（例如完美 ≥ +3%）、權能（寵愛 5）、主神加護（寵愛 7），3 謙遜開局後連續殷切爬寵愛。爬寵愛必經高階版池子時（拚主神加護、2 倍門檻等）抽到高階版同樣計入累計，不會因為低階版窗口被爬過就降寵愛；若高階版要專程爬到更高寵愛才抽得到（例如拚權能時完美 +2% 在寵愛 6），寵愛 6 以上回應率低、沉默掉 2–3 個加護，實測比謙遜循環回寵愛 3–5 重抽更貴，打法會選擇循環重爬，剩餘次數不足循環時才直接在高寵愛拚高階版。沒有替代、必須回低階池補時（例如完美 ≥ +3% 補 +1%）同樣謙遜降回來。抽到非目標的權能／主神加護擋住目標、或剩餘次數不足以湊滿門檻時，提早換新器物省錢；全部達標後剩餘次數全謙遜收尾保護。</li>
       <li><b>祈願香三種策略一起比：</b>全用香、不用香、智慧用香（寵愛 5 以上必用；瞄準詞條或可替代的高階版已在當前寵愛池內時用；剩餘次數 ≤5 且未達標時用；爬寵愛初期不用）。期望總花費最低的標示為最便宜，並附中位數與 90% 分位（運氣差時大約要準備的量）。</li>
-      <li><b>打法比較：</b>結果下方另列 9 種打法，全部以智慧用香模擬、期望總花費含祈願香折算，依期望由低到高排序，最便宜標「推薦」並顯示與最貴打法相比省幾 %。固定循環打法不看目標窗口、照表操課，但全部達標後全謙遜收尾保護、抽到非目標權能／主神加護擋住目標時提早重開，與現行打法一致；止損打法在第 4／6／8 次祈願後檢查，祝福少於 2 項立即重開。某打法在勾選目標下不可能達標時（例如 3 謙 1 殷的殷切都在寵愛 3，永遠抽不到權能）直接顯示「無法達標」、不跑模擬。3 謙 1 殷在 20 次內恰好殷切 5 次，與「殷切最多 5 次」版完全相同，兩列共用同一份模擬結果；現行自動打法沿用上方智慧用香卡片的結果。</li>
+      <li><b>打法比較：</b>結果下方另列 10 種打法，全部以智慧用香模擬、期望總花費含祈願香折算，依期望由低到高排序，最便宜標「推薦」並顯示與最貴打法相比省幾 %。其中「實機點法（左3右3・沉默重開）」左 3 謙遜堆寵愛與加成後右邊殷切爬寵愛（普通詞條維持 3 謙 1 殷循環），爬寵愛途中殷切沉默（寵愛 ≥3 時殷切失敗）直接換新件、不在同一件重爬，目標全出齊就謙遜到底收尾；現行自動打法維持不變，沉默後在同一件重爬。固定循環打法不看目標窗口、照表操課，但全部達標後全謙遜收尾保護、抽到非目標權能／主神加護擋住目標時提早重開，與現行打法一致；止損打法在第 4／6／8 次祈願後檢查，祝福少於 2 項立即重開。某打法在勾選目標下不可能達標時（例如 3 謙 1 殷的殷切都在寵愛 3，永遠抽不到權能）直接顯示「無法達標」、不跑模擬。3 謙 1 殷在 20 次內恰好殷切 5 次，與「殷切最多 5 次」版完全相同，兩列共用同一份模擬結果；現行自動打法沿用上方智慧用香卡片的結果。</li>
       <li><b>蒙地卡羅模擬（只模擬單輪）：</b>一輪最多 20 次、含提早重開判定；量出單輪成功率 p 與單輪平均花費後，期望總花費＝單輪平均花費 ÷ p、期望重開次數＝(1-p)/p，基納／聖痕／祈願香的期望同理。中位數與 90% 分位以幾何分布推算所需輪數，再結合成功輪與失敗輪的花費平均與變異估計。樣本數自適應：跑到成功輪約 2,000 輪為止（最少 2 萬輪、最多 40 萬輪），結果附估計誤差範圍（約 95% 信賴區間）。回應率、寵愛重置都算進去；沉默掉加護以取得的每一條為單位隨機失去，權能／主神加護失去後可再抽。估算中可隨時取消。</li>
+      <li><b>看一輪模擬過程：</b>勾好目標後按「看一輪模擬過程」，會用與估算完全相同的引擎（智慧用香、祈願香單價用上方輸入值）逐件逐次重播一輪：每一步的謙遜／殷切、祈願當下寵愛度、成功率、抽到的加護、沉默失去的加護與重開原因都列出來，跑到達標或最多 25 件為止，每按一次換一輪新的。過程可切換打法：預設「實機點法」（左 3 謙遜後右邊殷切爬寵愛，寵愛 ≥3 殷切沉默直接重開新件；普通詞條 3 謙 1 殷循環、沉默同樣直接重開；目標全出齊就謙遜到底收尾），也可切到「期望值最低（現行自動）」校對，兩者差異在沉默後直接重開或在同一件重爬。單輪過程只是其中一種可能結果，期望值仍以上方估算為準。</li>
     </ul>
   </section>
 </main>
@@ -357,7 +452,9 @@ var COMPARE_MAX_ROUNDS = 250000;
 var COMPARE_TARGET_SUCCESSES = 1000;
 var METHODS = [
   { key:"auto",   label:"現行自動打法",
-    desc:"依詞條決定：一般詞條 3 謙遜 1 殷切循環、特殊詞條連續殷切爬寵愛" },
+    desc:"依詞條決定：一般詞條 3 謙遜 1 殷切循環、特殊詞條連續殷切爬寵愛，沉默後同件重爬" },
+  { key:"real",   label:"實機點法（左3右3・沉默重開）",
+    desc:"左 3 謙遜堆寵愛與加成後右邊殷切爬寵愛（普通詞條 3 謙 1 殷循環），寵愛 ≥3 殷切沉默直接換新件、不在同一件重爬；目標全出齊謙遜到底收尾" },
   { key:"cycle3", label:"3 謙遜 + 1 殷切", cycle:3,
     desc:"20 次內固定循環，不看目標窗口" },
   { key:"cycle2", label:"2 謙遜 + 1 殷切", cycle:2,
@@ -497,7 +594,10 @@ function makeCtx(built, targets, strategy, price, methodKey){
     singleCoverAlt: new Int16Array(n),
     needHasA:false, needSpecial:false, needRequiredPeak:0,
     needRemPlanCount:0, needSingleCoverAltCount:0, needCompletingAlt:false,
-    needUnsatGoals:0
+    needUnsatGoals:0,
+    // 可選的過程記錄（看一輪模擬過程用）：log 為陣列時 runArtifact 逐次寫入，
+    // 為 null 時完全不記錄，不影響估算效能、隨機序列與結果
+    log:null, logReason:null, logReasonDetail:-1
   };
 }
 
@@ -506,7 +606,8 @@ function makeCtx(built, targets, strategy, price, methodKey){
 // 不掉或掉非目標）做可達性搜尋，含止損檢查與沉默強制掉加護。
 function methodFeasible(ctx){
   var method = ctx.method;
-  if (!method || method.key === "auto") return true;
+  // 實機點法與現行自動一樣依詞條決定左右點法，只是沉默後重開，可達性相同
+  if (!method || method.key === "auto" || method.key === "real") return true;
   var i, j;
   // 最少抽取次數 vs 20 次內殷切次數
   var maxEarnest = 0, ec = 0;
@@ -711,12 +812,19 @@ function runArtifact(ctx, cur){
   var unsatGoals = ctx.goalCount; // 尚未達累計門檻的組數
   var specialsLeft = (ctx.targetP >= 0 ? 1 : 0) + (ctx.targetG >= 0 ? 1 : 0);
   var i, gi;
+  var log = ctx.log || null;
+  ctx.logReason = null;
+  ctx.logReasonDetail = -1;
   ctx.heldEntry.fill(0);
   ctx.goalMask.fill(0);
   while (used < 20){
     // 目標權能／主神加護被另一條擋住：該輪不可能成功，提早重開
-    if (ctx.targetP >= 0 && heldP >= 0 && heldP !== ctx.targetP) return false;
-    if (ctx.targetG >= 0 && heldG >= 0 && heldG !== ctx.targetG) return false;
+    if (ctx.targetP >= 0 && heldP >= 0 && heldP !== ctx.targetP){
+      ctx.logReason = "blocked"; ctx.logReasonDetail = heldP; return false;
+    }
+    if (ctx.targetG >= 0 && heldG >= 0 && heldG !== ctx.targetG){
+      ctx.logReason = "blocked"; ctx.logReasonDetail = heldG; return false;
+    }
     // 還缺什麼：各未達標組瞄準組合的詞條 + 未取得的權能／主神加護
     var remCount = 0, hasA = false, special = false, requiredPeak = 0;
     var minDraws = specialsLeft, remPlanCount = 0, altCount = 0;
@@ -761,7 +869,7 @@ function runArtifact(ctx, cur){
     ctx.needUnsatGoals = unsatGoals;
     var stepsLeft = 20 - used;
     var action;
-    if (ctx.method.key === "auto"){
+    if (ctx.method.key === "auto" || ctx.method.key === "real"){
       action = decide(ctx, f, bonus, stepsLeft);
       // 提早重開判斷：樂觀估計最少還需要幾步（瞄準組合與替代組合取較省的）
       var setup = 0, f1 = f;
@@ -785,7 +893,9 @@ function runArtifact(ctx, cur){
         }
         if (best > minEarnest) minEarnest = best;
       }
-      if (stepsLeft < setup + minEarnest) return false;
+      if (stepsLeft < setup + minEarnest){
+        ctx.logReason = "insufficient"; return false;
+      }
     } else {
       // 固定循環照表操課，不看目標窗口、不做次數不足的提早重開；
       // 達標收尾與被非目標權能／主神加護擋住提早重開與現行一致
@@ -793,11 +903,14 @@ function runArtifact(ctx, cur){
     }
 
     if (action === 0){ // 謙遜
+      var fBeforeH = f;
       cur.kinah += 100 * ctx.mult;
       cur.stig += 1;
       used++;
       bonus = Math.min(45, bonus + 15);
       f = f >= 3 ? 1 : f + 1;
+      if (log) log.push({ n:used, type:"humble", favor:fBeforeH, favorAfter:f,
+                          bonus:bonus, kinah:100 * ctx.mult, stig:1 });
     } else { // 殷切
       earnestCount++;
       var useInc = false;
@@ -817,15 +930,17 @@ function runArtifact(ctx, cur){
           }
         }
       }
-      cur.kinah += F_KINAH[f] * ctx.mult;
-      cur.stig += F_STIG[f];
+      var fBefore = f, bonusBefore = bonus;
+      var earnestKinah = F_KINAH[f] * ctx.mult, earnestStig = F_STIG[f];
+      cur.kinah += earnestKinah;
+      cur.stig += earnestStig;
       used++;
       if (useInc) cur.inc++;
       var rate = F_BASE[f] + bonus + (useInc ? 10 : 0);
       if (rate > 100) rate = 100;
       bonus = 0;
       if (Math.random() * 100 < rate){
-        var pool = ctx.pools[f], availCount = 0;
+        var pool = ctx.pools[f], availCount = 0, pickIdx = -1;
         for (i = 0; i < pool.length; i++){
           var cand = pool[i];
           if (ctx.heldEntry[cand]) continue; // 完全相同的詞條（同名同數值）不重複；同組不同數值可疊加
@@ -835,6 +950,7 @@ function runArtifact(ctx, cur){
         }
         if (availCount > 0){
           var pick = ctx.avail[(Math.random() * availCount) | 0];
+          pickIdx = pick;
           ctx.heldEntry[pick] = 1;
           ctx.heldList[heldCount++] = pick;
           if (ctx.excl[pick] === 1) heldP = pick;
@@ -846,23 +962,36 @@ function runArtifact(ctx, cur){
             ctx.goalMask[gi] |= ctx.entryBit[pick]; // 同組累計增加
             if (!wasSat && ctx.goalPlans[gi][ctx.goalMask[gi]].satisfied) unsatGoals--;
           }
-          // 抽到非目標的權能／主神加護擋住目標：該輪直接重開
-          if (ctx.targetP >= 0 && heldP >= 0 && heldP !== ctx.targetP) return false;
-          if (ctx.targetG >= 0 && heldG >= 0 && heldG !== ctx.targetG) return false;
+        }
+        if (log) log.push({ n:used, type:"earnest", favor:fBefore, bonus:bonusBefore,
+                            useInc:useInc, rate:rate, result:"respond", pick:pickIdx,
+                            favorAfter:Math.min(10, fBefore + 1),
+                            kinah:earnestKinah, stig:earnestStig });
+        // 抽到非目標的權能／主神加護擋住目標：該輪直接重開
+        if (ctx.targetP >= 0 && heldP >= 0 && heldP !== ctx.targetP){
+          ctx.logReason = "blocked"; ctx.logReasonDetail = heldP; return false;
+        }
+        if (ctx.targetG >= 0 && heldG >= 0 && heldG !== ctx.targetG){
+          ctx.logReason = "blocked"; ctx.logReasonDetail = heldG; return false;
         }
         f = f < 10 ? f + 1 : 10;
         if (unsatGoals === 0 && specialsLeft === 0){
           var tail = 20 - used; // 全部達標後全謙遜收尾
           cur.kinah += tail * 100 * ctx.mult;
           cur.stig += tail;
+          if (log) log.push({ type:"tail", count:tail,
+                              kinah:tail * 100 * ctx.mult, stig:tail });
+          ctx.logReason = "success";
           return true;
         }
       } else {
+        var lostList = log ? [] : null, heldBefore = heldCount;
         if (F_LOSSN[f] > 0 && heldCount > 0 && Math.random() * 100 < F_LOSSP[f]){
           var n = Math.min(F_LOSSN[f], heldCount);
           while (n-- > 0){
             var idx = (Math.random() * heldCount) | 0;
             var lost = ctx.heldList[idx];
+            if (log) lostList.push(lost);
             ctx.heldList[idx] = ctx.heldList[--heldCount];
             ctx.heldEntry[lost] = 0;
             if (lost === heldP) heldP = -1; // 權能失去後可再抽
@@ -876,15 +1005,28 @@ function runArtifact(ctx, cur){
             }
           }
         }
+        if (log) log.push({ n:used, type:"earnest", favor:fBefore, bonus:bonusBefore,
+                            useInc:useInc, rate:rate, result:"silence", lost:lostList,
+                            heldBefore:heldBefore, favorAfter:0,
+                            kinah:earnestKinah, stig:earnestStig });
+        // 實機點法：爬寵愛途中殷切沉默（寵愛 ≥3）直接重開新件，不在同一件左 3 重爬；
+        // 期望值最低（現行自動）維持沉默歸零後同件重爬
+        if (ctx.method.key === "real" && fBefore >= 3){
+          ctx.logReason = "real-silence";
+          return false;
+        }
         f = 0;
       }
     }
     // 止損打法：第 N 次祈願後祝福少於 2 項立即重開（該次已達標會在上面先成功收尾）
     if (ctx.method.checkStep && used === ctx.method.checkStep && heldCount < 2){
+      ctx.logReason = "stoploss";
       return false;
     }
   }
-  return unsatGoals === 0 && specialsLeft === 0;
+  var okFinal = unsatGoals === 0 && specialsLeft === 0;
+  ctx.logReason = okFinal ? "success" : "exhausted";
+  return okFinal;
 }
 
 function makeRunState(ctx, opts){
@@ -995,7 +1137,8 @@ function summarize(state){
 /* ---------- 介面 ---------- */
 var currentItem = "chalice";
 var selected = new Set();
-var running = false, cancelFlag = false, hasResults = false;
+var running = false, cancelFlag = false, hasResults = false, hasReplay = false;
+var replayMethod = "real"; // 模擬過程打法：real = 實機點法（預設），auto = 期望值最低（現行自動）
 
 var $ = function(id){ return document.getElementById(id); };
 var itemsEl = $("items"), checklistEl = $("checklist"), msgEl = $("msg"),
@@ -1003,7 +1146,13 @@ var itemsEl = $("items"), checklistEl = $("checklist"), msgEl = $("msg"),
     runBtn = $("run"), cancelBtn = $("cancel"), clearBtn = $("clear"),
     progressEl = $("progress"), barEl = $("bar"), barWrap = $("barwrap"), statusEl = $("status"),
     resultsEl = $("results"), cardsEl = $("cards"), forwhatEl = $("forwhat"), staleEl = $("stale"),
-    compareEl = $("compare");
+    compareEl = $("compare"),
+    replayBtn = $("replay-btn"), replayAgainBtn = $("replay-again"),
+    replayMethodRealBtn = $("replay-method-real"), replayMethodAutoBtn = $("replay-method-auto"),
+    replayTitleEl = $("h-replay"),
+    replayEl = $("replay"), replayStaleEl = $("replay-stale"),
+    replayForwhatEl = $("replay-forwhat"), replayOutcomeEl = $("replay-outcome"),
+    replayScrollEl = $("replay-scroll");
 
 function esc(s){
   return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -1120,10 +1269,15 @@ function updateSummary(){
   playstyleEl.innerHTML = playstyleText();
   clearBtn.disabled = running || selected.size === 0;
   runBtn.disabled = running || selected.size === 0 || isNaN(priceValue());
+  replayBtn.disabled = runBtn.disabled;
+  replayAgainBtn.disabled = runBtn.disabled;
+  replayMethodRealBtn.disabled = runBtn.disabled;
+  replayMethodAutoBtn.disabled = runBtn.disabled;
 }
 
 function markStale(){
   if (hasResults) staleEl.classList.add("on");
+  if (hasReplay) replayStaleEl.classList.add("on");
 }
 
 clearBtn.addEventListener("click", function(){
@@ -1159,6 +1313,156 @@ function fmtItems(x){
   if (x >= 10) return x.toFixed(1);
   return x.toFixed(2);
 }
+
+function fmtMoney(wan){
+  if (wan >= 10000) return fmtYi(wan) + " 億";
+  return Math.round(wan).toLocaleString("en-US") + " 萬";
+}
+
+/* ---------- 看一輪模擬過程（與估算同一引擎、智慧用香） ---------- */
+function replayReason(a, ctx, built){
+  if (a.ok) return { text:"達標", cls:"ok" };
+  if (a.reason === "blocked" && a.detail >= 0){
+    var kind = ctx.excl[a.detail] === 1 ? "權能" : "主神加護";
+    return { text:"被非目標" + kind + "「" + built.entries[a.detail].name + "」擋住，提早重開",
+             cls:"bad" };
+  }
+  if (a.reason === "real-silence") return { text:"爬寵愛沉默，直接重開", cls:"bad" };
+  if (a.reason === "insufficient") return { text:"次數不足，提早重開", cls:"" };
+  if (a.reason === "stoploss") return { text:"止損重開", cls:"" };
+  return { text:"20 次用完未達標", cls:"" };
+}
+
+function replayStepHtml(ctx, built, s){
+  if (s.type === "tail"){
+    return '<li class="tail"><span class="step-no">收尾</span>' +
+      (s.count > 0
+        ? '全部達標，剩餘 ' + s.count + ' 次全謙遜收尾保護（基納 ' + fmtMoney(s.kinah) +
+          '・聖痕 ' + s.stig + '，計入成本）'
+        : '全部達標，20 次剛好用完，無剩餘次數收尾') + '</li>';
+  }
+  var head = '<span class="step-no">第 ' + s.n + ' 次</span>';
+  if (s.type === "humble"){
+    return '<li>' + head + '<span class="step-type humble">謙遜</span>' +
+      '<span class="step-meta">寵愛 ' + s.favor + ' → ' + s.favorAfter +
+      (s.favor >= 3 ? '（已達 3，重置）' : '') +
+      '・累積加成 +' + s.bonus + '%' + (s.bonus >= 45 ? '（已疊滿）' : '') +
+      '</span></li>';
+  }
+  function isTarget(idx){
+    return ctx.entryGoal[idx] >= 0 || idx === ctx.targetP || idx === ctx.targetG;
+  }
+  var meta = '寵愛 ' + s.favor + '・成功率 ' + s.rate + '%（基礎 ' + F_BASE[s.favor] +
+    '%＋累積加成 ' + s.bonus + '%' + (s.useInc ? '＋祈願香 10%' : '，未用香') + '）';
+  var result;
+  if (s.result === "respond"){
+    if (s.pick < 0){
+      result = '<span class="respond">回應</span>，寵愛 ' + s.favor + ' → ' + s.favorAfter +
+        '，池內無可抽加護（已持有或被排除）';
+    } else {
+      var e = built.entries[s.pick];
+      var blocks = (ctx.targetP >= 0 && ctx.excl[s.pick] === 1 && s.pick !== ctx.targetP) ||
+                   (ctx.targetG >= 0 && ctx.excl[s.pick] === 2 && s.pick !== ctx.targetG);
+      result = '<span class="respond">回應</span>，寵愛 ' + s.favor + ' → ' + s.favorAfter +
+        '，抽到 ' + (isTarget(s.pick)
+          ? '<b class="target-name">' + esc(e.name) + '</b><span class="tag">目標</span>'
+          : '<b>' + esc(e.name) + '</b>') +
+        (blocks ? '<span class="tag block">擋住目標</span>' : '');
+    }
+  } else {
+    var lostHtml = s.lost.length
+      ? '失去加護：' + s.lost.map(function(idx){
+          return isTarget(idx)
+            ? '<b class="target-name">' + esc(built.entries[idx].name) + '</b>'
+            : esc(built.entries[idx].name);
+        }).join('、')
+      : '未失去加護';
+    result = '<span class="silence">沉默</span>，寵愛歸零，' + lostHtml +
+      (s.heldBefore > 0 && F_LOSSN[s.favor] > 0
+        ? ' <span class="step-meta">（寵愛 ' + s.favor + ' 沉默有 ' + F_LOSSP[s.favor] +
+          '% 機率失去最多 ' + F_LOSSN[s.favor] + ' 項）</span>'
+        : '');
+  }
+  return '<li>' + head + '<span class="step-type earnest">殷切</span>' +
+    '<span class="step-meta">' + meta + '</span>' + result + '</li>';
+}
+
+function runReplay(){
+  if (running || selected.size === 0) return;
+  var price = priceValue();
+  if (isNaN(price)){ msgEl.textContent = "祈願香單價請填 0 以上的數字。"; return; }
+  var built = BUILT[currentItem];
+  var targets = Array.from(selected);
+  var ctx = makeCtx(built, targets, "smart", price, replayMethod);
+  var artifacts = [], totals = { kinah:0, stig:0, inc:0 }, successAt = 0;
+  for (var n = 1; n <= 25; n++){
+    ctx.log = [];
+    var cur = { kinah:0, stig:0, inc:0 };
+    var ok = runArtifact(ctx, cur);
+    totals.kinah += cur.kinah;
+    totals.stig += cur.stig;
+    totals.inc += cur.inc;
+    artifacts.push({ n:n, ok:ok, reason:ctx.logReason, detail:ctx.logReasonDetail,
+                     steps:ctx.log, cur:cur,
+                     cumKinah:totals.kinah, cumInc:totals.inc });
+    if (ok){ successAt = n; break; }
+  }
+  ctx.log = null;
+  var total = totals.kinah + totals.inc * price;
+  hasReplay = true;
+  replayStaleEl.classList.remove("on");
+  var isReal = replayMethod === "real";
+  replayTitleEl.textContent = "一輪模擬過程・" + (isReal ? "實機點法" : "期望值最低（現行自動）");
+  replayForwhatEl.innerHTML = "<b>" + esc(built.item.label) + "</b>・" +
+    esc(goalLabels(built, targets).join("、")) +
+    "（打法：<b>" + (isReal ? "實機點法" : "期望值最低（現行自動）") + "</b>；" +
+    (isReal
+      ? "左 3 謙遜後右邊殷切爬寵愛，寵愛 ≥3 殷切沉默直接重開新件，目標全出齊謙遜到底收尾"
+      : "沉默後在同一件左 3 重爬") +
+    "。智慧用香，祈願香單價 " + price.toLocaleString("en-US") +
+    " 萬基納；與估算同一引擎，逐件重播一輪。切換打法後按「再看一輪」用該打法重跑）";
+  replayOutcomeEl.textContent = successAt
+    ? "第 " + successAt + " 件達標・含香總花費 " + fmtMoney(total)
+    : "25 件內未達標・已花含香 " + fmtMoney(total);
+  replayScrollEl.innerHTML = artifacts.map(function(a){
+    var r = replayReason(a, ctx, built);
+    var cost = a.cur.kinah + a.cur.inc * price;
+    var cum = a.cumKinah + a.cumInc * price;
+    var steps = a.steps.length
+      ? a.steps.map(function(s){ return replayStepHtml(ctx, built, s); }).join("")
+      : '<li>尚未祈願即判定無法達標。</li>';
+    return '<section class="replay-item"><h3>第 ' + a.n + ' 件' +
+      '<span class="reason' + (r.cls ? " " + r.cls : "") + '">' + esc(r.text) + '</span>' +
+      '<span class="cost">本件含香 ' + fmtMoney(cost) + '・累計 ' + fmtMoney(cum) + '</span></h3>' +
+      '<ol class="replay-steps">' + steps + '</ol></section>';
+  }).join("") +
+  '<section class="replay-summary"><h3>彙總</h3><dl class="rows">' +
+    '<div><dt>共幾件</dt><dd>' + artifacts.length + ' 件' +
+      (successAt ? '（第 ' + successAt + ' 件達標）' : '（25 件內未達標）') + '</dd></div>' +
+    '<div><dt>總基納</dt><dd>' + fmtMoney(totals.kinah) + '</dd></div>' +
+    '<div><dt>總聖痕</dt><dd>' + totals.stig.toLocaleString("en-US") + '</dd></div>' +
+    '<div><dt>總祈願香</dt><dd>' + totals.inc.toLocaleString("en-US") + ' 支</dd></div>' +
+    '<div><dt>含香折算總花費</dt><dd>' + fmtMoney(total) +
+      (total >= 10000 ? '（' + Math.round(total).toLocaleString("en-US") + ' 萬）' : '') +
+      '</dd></div>' +
+  '</dl><p class="hint">祈願香以單價 ' + price.toLocaleString("en-US") +
+  ' 萬基納折算；單輪過程只是其中一種可能結果，期望值仍以估算結果為準。每按一次換一輪新的。</p></section>';
+  replayScrollEl.scrollTop = 0;
+  replayEl.classList.add("on");
+  replayEl.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+replayBtn.addEventListener("click", runReplay);
+replayAgainBtn.addEventListener("click", runReplay);
+function setReplayMethod(method){
+  if (running || replayMethod === method) return;
+  replayMethod = method;
+  replayMethodRealBtn.setAttribute("aria-pressed", method === "real");
+  replayMethodAutoBtn.setAttribute("aria-pressed", method === "auto");
+  // 切換即用新打法重跑一輪方便校對；之後按「再看一輪」也沿用目前打法
+  if (hasReplay && selected.size > 0) runReplay();
+}
+replayMethodRealBtn.addEventListener("click", function(){ setReplayMethod("real"); });
+replayMethodAutoBtn.addEventListener("click", function(){ setReplayMethod("auto"); });
 
 function setRunning(on){
   running = on;
@@ -1334,7 +1638,8 @@ function finish(states, compare, itemLabel, targetNames, price){
   });
   compareEl.innerHTML =
     '<h3>打法比較</h3>' +
-    '<p class="note">全部以智慧用香模擬，期望總花費含祈願香折算（單價同上）；固定循環不看目標窗口照表操課，' +
+    '<p class="note">全部以智慧用香模擬，期望總花費含祈願香折算（單價同上）；實機點法寵愛 ≥3 殷切沉默直接換新件，' +
+    '現行自動打法沉默後同件重爬；固定循環不看目標窗口照表操課，' +
     '全部達標後謙遜收尾、被非目標權能／主神加護擋住提早重開。比較打法模擬至成功約 ' +
     COMPARE_TARGET_SUCCESSES.toLocaleString("en-US") + ' 輪（最少 ' +
     COMPARE_MIN_ROUNDS.toLocaleString("en-US") + ' 輪、最多 ' +
