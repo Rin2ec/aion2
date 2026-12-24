@@ -6,6 +6,18 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>主神祈願期望值估算</title>
+<meta name="description" content="勾想要的加護（必備／擇一混搭），估算集齊中位數要燒幾億" />
+<meta property="og:title" content="主神祈願期望值估算" />
+<meta property="og:description" content="勾想要的加護（必備／擇一混搭），估算集齊中位數要燒幾億" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://rin2ec.github.io/aion2/simulator/estimator/" />
+<meta property="og:image" content="https://rin2ec.github.io/aion2/simulator/estimator/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="主神祈願期望值估算" />
+<meta name="twitter:description" content="勾想要的加護（必備／擇一混搭），估算集齊中位數要燒幾億" />
+<meta name="twitter:image" content="https://rin2ec.github.io/aion2/simulator/estimator/og-image.png" />
 <style>
   * { box-sizing: border-box; }
   :root{
@@ -846,8 +858,9 @@
   <footer class="footer">
     <p class="version">凜｜<span id="version-label"></span></p>
     <details class="changelog collapsible">
-      <summary><h2>更新紀錄<span class="latest">v1.4.2</span></h2><span class="collapse-arrow" aria-hidden="true"></span></summary>
+      <summary><h2>更新紀錄<span class="latest">v1.4.3</span></h2><span class="collapse-arrow" aria-hidden="true"></span></summary>
       <ul>
+        <li><b>v1.4.3</b>（2026-12-24）新增分享預覽圖 meta（Open Graph／Twitter，1200×630）。</li>
         <li><b>v1.4.2</b>（2026-12-24）點法表醒目改中位數（中位數金色粗體、平均改白色；排序與最便宜仍依平均）。</li>
         <li><b>v1.4.1</b>（2026-12-24）結果主數字改中位數（平均改次要顯示、90% 分位保留；最便宜與點法排序仍依平均，點法比較加中位數欄，模擬過程附中位數參考）。</li>
         <li><b>v1.4.0</b>（2026-12-24）沉默後關鍵詞條還在就同件左3繼續、被清掉才重開（實機與自動點法一致；還沒抽到關鍵詞條也換新件重開），模擬過程文字與舞台標示沉默後判定。</li>
@@ -877,7 +890,7 @@
 "use strict";
 /* 版號：之後每次改版遞增（小修 patch、功能 minor），
    並同步更新 VERSION_DATE 與頁尾更新紀錄，方便追蹤或回溯。 */
-var VERSION = "v1.4.2";
+var VERSION = "v1.4.3";
 var VERSION_DATE = "2026-12-24";
 /* ---------- 機制數據（與主神祈願模擬器一致） ---------- */
 // 寵愛 0..10：基礎回應率% / 右基納(萬，指南針減半) / 聖痕 / 沉默掉加護機率% / 掉幾個
