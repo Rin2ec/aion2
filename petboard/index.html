@@ -60,6 +60,7 @@
       .tier-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 6px; }
       .tier-head .preset-title { margin: 0; }
       .tier-note { margin: 0 0 14px; font-size: 11.5px; color: var(--faint); line-height: 1.55; }
+      .tier-note .tier-note-warn { display: block; margin-top: 2px; color: var(--warn); font-weight: 600; }
       .presets { display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; }
       .preset-btn {
         appearance: none; cursor: pointer;
@@ -533,7 +534,7 @@
         <p>底數未計烙印爆發期間被動效果 1.5 倍（如分身期間威勢），需計入者請依覆蓋率加權後自行填入底數。</p>
       </div>
 
-      <footer>凜｜v1.14.2｜2026-12-28</footer>
+      <footer>凜｜v1.14.3｜2026-12-28</footer>
     </main>
 
     <div class="modal-overlay" id="share-modal" hidden role="dialog" aria-modal="true" aria-label="結算圖片">
@@ -737,7 +738,7 @@
         // 面板程度假設小字：只顯示目前選的那一段，跟著開關即時切換
         var TIER_NOTES = {
           t1: "主流面板（T1）：魔石/靈石15%＋鑰匙2.4%＋翅膀持有4%，無自身前後方增幅職業底數21.4%。",
-          grad: "畢業代表值：魔石/靈石20%＋鑰匙3.6%（理論上限）＋翅膀持有4%，無自身前後方增幅職業底數27.6%。20件裝備全洗到雙前後方詞條的極端案例底數再+20%，請自填。"
+          grad: '畢業代表值：魔石/靈石20%＋鑰匙3.6%（理論上限）＋翅膀持有4%，無自身前後方增幅職業底數27.6%。<span class="tier-note-warn">20件裝備全洗到雙前後方詞條的極端案例底數再+20%，請自填。</span>'
         };
         function presetValues(p) {
           var adj = TIER_ADJ[panelTier];
@@ -909,7 +910,7 @@
           ["t1", "grad"].forEach(function (t) {
             document.getElementById("tier-" + t).setAttribute("aria-pressed", tier === t ? "true" : "false");
           });
-          document.getElementById("tier-note").textContent = TIER_NOTES[tier];
+          document.getElementById("tier-note").innerHTML = TIER_NOTES[tier];
           if (activeBefore) {
             applyPreset(activeBefore);
           } else {
@@ -1374,7 +1375,7 @@
           ctx.textAlign = "center";
           setFont(500, 26);
           ctx.fillStyle = C.faint;
-          ctx.fillText("凜｜v1.14.2｜2026-12-28", W / 2, y + 30);
+          ctx.fillText("凜｜v1.14.3｜2026-12-28", W / 2, y + 30);
           y += 42;
           setFont(400, 21);
           ctx.fillText("期望值，未計強擊運氣浮動", W / 2, y + 24);
