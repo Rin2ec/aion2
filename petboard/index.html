@@ -766,7 +766,7 @@
         <p>各職業常駐前後方底數與職業常駐強擊已計入烙印爆發覆蓋率約70%加權（被動效果1.5倍、強擊+7%等）；守護星高潔甲冑為常駐1.5倍，全額計入。</p>
       </div>
 
-      <footer>凜｜v1.30.21｜2026-12-30</footer>
+      <footer>凜｜v1.30.23｜2026-12-30</footer>
     </main>
 
     <div class="modal-overlay" id="share-modal" hidden role="dialog" aria-modal="true" aria-label="結算圖片">
@@ -1903,7 +1903,7 @@
           ctx.textAlign = "center";
           setFont(500, 26);
           ctx.fillStyle = C.faint;
-          ctx.fillText("凜｜v1.30.21｜2026-12-30", W / 2, y + 30);
+          ctx.fillText("凜｜v1.30.23｜2026-12-30", W / 2, y + 30);
           y += 42;
           setFont(400, 21);
           ctx.fillText("期望值，未計強擊運氣浮動", W / 2, y + 24);
@@ -2039,7 +2039,7 @@
 
           var notes = [
             "最佳配比附近差 1～2 格，理論傷害通常只差 0.1%～0.5%，不用洗掉近頂詞條。",
-            "命中率填傷害加權值，核心技能前方率比全場前方率重要。",
+            "命中率以核心技能為準，核心技能前後方率比全場前後方率重要。",
             "拳／劍／守護看前方，殺星看後方，其他看前後方。填自己面板最準。",
             "已計入實戰覆蓋率：烙印爆發 70% 加權、隊伍強擊增益、職業常駐增益。"
           ];
@@ -2056,7 +2056,7 @@
           ctx.textAlign = "right";
           setFont(500, 24);
           ctx.fillStyle = C.faint;
-          ctx.fillText("凜｜v1.30.21｜2026-12-30", W - 52, H - 44);
+          ctx.fillText("凜｜v1.30.23｜2026-12-30", W - 52, H - 44);
           ctx.textAlign = "left";
           return canvas;
         }
