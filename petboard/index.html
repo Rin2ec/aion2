@@ -47,6 +47,7 @@
         border-bottom: 1px solid var(--border-soft);
       }
       h1 { font-size: 24px; font-weight: 900; margin: 0; letter-spacing: 0.02em; flex: 1; min-width: 0; }
+      .title-actions { display: flex; gap: 8px; flex: none; }
       .subtitle { color: var(--muted); font-size: 13.5px; margin: 12px 0 0; line-height: 1.55; }
       .subtitle b.s { color: var(--strong); font-weight: 700; }
       .subtitle b.f { color: var(--flank); font-weight: 700; }
@@ -378,6 +379,24 @@
         .share-btn { transition: filter 0.15s ease, transform 0.1s ease; }
       }
       .share-btn svg { flex: none; }
+      /* 全職業懶人包：金框深底次要按鈕，不搶查看結算圖的金色實心主按鈕 */
+      .lazy-btn {
+        appearance: none; cursor: pointer; min-height: 44px; flex: none; white-space: nowrap;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        background: rgba(245, 197, 66, 0.08); color: var(--gold);
+        border: 1px solid rgba(245, 197, 66, 0.55); border-radius: 10px;
+        padding: 9px 16px; font: inherit; font-size: 14.5px; font-weight: 800;
+      }
+      .lazy-btn svg { flex: none; }
+      .lazy-btn:disabled { opacity: 0.55; cursor: default; }
+      .lazy-btn:focus-visible { outline: 2px solid var(--base); outline-offset: 2px; }
+      @media (hover: hover) {
+        .lazy-btn:not(:disabled):hover { background: rgba(245, 197, 66, 0.16); border-color: rgba(245, 197, 66, 0.85); }
+      }
+      .lazy-btn:not(:disabled):active { transform: translateY(1px); }
+      @media (prefers-reduced-motion: no-preference) {
+        .lazy-btn { transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease; }
+      }
       .share-btn:disabled { opacity: 0.55; cursor: default; }
       .share-btn:focus-visible, .action-btn:focus-visible, .modal-close:focus-visible {
         outline: 2px solid var(--base); outline-offset: 2px;
@@ -512,9 +531,12 @@
       @media (max-width: 640px) {
         main { padding: 8px 12px 24px; }
         h1 { font-size: 19px; line-height: 1.3; }
-        .title-row { gap: 8px; padding: 8px 0; }
-        .share-btn { min-height: 40px; padding: 7px 11px; font-size: 13px; gap: 6px; }
-        .share-btn svg { width: 15px; height: 15px; }
+        .title-row { flex-wrap: wrap; gap: 8px; padding: 8px 0; }
+        .title-row h1 { flex: 1 1 100%; }
+        .title-actions { width: 100%; }
+        .title-actions .share-btn, .title-actions .lazy-btn { flex: 1; justify-content: center; }
+        .share-btn, .lazy-btn { min-height: 40px; padding: 7px 11px; font-size: 13px; gap: 6px; }
+        .share-btn svg, .lazy-btn svg { width: 15px; height: 15px; }
         .tier-seg .seg-btn { padding: 5px 10px; }
         .presets { grid-template-columns: repeat(3, 1fr); }
         .preset-btn img { width: 42px; height: 42px; }
@@ -547,10 +569,16 @@
     <main>
       <div class="title-row">
         <h1>AION2 寵物盤比例計算器</h1>
-        <button type="button" class="share-btn" id="share-gen-btn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-          查看結算圖
-        </button>
+        <div class="title-actions">
+          <button type="button" class="lazy-btn" id="lazy-gen-btn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            全職業懶人包
+          </button>
+          <button type="button" class="share-btn" id="share-gen-btn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            查看結算圖
+          </button>
+        </div>
       </div>
       <p class="subtitle">寵物盤 10 格分給<b class="f">前後方</b>與<b class="s">強擊</b>，怎麼分輸出最高？改下方數字即時重算，表格以各欄最佳為 100%。</p>
 
@@ -738,13 +766,13 @@
         <p>各職業常駐前後方底數與職業常駐強擊已計入烙印爆發覆蓋率約70%加權（被動效果1.5倍、強擊+7%等）；守護星高潔甲冑為常駐1.5倍，全額計入。</p>
       </div>
 
-      <footer>凜｜v1.30.18｜2026-12-30</footer>
+      <footer>凜｜v1.30.20｜2026-12-30</footer>
     </main>
 
     <div class="modal-overlay" id="share-modal" hidden role="dialog" aria-modal="true" aria-label="結算圖片">
       <div class="modal-card">
         <div class="modal-head">
-          <span class="modal-title">結算圖片</span>
+          <span class="modal-title" id="share-modal-title">結算圖片</span>
           <button type="button" class="modal-close" id="share-close-btn" aria-label="關閉結算圖片視窗">✕</button>
         </div>
         <img id="share-preview-img" alt="寵物盤比例結算圖預覽" />
@@ -1544,8 +1572,10 @@
 
 
         // === 結算圖片：canvas 繪製，數值重用頁面計算函式，保證與表格一致 ===
-        var shareState = { url: null, file: null, filename: "" };
+        var shareState = { url: null, file: null, filename: "", title: "", returnFocus: null };
         var shareGenBtn = document.getElementById("share-gen-btn");
+        var lazyGenBtn = document.getElementById("lazy-gen-btn");
+        var shareModalTitle = document.getElementById("share-modal-title");
         var shareModalEl = document.getElementById("share-modal");
         var sharePreviewImg = document.getElementById("share-preview-img");
         var shareDownloadBtn = document.getElementById("share-download-btn");
@@ -1562,7 +1592,7 @@
           if (shareModalEl.hidden) return;
           shareModalEl.hidden = true;
           document.body.style.overflow = "";
-          shareGenBtn.focus();
+          (shareState.returnFocus || shareGenBtn).focus();
         }
         shareCloseBtn.addEventListener("click", closeShareModal);
         // 點背景（卡片外）關閉；點卡片內不關
@@ -1873,7 +1903,7 @@
           ctx.textAlign = "center";
           setFont(500, 26);
           ctx.fillStyle = C.faint;
-          ctx.fillText("凜｜v1.30.18｜2026-12-30", W / 2, y + 30);
+          ctx.fillText("凜｜v1.30.20｜2026-12-30", W / 2, y + 30);
           y += 42;
           setFont(400, 21);
           ctx.fillText("期望值，未計強擊運氣浮動", W / 2, y + 24);
@@ -1882,17 +1912,169 @@
           return canvas;
         }
 
-        shareGenBtn.addEventListener("click", function () {
-          shareGenBtn.disabled = true;
-          // 等字體載入再繪，圖片文字才不會退回系統字；逾時就直接繪
+
+        // === 全職業懶人包：固定主流面板（T1）預設，9 職最佳配比與計算器同源 ===
+        // 不看目前面板程度／自填數值：無盤強擊扣主流差額、裝備底數 15%、每格強擊 2.2%／前後方 2.8%、首領強擊抗性 40%
+        function presetBestFlank(p, hit) {
+          var noboard = p.noboard + TIER_NOBOARD_ADJ.t1;
+          var flankBase = TIER_EQUIP_BASE.t1 + p.jobFlank;
+          var bestFlank = 0, bestValue = -Infinity;
+          for (var f = 0; f <= 10; f++) {
+            var eff = Math.max(0, noboard + (10 - f) * 2.2 + p.job + p.party - 40);
+            var value = (1 + eff / 100) * (1 + hit * (flankBase + f * 2.8) / 100);
+            if (value > bestValue) { bestValue = value; bestFlank = f; }
+          }
+          return bestFlank;
+        }
+
+        var classIconCache = null;
+        function loadClassIcons() {
+          if (classIconCache) return Promise.resolve(classIconCache);
+          var icons = {};
+          return Promise.all(PRESETS.map(function (p) {
+            return new Promise(function (resolve) {
+              var img = new Image();
+              img.onload = function () { icons[p.key] = img; resolve(); };
+              img.onerror = function () { resolve(); };
+              img.src = p.icon;
+            });
+          })).then(function () {
+            classIconCache = icons;
+            return icons;
+          });
+        }
+
+        function drawLazyPack(icons) {
+          var W = 1080, H = 1360, PAD = 56, CW = W - PAD * 2;
+          var canvas = document.createElement("canvas");
+          canvas.width = W;
+          canvas.height = H;
+          var ctx = canvas.getContext("2d");
+          var C = {
+            bg: "#0b0e13", panel: "#171c28",
+            text: "#e9edf5", muted: "#8d97ab", faint: "#5f6a7f", gold: "#f5c542"
+          };
+          var FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+          function setFont(weight, size) { ctx.font = weight + " " + size + "px " + FONT; }
+          function rr(x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+          }
+
+          ctx.fillStyle = C.bg;
+          ctx.fillRect(0, 0, W, H);
+          rr(18, 18, W - 36, H - 36, 28);
+          ctx.strokeStyle = "rgba(245, 197, 66, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.textBaseline = "alphabetic";
+
+          ctx.textAlign = "center";
+          setFont(900, 54);
+          ctx.fillStyle = C.text;
+          ctx.fillText("AION2 寵物盤配比懶人包", W / 2, 108);
+          setFont(500, 27);
+          ctx.fillStyle = C.muted;
+          ctx.fillText("主流面板（T1）｜每格強擊 2.2%／前後方 2.8%｜首領強擊抗性 40%", W / 2, 152);
+
+          // 欄位中心：職業／命中 100・95・90／備註；命中欄略左移、備註欄右移，
+          // 讓「10前後0強」與「前後方優先」之間留出間距、不貼在一起
+          var hitX = [378, 572, 766], noteX = 946;
+          var y = 188, headerH = 64;
+          var bandGrad = ctx.createLinearGradient(0, y, 0, y + headerH);
+          bandGrad.addColorStop(0, "#6b4d0e");
+          bandGrad.addColorStop(1, "#4a350a");
+          rr(PAD, y, CW, headerH, 14);
+          ctx.fillStyle = bandGrad;
+          ctx.fill();
+          setFont(900, 30);
+          ctx.fillStyle = C.gold;
+          ctx.fillText("職業", 196, y + 43);
+          HIT_LABELS.forEach(function (label, c) {
+            ctx.fillText("命中 " + label, hitX[c], y + 43);
+          });
+          ctx.fillText("備註", noteX, y + 43);
+          y += headerH + 12;
+
+          var rowH = 76, rowGap = 10;
+          PRESETS.forEach(function (p, i) {
+            if (i % 2 === 0) {
+              rr(PAD, y, CW, rowH, 14);
+              ctx.fillStyle = C.panel;
+              ctx.fill();
+            }
+            var icon = icons && icons[p.key];
+            if (icon) {
+              ctx.save();
+              if (p.tinted) {
+                try { ctx.filter = "sepia(0.9) saturate(2.2) hue-rotate(238deg) brightness(0.85)"; } catch (e) {}
+              }
+              ctx.drawImage(icon, PAD + 34, y + 14, 48, 48);
+              ctx.restore();
+            }
+            ctx.textAlign = "left";
+            setFont(900, 32);
+            ctx.fillStyle = C.gold;
+            ctx.fillText(p.label, PAD + 100, y + 49);
+            ctx.textAlign = "center";
+            setFont(900, 34);
+            ctx.fillStyle = C.text;
+            HITS.forEach(function (hit, c) {
+              ctx.fillText(configName(presetBestFlank(p, hit)), hitX[c], y + 50);
+            });
+            setFont(500, 25);
+            ctx.fillStyle = C.muted;
+            ctx.fillText(
+              p.dir === "front" ? "前方綁定" : p.dir === "back" ? "後方綁定" : "前後方優先",
+              noteX, y + 48
+            );
+            y += rowH + rowGap;
+          });
+          y -= rowGap;
+
+          var notes = [
+            "最佳配比附近差 1～2 格，理論傷害通常只差 0.1%～0.5%，不用洗掉近頂詞條。",
+            "命中率填傷害加權值，核心技能前方率比全場前方率重要。",
+            "拳／劍／守護看前方，殺星看後方，其他看前後方。填自己面板最準。",
+            "已計入實戰覆蓋率：烙印爆發 70% 加權、隊伍強擊增益、職業常駐增益。"
+          ];
+          ctx.textAlign = "center";
+          setFont(500, 26);
+          ctx.fillStyle = "#c7cedd";
+          notes.forEach(function (line, i) {
+            ctx.fillText(line, W / 2, y + 52 + i * 42);
+          });
+          setFont(900, 29);
+          ctx.fillStyle = C.gold;
+          ctx.fillText("計算器：https://rin2ec.github.io/aion2/petboard", W / 2, y + 52 + notes.length * 42 + 14);
+
+          ctx.textAlign = "right";
+          setFont(500, 24);
+          ctx.fillStyle = C.faint;
+          ctx.fillText("凜｜v1.30.20｜2026-12-30", W - 52, H - 44);
+          ctx.textAlign = "left";
+          return canvas;
+        }
+        // === 全職業懶人包結束 ===
+
+        // 兩種圖片共用預覽視窗：等字體（懶人包另等職業 icon）載入再繪，逾時就直接繪
+        function openGeneratedImage(btn, drawFn, filename, title, alt, extraReady) {
+          btn.disabled = true;
           var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+          var ready = Promise.all([fontsReady, extraReady || Promise.resolve()]);
           var timeout = new Promise(function (resolve) { setTimeout(resolve, 1500); });
-          Promise.race([fontsReady, timeout]).then(function () {
-            var canvas = drawSettlement();
-            var active = matchPreset();
-            shareState.filename = "AION2寵物盤比例結算-" + (active ? active.label : "自填面板") + ".png";
+          Promise.race([ready, timeout]).then(function (results) {
+            var canvas = drawFn(results && results[1]);
+            shareState.filename = filename;
+            shareState.title = title;
+            shareState.returnFocus = btn;
             canvas.toBlob(function (blob) {
-              shareGenBtn.disabled = false;
+              btn.disabled = false;
               if (!blob) return;
               if (shareState.url) URL.revokeObjectURL(shareState.url);
               shareState.url = URL.createObjectURL(blob);
@@ -1900,11 +2082,37 @@
                 ? new File([blob], shareState.filename, { type: "image/png" })
                 : null;
               sharePreviewImg.src = shareState.url;
+              sharePreviewImg.alt = alt;
+              shareModalTitle.textContent = title;
+              shareModalEl.setAttribute("aria-label", title);
+              shareCloseBtn.setAttribute("aria-label", "關閉" + title + "視窗");
               shareShareBtn.hidden = !(shareState.file && navigator.canShare &&
                 navigator.canShare({ files: [shareState.file] }));
               openShareModal();
             }, "image/png");
           });
+        }
+
+        shareGenBtn.addEventListener("click", function () {
+          var active = matchPreset();
+          openGeneratedImage(
+            shareGenBtn,
+            function () { return drawSettlement(); },
+            "AION2寵物盤比例結算-" + (active ? active.label : "自填面板") + ".png",
+            "結算圖片",
+            "寵物盤比例結算圖預覽"
+          );
+        });
+
+        lazyGenBtn.addEventListener("click", function () {
+          openGeneratedImage(
+            lazyGenBtn,
+            function (icons) { return drawLazyPack(icons); },
+            "AION2寵物盤全職業懶人包-主流面板T1.png",
+            "全職業懶人包",
+            "全職業寵物盤配比懶人包預覽",
+            loadClassIcons()
+          );
         });
 
         shareDownloadBtn.addEventListener("click", function () {
@@ -1921,7 +2129,7 @@
           if (!shareState.file || !navigator.share) return;
           navigator.share({
             files: [shareState.file],
-            title: "AION2 寵物盤比例結算"
+            title: shareState.title || "AION2 寵物盤比例結算"
           }).catch(function () { /* 使用者取消分享，不處理 */ });
         });
         // === 結算圖片結束 ===
