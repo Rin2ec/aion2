@@ -94,6 +94,7 @@
   .event-daily{display:flex; align-items:center; gap:5px; flex:none; margin-left:auto; color:var(--muted); font-size:13px; font-weight:700; white-space:nowrap}
   .event-daily input{width:62px; background:var(--bg2); border:1px solid var(--line); border-radius:9px; padding:6px 8px; text-align:center; color:var(--gold); font-weight:700}
   .event-daily input:disabled{opacity:.4}
+  .extra-ode input{width:78px}
   .toggle .t-name{font-weight:700; font-size:14.5px; line-height:1.3}
   .toggle .t-sub{color:var(--muted); font-size:12.5px; line-height:1.35}
   .toggle.off{opacity:.55}
@@ -453,6 +454,7 @@ function applyAuto(c){
 var state = {
   member:true, matter:true, breeze:true,
   eventOde:true, eventOdeCount:4,   /* 每天贈送奧德個數，每個 40 奧德能量（預設 4 個＝160／天） */
+  extraOde:false, extraOdeCount:1, /* 已擁有額外大奧德顆數（每顆補 40 奧德），預設關閉、無成本 */
   serverMatter:16, serverBreeze:16,
   settings:Object.assign({},DEFAULTS),
   chars:[]
@@ -478,6 +480,7 @@ function compute(){
   var buyCostPerChar = (state.matter?S.buyPerChar*S.matterCost:0) + (breezeEff?S.buyPerChar*S.breezeCost:0);
 
   var eventWeekly = state.eventOde ? state.eventOdeCount*40*7 : 0;   /* 個數 × 40 × 7 天 */
+  var extraWeekly = state.extraOde ? Math.max(state.extraOdeCount,0)*40 : 0; /* 大奧德顆數 × 40 */
   var serverItems = (state.matter?state.serverMatter:0) + (breezeEff?state.serverBreeze:0);
   var serverCost  = (state.matter?state.serverMatter*S.matterCost:0) + (breezeEff?state.serverBreeze*S.breezeCost:0);
 
@@ -501,7 +504,7 @@ function compute(){
       c:c, sanctList:sanctList, sanctEng:sanctEng, sanctNon:sanctNon,
       transDef:transDef, yeraTier:yeraTier, yeraOdePer:yeraOdePer,
       small:small, smallOdePer:smallOdePer,
-      baseOde: weekly + buyOdePerChar, serverOde:0, eventOde:0
+      baseOde: weekly + buyOdePerChar, serverOde:0, eventOde:0, extraOde:0
     };
   });
 
@@ -518,11 +521,12 @@ function compute(){
   if(serverRecipient){
     serverRecipient.serverOde = serverItems * S.buyOde;
     serverRecipient.eventOde = eventWeekly;   /* 活動贈送整池給最高 K，無成本 */
+    serverRecipient.extraOde = extraWeekly;   /* 已擁有額外大奧德整池給最高 K，無成本 */
   }
 
   var tot = {eng:0,non:0,cost:serverCost,transRuns:0,expRuns:0,odeLeft:0};
   rows.forEach(function(r){
-    var pool = r.baseOde + r.serverOde + r.eventOde;
+    var pool = r.baseOde + r.serverOde + r.eventOde + r.extraOde;
     var yc = yeraCost(r,pool);
     r.pool=pool; r.yeraRuns=yc.runs; r.yeraOde=yc.ode;
     r.yeraAmt = yc.runs * S[r.yeraTier.key] * runMult;
@@ -584,7 +588,7 @@ function compute(){
   tot.net = tot.eng + tot.non - tot.cost;
   return {rows:rows, tot:tot, weekly:weekly, buyOdePerChar:buyOdePerChar,
           buyCostPerChar:buyCostPerChar, serverItems:serverItems, serverCost:serverCost,
-          serverRecipient:serverRecipient, eventWeekly:eventWeekly,
+          serverRecipient:serverRecipient, eventWeekly:eventWeekly, extraWeekly:extraWeekly,
           breezeEff:breezeEff, sanctMult:sanctMult, runMult:runMult};
 }
 
@@ -642,7 +646,8 @@ function toggleHTML(key,name,sub,checked,disabled){
 function isNumericInput(el){
   return !!(el && el.tagName==="INPUT" && (
     el.hasAttribute("data-k") || el.hasAttribute("data-setting") ||
-    el.id==="eventOdeCount" || el.id==="serverMatter" || el.id==="serverBreeze"));
+    el.id==="eventOdeCount" || el.id==="extraOdeCount" ||
+    el.id==="serverMatter" || el.id==="serverBreeze"));
 }
 function numericInputValue(el){
   if(el.hasAttribute("data-k")){
@@ -651,6 +656,7 @@ function numericInputValue(el){
   }
   if(el.hasAttribute("data-setting")) return String(state.settings[el.getAttribute("data-setting")]);
   if(el.id==="eventOdeCount") return String(state.eventOdeCount);
+  if(el.id==="extraOdeCount") return String(state.extraOdeCount);
   if(el.id==="serverMatter") return String(state.serverMatter);
   if(el.id==="serverBreeze") return String(state.serverBreeze);
   return el.value;
@@ -713,6 +719,10 @@ function render(){
     ? "活動贈送：全伺服器每天信件領取 "+fmt(evCount)+" 個，共 "+fmt(evDaily)+" 奧德能量，一週 "+fmt(R.eventWeekly)+"，整池分配給 K 數最高的「"+esc(recipLabel)+"」，無成本。"
     : "活動贈送目前關閉（開啟後全伺服器每天信件領取 "+fmt(evCount)+" 個，共 "+fmt(evDaily)+" 奧德能量、一週 "+fmt(evWeekly)+"，整池分配給 K 數最高的角色，無成本）。";
   serverNote += eventNote;
+  var extraNote = state.extraOde && recip
+    ? "已擁有額外大奧德："+fmt(state.extraOdeCount)+" 顆（共 "+fmt(state.extraOdeCount*40)+" 奧德能量），整池分配給 K 數最高的「"+esc(recipLabel)+"」，無成本。"
+    : "已擁有額外大奧德目前關閉（開啟後填大奧德顆數，每顆補 40 奧德，整池分配給 K 數最高的角色，無成本）。";
+  serverNote += extraNote;
   var overTrans = T.transRuns>15, overExp = T.expRuns>63;
   var h = "";
 
@@ -750,7 +760,8 @@ function render(){
       '<span class="count-chip'+(overTrans?" over":"")+'">超越累計 <b class="num">'+T.transRuns+'</b> / 15 次</span>'+
       '<span class="count-chip">每角色奧德 <b class="num">'+fmt(R.weekly+R.buyOdePerChar)+'</b>'+
         (R.serverItems>0?' ＋ 伺服器共用 <b class="num">'+fmt(R.serverItems*S.buyOde)+'</b>':"")+
-        (R.eventWeekly>0?' ＋ 活動贈送 <b class="num">'+fmt(R.eventWeekly)+'</b>':"")+'</span>'+
+        (R.eventWeekly>0?' ＋ 活動贈送 <b class="num">'+fmt(R.eventWeekly)+'</b>':"")+
+        (R.extraWeekly>0?' ＋ 已擁有額外大奧德 <b class="num">'+fmt(state.extraOdeCount)+' 顆（'+fmt(R.extraWeekly)+'）</b>':"")+'</span>'+
     '</div>';
   if(overExp||overTrans){
     var warnParts=[];
@@ -772,6 +783,10 @@ function render(){
         '<input type="checkbox" data-global="eventOde"'+(state.eventOde?" checked":"")+'>'+
         '<span><span class="t-name">活動贈送奧德</span><br><span class="t-sub">全伺服器每天信件領取 '+fmt(evCount)+' 個（共 '+fmt(evDaily)+' 奧德能量，一週 '+fmt(evWeekly)+'），預設給最高 K 角色</span></span></label>'+
         '<label class="event-daily"><input type="text" inputmode="numeric" autocomplete="off" id="eventOdeCount" value="'+evCount+'"'+(state.eventOde?"":" disabled")+' aria-label="活動贈送每天奧德個數"><span aria-hidden="true">／天</span></label></div>'+
+      '<div class="toggle event-toggle"><label class="event-switch">'+
+        '<input type="checkbox" data-global="extraOde"'+(state.extraOde?" checked":"")+'>'+
+        '<span><span class="t-name">已擁有額外大奧德</span><br><span class="t-sub">大奧德每顆補 40 奧德，填顆數共 '+fmt(state.extraOdeCount*40)+' 奧德，整池分配給最高 K 角色，無成本</span></span></label>'+
+        '<label class="event-daily extra-ode"><input type="text" inputmode="numeric" autocomplete="off" id="extraOdeCount" value="'+state.extraOdeCount+'"'+(state.extraOde?"":" disabled")+' aria-label="已擁有額外大奧德顆數"><span aria-hidden="true">顆</span></label></div>'+
     '</div>'+
     '<div class="server-row">'+
       '<label>物質轉換・伺服器共用 <input type="text" inputmode="numeric" autocomplete="off" id="serverMatter" value="'+state.serverMatter+'"'+(state.matter?"":" disabled")+'> 個</label>'+
@@ -789,9 +804,9 @@ function render(){
   h += advHTML(advWasOpen, ioVal);
   h += '<footer><b>數據說明</b>：依台／韓服查證數值整理（國際服奧德 40／場不適用）。聖域為每角色每週各 1 次、免奧德；'+
     '台服聖域是否免奧德尚待遊戲內確認；霜風峽谷與耶拉庫斯遺跡共享最終首領消滅次數。'+
-    '活動贈送奧德為全伺服器每天信件領取、一週整池分配給 K 數最高的角色；'+'伺服器共用門檻（超越 15 次／遠征 63 次，雙開算 1 次）超過的非刻印，已照最佳分配轉為刻印實算，總額不變。'+
+    '活動贈送奧德為全伺服器每天信件領取、一週整池分配給 K 數最高的角色；已擁有額外大奧德（預設關閉，每顆補 40 奧德）同樣整池分配給最高 K 角色、無成本；'+'伺服器共用門檻（超越 15 次／遠征 63 次，雙開算 1 次）超過的非刻印，已照最佳分配轉為刻印實算，總額不變。'+
     '不含掉落物販售、交易所等額外收入，數值可在進階設定自行修改。<br>'+
-    '數據以遊戲內顯示為準　·　更新 2026-12-23　·　<b>凜</b></footer>';
+    '數據以遊戲內顯示為準　·　更新 2026-12-30　·　<b>凜</b></footer>';
 
   isRendering = true;
   app.innerHTML = h;
@@ -899,7 +914,8 @@ function charHTML(r,i,R){
     '<p class="ode-src">來源：每週回復 '+fmt(R.weekly)+
       (R.buyOdePerChar>0?' ＋ 購買 '+fmt(R.buyOdePerChar):"")+
       (r.serverOde>0?' ＋ 伺服器共用分配 '+fmt(r.serverOde):"")+
-      (r.eventOde>0?' ＋ 活動贈送分配 '+fmt(r.eventOde):"")+'</p>';
+      (r.eventOde>0?' ＋ 活動贈送分配 '+fmt(r.eventOde):"")+
+      (r.extraOde>0?' ＋ 已擁有額外大奧德分配 '+fmt(state.extraOdeCount)+' 顆（'+fmt(r.extraOde)+'）':"")+'</p>';
 
   h += '<div class="small-row">'+
     '<select data-small="'+c.id+'" aria-label="小本種類">'+smallOptions(c)+'</select>'+
@@ -992,6 +1008,7 @@ function serializeState(){
   return {defaultsV2:true,eventOdeDefaultV4:true,
     member:state.member,matter:state.matter,breeze:state.breeze,
     eventOde:state.eventOde,eventOdeCount:state.eventOdeCount,eventOdeDaily:state.eventOdeCount*40,
+    extraOde:state.extraOde,extraOdeBalls:state.extraOdeCount,
     serverMatter:state.serverMatter,serverBreeze:state.serverBreeze,
     settings:state.settings,chars:state.chars};
 }
@@ -1014,6 +1031,15 @@ function applyStateData(d){
   /* 一次性遷移：舊存檔／舊匯入（無 eventOdeDefaultV4 標記）個數改為新預設 4；
      之後存檔帶標記，使用者手動改的值正常保存、不再覆蓋。 */
   if(!d.eventOdeDefaultV4) state.eventOdeCount=4;
+  state.extraOde=(d.extraOde===undefined)?false:!!d.extraOde;   /* 舊存檔預設關閉 */
+  if(d.extraOdeBalls!==undefined){
+    state.extraOdeCount=Math.round(clampNum(d.extraOdeBalls,0,9999,1));
+  }else if(d.extraOdeCount!==undefined){
+    /* 舊存檔存的是奧德總量，換算成大奧德顆數（÷40，如總量 40 → 1 顆） */
+    state.extraOdeCount=Math.round(clampNum(d.extraOdeCount,0,99999,40)/40);
+  }else{
+    state.extraOdeCount=1;
+  }
   state.serverMatter=Math.round(clampNum(d.serverMatter,0,16,0));
   state.serverBreeze=Math.round(clampNum(d.serverBreeze,0,16,0));
   state.settings=Object.assign({},DEFAULTS);
@@ -1082,6 +1108,8 @@ function bind(){
   });
   var ev=document.getElementById("eventOdeCount");
   if(ev){ ev.addEventListener("input",function(){ state.eventOdeCount=Math.round(clampNum(ev.value,0,99,0)); render(); }); bindNormalize(ev); }
+  var xo=document.getElementById("extraOdeCount");
+  if(xo){ xo.addEventListener("input",function(){ state.extraOdeCount=Math.round(clampNum(xo.value,0,9999,0)); render(); }); bindNormalize(xo); }
   var sm=document.getElementById("serverMatter"), sb=document.getElementById("serverBreeze");
   if(sm){ sm.addEventListener("input",function(){ state.serverMatter=Math.round(clampNum(sm.value,0,16,0)); render(); }); bindNormalize(sm); }
   if(sb){ sb.addEventListener("input",function(){ state.serverBreeze=Math.round(clampNum(sb.value,0,16,0)); render(); }); bindNormalize(sb); }
@@ -1202,7 +1230,7 @@ function bind(){
   });
   var ex=document.getElementById("loadExample");
   if(ex) ex.addEventListener("click",function(){
-    state.member=true; state.matter=true; state.breeze=true; state.eventOde=false;
+    state.member=true; state.matter=true; state.breeze=true; state.eventOde=false; state.extraOde=false;
     state.serverMatter=0; state.serverBreeze=0;
     state.settings=Object.assign({},DEFAULTS);
     state.chars=[newChar("主角色",1200)];
@@ -1479,10 +1507,11 @@ function drawSettlement(R,now){
     {label:"特級會員",on:state.member,showState:true},
     {label:"物質轉換",on:state.matter,showState:true},
     {label:"微風商人",on:state.breeze,showState:true,note:(!state.member&&state.breeze)?"未生效":""},
-    {label:"活動贈送 "+fmt(state.eventOdeCount)+" 個／天",on:state.eventOde,showState:false}
+    {label:"活動贈送 "+fmt(state.eventOdeCount)+" 個／天",on:state.eventOde,showState:false},
+    {label:state.extraOde?("已擁有額外大奧德 "+fmt(state.extraOdeCount)+" 顆（"+fmt(state.extraOdeCount*40)+"）"):"已擁有額外大奧德 OFF",on:state.extraOde,showState:false}
   ];
   var sx=PAD+26;
-  /* 開關列：先量總寬，超出面板就等比例縮字，保證四顆完整顯示不溢出 */
+  /* 開關列：先量總寬，超出面板就等比例縮字，保證五顆完整顯示不溢出 */
   var swTxts=switches.map(function(sw){
     return sw.label+(sw.showState?" "+(sw.on?"ON":"OFF"):"")+(sw.note?"（"+sw.note+"）":"");
   });
