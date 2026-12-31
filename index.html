@@ -21,7 +21,7 @@
     <meta name="twitter:image" content="https://rin2ec.github.io/aion2/og.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
@@ -102,10 +102,10 @@
       .cat img { width: 78px; height: 78px; object-fit: contain; display: block; }
       .brand h1 { margin: 0; font-size: clamp(2.4rem, 7vw, 3.6rem); font-weight: 900; letter-spacing: 0.06em; line-height: 1.05; }
       .brand h1 .aion {
-        background: linear-gradient(100deg, #eaf7ff 10%, var(--ice) 55%, #5aa7d6 95%);
-        -webkit-background-clip: text; background-clip: text; color: transparent;
-        letter-spacing: 0.02em;
+        font-family: Rajdhani, sans-serif; font-weight: 700;
+        color: #7dd3fc; letter-spacing: 0.10em;
       }
+      .aion-en { font-family: Rajdhani, sans-serif; font-weight: 700; color: #7dd3fc; letter-spacing: 0.10em; }
       .brand .sub { margin: 8px 0 0; color: var(--muted); font-size: 1rem; letter-spacing: 0.14em; font-weight: 500; }
       .hero-side { margin-left: auto; text-align: right; }
       .reset-box {
@@ -382,7 +382,7 @@
       </section>
 
       <footer>
-        <span>伊伊 AION2 工坊</span>
+        <span>伊伊 <span class="aion-en">AION2</span> 工坊</span>
         <span class="sign">凜</span>
       </footer>
     </div>
